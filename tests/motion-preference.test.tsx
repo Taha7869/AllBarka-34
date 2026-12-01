@@ -56,8 +56,13 @@ const root=createRoot(document.getElementById('root'));window.unmount=()=>root.u
         await page.locator('#motion-action').click();
         // Back-to-top must read the current preference, not the one at mount.
         await page.evaluate(() => { window.scrollBy(0,700); (window as any).scrollCalls=[]; window.scrollTo=(options:any)=>{(window as any).scrollCalls.push(options);}; });
-        await page.locator('#back-to-top-btn').click();
-        assert.equal(await page.evaluate(() => (window as any).scrollCalls.at(-1)?.behavior), reduce ? 'auto' : 'smooth');
+        if (width < 1024) {
+          // 1 Dec 2026: phones and tablets hide back-to-top; the bottom tab bar owns that edge.
+          assert.equal(await page.locator('#back-to-top-btn').isVisible(), false);
+        } else {
+          await page.locator('#back-to-top-btn').click();
+          assert.equal(await page.evaluate(() => (window as any).scrollCalls.at(-1)?.behavior), reduce ? 'auto' : 'smooth');
+        }
         layouts.push({width,language,theme,reduce,inputPreserved:true});
       }
     }

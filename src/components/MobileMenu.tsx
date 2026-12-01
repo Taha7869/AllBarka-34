@@ -307,6 +307,35 @@ export default function MobileMenu({
                       </Link>
                     );
                   })}
+                  {/* Eighth tile closes the grid: gift boxes (1 Dec 2026 audit). */}
+                  {(() => {
+                    const giftCover = getSectionCover('gift-boxes');
+                    const giftLabel = t('giftBoxes', 'Gift Boxes');
+                    return (
+                      <Link
+                        to="/gifting"
+                        data-nav-path="/gifting"
+                        data-menu-tile="gift-boxes"
+                        onClick={() => {
+                          onClose();
+                          if (onNavItemClick) onNavItemClick(giftLabel);
+                        }}
+                        className="group relative block h-[84px] overflow-hidden rounded-[6px] border border-[#C7982F]/45 bg-[#08352B] focus-ring"
+                      >
+                        <span className="absolute inset-x-2.5 bottom-2 z-[1] block truncate text-[12.5px] font-semibold text-[#F3DFA8]">{giftLabel}</span>
+                        {giftCover && (
+                          <img
+                            src={giftCover.src800 || giftCover.src}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                          />
+                        )}
+                        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(2,26,21,0.88)_0%,rgba(2,26,21,0.35)_55%,rgba(2,26,21,0.05)_100%)]" />
+                      </Link>
+                    );
+                  })()}
                 </div>
 
                 {/* Full navigation (collections, gifts, occasions, deals) */}
@@ -475,7 +504,7 @@ export default function MobileMenu({
                 >
                   <span className="flex items-center gap-2.5 text-xs font-bold text-[#FDFBF7]">
                     <ShoppingBag size={16} className="text-[#E4C783]" />
-                    {t('reviewCart', 'Review Cart & Checkout')}
+                    {t('reviewCart', 'Review Bag & Checkout')}
                   </span>
                   <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#C7982F] text-[#042821]">
                     {cartCount}

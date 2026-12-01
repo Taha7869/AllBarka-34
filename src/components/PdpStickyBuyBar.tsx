@@ -56,14 +56,14 @@ export default function PdpStickyBuyBar({ targetRef, name, portion, totalText, d
       {whatsappHref && (
         <a href={whatsappHref} target="_blank" rel="noreferrer" onClick={onWhatsApp} data-pdp-buy-bar-whatsapp
           aria-label={t('pdp.orderWhatsApp', 'Order on WhatsApp')}
-          className="focus-ring inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1F7A4D]/40 text-[#17603C] dark:border-[#5FD39A]/40 dark:text-[#7EE2AE]">
+          className="focus-ring inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1F7A4D]/45 bg-[#25D366]/15 text-[#12613A] transition-colors hover:bg-[#25D366]/25 dark:border-[#5FD39A]/45 dark:bg-[#25D366]/15 dark:text-[#8BE8B6]">
           <MessageCircle size={18} aria-hidden="true" />
         </a>
       )}
       <button type="button" onClick={onAdd} disabled={disabled}
         className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[var(--color-primary,#042821)] px-4 text-xs font-bold text-white disabled:opacity-50">
         <ShoppingBag size={15} aria-hidden="true" />
-        {t('addToCart', 'Add to Cart')}
+        {t('addToCart', 'Add to Bag')}
       </button>
     </div>
   </div>;

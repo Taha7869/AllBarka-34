@@ -178,8 +178,11 @@ test('Feature B: OfflinePage, StandaloneTabBar, and static offline.html render c
     </MemoryRouter>
   );
   // 1 Dec 2026: the centre tab is Barkat (assistant); the account entry lives in the menu.
-  for (const tab of ['home', 'shop', 'gifting', 'barkat', 'bag']) {
+  const tabOrder = ['home', 'shop', 'barkat', 'gifting', 'bag'];
+  for (const tab of tabOrder) {
     assert.match(standaloneBar, new RegExp(`data-tab="${tab}"`));
   }
+  const positions = tabOrder.map((tab) => standaloneBar.indexOf(`data-tab="${tab}"`));
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'Barkat sits in the centre: Home, Shop, Barkat, Gifting, Bag');
   assert.match(standaloneBar, /aria-current="page"/);
 });

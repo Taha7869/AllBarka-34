@@ -173,11 +173,13 @@ export default function Breadcrumbs({ items: customItems, className = '' }: Brea
         ? 'contact'
         : 'our-story';
 
-      result.push({ label: t('journal', 'Journal & Info'), path: '/pages' });
+      // The story is its own page, not a journal entry: Home / Our Story (1 Dec 2026 audit).
+      const isStory = path === '/story' || slug === 'our-story' || slug === 'story';
+      if (!isStory) result.push({ label: t('journal', 'Journal & Info'), path: '/pages' });
 
       const titles: Record<string, { en: string; ur: string; ar: string }> = {
-        'our-story': { en: 'Our Heritage', ur: 'ہماری تاریخ', ar: 'تاريخنا' },
-        'story': { en: 'Our Heritage', ur: 'ہماری تاریخ', ar: 'تاريخنا' },
+        'our-story': { en: 'Our Story', ur: 'ہماری کہانی', ar: 'قصتنا' },
+        'story': { en: 'Our Story', ur: 'ہماری کہانی', ar: 'قصتنا' },
         'contact': { en: 'Contact Concierge', ur: 'رابطہ', ar: 'اتصل بنا' },
         'sourcing-policy': { en: 'Orchard Sourcing', ur: 'باغات سے چناؤ', ar: 'مصادر البساتين' },
         'vacuum-sealing': { en: 'Freshness & Storage', ur: 'تازگی اور تحفظ', ar: 'حفظ النضارة' },

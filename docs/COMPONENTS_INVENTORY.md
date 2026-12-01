@@ -203,7 +203,7 @@ Existing AllBarkaHero owns the signature composition and separate discovery stat
 | `lib/pwa.ts` | Standalone display-mode detector, iOS Safari detector, `shareProductLink` Web Share + copy fallback | Utility | PwaInstallBanner, StandaloneTabBar, ProductDetailPage |
 | `pages/OfflinePage.tsx` | Offline page showing trilingual offline notice & previously viewed products | Page | App (`/offline`) |
 | `components/OfflineStatusBar.tsx` | Slim offline connection banner linking to `/offline` | Component | RootLayout |
-| `components/StandaloneTabBar.tsx` | Installed PWA standalone bottom tab bar (Home, Shop, Gifting, Bag, Account) | Component | RootLayout |
+| `components/StandaloneTabBar.tsx` | Bottom tab bar (installed app, and phones/tablets in the browser): Home, Shop, Barkat (centre crest, opens the concierge), Gifting, Bag | Component | RootLayout |
 
 GradientText is now used by AllBarkaHero. SquishSwitch is used by CategoryPLP.
 
@@ -334,3 +334,4 @@ Owner direction (30 Nov): the home page must open with motion, not a still. No n
 - **Barakah chapter (1 Dec, Phase A)** — `src/components/home/BarakahStoryBand.tsx`: the word برکت (Noto Nastaliq Urdu outlines, OFL) draws itself, then the honest four-step journey; rendered after the first published home section. `src/components/story/BarakahStoryPage.tsx` is `/story` (trilingual; promises read live config).
 - **Bottom tab bar** — `StandaloneTabBar` now also shows on phones/tablets in the browser (`mobileWeb`), hidden on product pages, cart and checkout; centre tab is Barkat (opens the concierge). The floating launcher hides while the bar is visible.
 - **WhatsApp order** — `src/lib/whatsappOrder.ts` + PDP button and buy-bar icon; parse-on-arrival note in `n8n/whatsapp-order-ref-20261201/`.
+- **1 Dec audit fixes** — Barkat is the centre tab (its crest rises from the same 19 px icon slot so all labels share one line); `BackToTop` shows from `lg` only; `PulseHeart` has `variant="icon"` (44 px round heart) used with a share icon on the PDP photo (`.pdp-photo-actions`, clicks never open the viewer, share result announced in a live region); menu grid ends with a Gift Boxes tile; "Add to Bag" / "بیگ میں شامل کریں" everywhere.

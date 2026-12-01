@@ -37,7 +37,8 @@ export const BackToTop: React.FC<BackToTopProps> = ({
 
   return (
     <div
-      className={`fixed z-30 pb-[env(safe-area-inset-bottom)] ${
+      // Desktop only (lg+): on phones and tablets the bottom tab bar owns that edge and the button covered text and controls.
+      className={`fixed z-30 hidden pb-[env(safe-area-inset-bottom)] lg:block ${
         hasCartBar ? 'bottom-[148px] sm:bottom-[158px]' : 'bottom-[88px] sm:bottom-[98px]'
       }`}
       style={{

@@ -300,7 +300,7 @@ export default function InfoPagesModal({
               onClick={() => setActiveTab('our-story')}
               className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[var(--color-emerald,#042821)] text-[var(--color-surface,#FFFCF7)] text-xs font-bold hover:bg-[#03201A] transition-colors"
             >
-              Read Our Heritage
+              {language === 'ur' ? 'ہماری کہانی پڑھیں' : language === 'ar' ? 'اقرأ قصتنا' : 'Read our story'}
             </button>
             <Link
               to="/shop"

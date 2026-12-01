@@ -41,7 +41,7 @@ const LABELS: Record<LanguageCode, TabLabels> = {
     home: 'الرئيسية',
     shop: 'المتجر',
     gifting: 'الهدايا',
-    bag: 'الحقيبة',
+    bag: 'السلة',
     barkat: 'بركة',
     barkatAria: 'اسأل بركة، مساعد البركة',
   },
@@ -81,7 +81,7 @@ export interface StandaloneTabBarProps {
 }
 
 /**
- * Native-like bottom tab bar: Home, Shop, Gifts, Barkat (assistant, raised crest) and Bag.
+ * Native-like bottom tab bar: Home, Shop, Barkat (assistant, raised crest in the centre), Gifting and Bag.
  * Shown in the installed app and, on phones/tablets, in the browser too (RootLayout hides it on product pages,
  * cart and checkout, where the buy bar or checkout owns the bottom of the screen).
  * Coordinates with RootLayout so StickyCartBottomBar hides and BackToTop shifts cleanly above it.
@@ -139,6 +139,23 @@ export default function StandaloneTabBar({
           <span>{labels.shop}</span>
         </Link>
 
+
+        <button
+          type="button"
+          data-tab="barkat"
+          aria-label={labels.barkatAria}
+          onClick={() => openConcierge()}
+          className={`${baseTabClass} ${inactiveClass} bg-transparent border-0 cursor-pointer`}
+        >
+          {/* Same 19px icon slot as the other tabs, so every label shares one line; the crest rises out of it. */}
+          <span aria-hidden="true" className="relative block h-[19px] w-10">
+            <span className="absolute bottom-0 left-1/2 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border border-[#C7982F]/60 bg-[#042821] p-[6px] shadow-[0_6px_16px_-6px_rgba(4,40,33,0.5)] ring-4 ring-[var(--color-surface,#FFFCF7)] dark:ring-[#131A18]">
+              <AllBarkaCrestVector />
+            </span>
+          </span>
+          <span>{labels.barkat}</span>
+        </button>
+
         <Link
           to="/gifting"
           data-tab="gifting"
@@ -148,19 +165,6 @@ export default function StandaloneTabBar({
           <Gift size={19} aria-hidden="true" />
           <span>{labels.gifting}</span>
         </Link>
-
-        <button
-          type="button"
-          data-tab="barkat"
-          aria-label={labels.barkatAria}
-          onClick={() => openConcierge()}
-          className={`${baseTabClass} ${inactiveClass} -mt-4 bg-transparent border-0 cursor-pointer`}
-        >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C7982F]/60 bg-[#042821] p-2 shadow-[0_8px_20px_-6px_rgba(4,40,33,0.55)]">
-            <AllBarkaCrestVector />
-          </span>
-          <span>{labels.barkat}</span>
-        </button>
 
         <Link
           to="/cart"

@@ -293,7 +293,7 @@ export default function ProductDetailPage() {
   const siteOrigin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://allbarka.com';
 
   return (
-    <div dir={language === 'en' ? 'ltr' : 'rtl'} data-product-kind={isPackaging ? 'packaging' : 'food'} className="pdp-editorial w-full bg-[var(--color-base,#F6F1EA)] pt-6 sm:pt-10 pb-24">
+    <div dir={language === 'en' ? 'ltr' : 'rtl'} data-product-kind={isPackaging ? 'packaging' : 'food'} className="pdp-editorial w-full bg-[var(--color-base,#F6F1EA)] pt-1 sm:pt-4 pb-24">
       <SEO
         title={productSeo(product,language).title}
         description={productSeo(product,language).description}
@@ -376,7 +376,35 @@ export default function ProductDetailPage() {
                 }
               }}
             >
-              <BoxLidReveal key={product.id} product={product} />
+              <BoxLidReveal key={product.id} product={product} />
+              {/* Save and share sit on the photo as quiet icons (1 Dec 2026 audit); clicks here never open the viewer. */}
+              <div
+                className="pdp-photo-actions absolute end-3 top-3 z-[5] flex flex-col gap-2 sm:end-4 sm:top-4"
+                onClick={(event) => event.stopPropagation()}
+                onPointerMove={(event) => event.stopPropagation()}
+              >
+                <PulseHeart variant="icon" liked={isSaved} onChange={handleSave} label={t('wishlist', 'Wishlist')} savedLabel={t('savedProduct', 'Saved')} />
+                <div className="relative">
+                  <button
+                    type="button"
+                    data-pdp-share-btn
+                    onClick={handleShare}
+                    aria-label={t('shareItem', 'Share Item')}
+                    title={t('shareItem', 'Share Item')}
+                    className="pdp-photo-action inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C7982F]/45 bg-[#FFFCF7]/92 text-[#1E3A2B] backdrop-blur-sm transition-colors hover:text-[#9A6F12] focus-ring cursor-pointer dark:bg-[#131A18]/80 dark:text-[#F6F1EA] dark:hover:text-[#E4C783]"
+                  >
+                    <Share2 size={17} aria-hidden="true" />
+                  </button>
+                  <span
+                    role="status"
+                    aria-live="polite"
+                    data-pdp-share-status={shareStatus}
+                    className={`pointer-events-none absolute end-[calc(100%+8px)] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#042821] px-3 py-1 text-[11px] font-semibold text-[#FFFCF7] shadow-sm transition-opacity duration-200 ${shareStatus === 'copied' || shareStatus === 'failed' ? 'opacity-100' : 'opacity-0'}`}
+                  >
+                    {shareStatus === 'copied' ? t('shareCopied', 'Link copied') : shareStatus === 'failed' ? t('shareFailed', 'Could not share') : ''}
+                  </span>
+                </div>
+              </div>
               {imageError || (product.image === null && productMedia.images.length === 0) ? (
                 <div className="pdp-photo-fallback w-full h-full flex flex-col items-center justify-center p-8 text-center">
                   <div className="w-16 h-16 rounded-2xl bg-[var(--color-gold,#C7982F)]/20 border border-[var(--color-gold,#C7982F)]/40 flex items-center justify-center text-[var(--color-gold,#C7982F)] mb-4">
@@ -832,7 +860,7 @@ export default function ProductDetailPage() {
                   disabled={!priceToUse || !selectedWeight}
                   className="focus-ring flex-1 min-h-[48px] rounded-xl flex items-center justify-center gap-2.5 text-xs font-bold cursor-pointer shadow-sm bg-[var(--color-primary,#042821)] text-[var(--color-text-on-emerald,#FFFCF7)] border border-[var(--color-accent,#C7982F)]/40 hover:border-[var(--color-accent,#C7982F)]"
                 >
-                  {t('addToCartPrice', 'Add to Cart')} — <bdi dir="ltr">{displayProductPrice(priceToUse, quantity)}</bdi>
+                  {t('addToCartPrice', 'Add to Bag')} — <bdi dir="ltr">{displayProductPrice(priceToUse, quantity)}</bdi>
                 </CartAddButton>
               </div>}
 
@@ -875,18 +903,6 @@ export default function ProductDetailPage() {
                 </button>
               )}
               
-              {/* Internal Actions: Wishlist & Share */}
-              <div className="grid grid-cols-2 items-stretch gap-2.5 sm:flex sm:flex-row sm:gap-3">
-                <PulseHeart liked={isSaved} onChange={handleSave} label={t('wishlist', 'Wishlist')} savedLabel={t('savedProduct', 'Saved')} className="flex-1" />
-                <button 
-                  type="button" 
-                  data-pdp-share-btn onClick={handleShare}
-                  className="flex-1 min-h-[44px] h-11 flex items-center justify-center gap-2 rounded-xl border border-[#29231D]/20 dark:border-[#F6F1EA]/20 text-[10px] sm:text-xs font-bold text-[#635B52] dark:text-[#A8A199] hover:text-[#1E3A2B] dark:hover:text-[#FDFBF7] hover:border-[#1E3A2B] dark:hover:border-[#FDFBF7] transition-colors shadow-sm focus-ring cursor-pointer"
-                >
-                  <Share2 size={15} />
-                  <span>{shareStatus === 'copied' ? t('shareCopied', 'Link copied') : shareStatus === 'failed' ? t('shareFailed', 'Could not share') : t('shareItem', 'Share Item')}</span>
-                </button>
-              </div>
             </div>
 
             {/* Quick Guarantees Strip */}
