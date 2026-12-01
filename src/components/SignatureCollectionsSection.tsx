@@ -697,9 +697,12 @@ export default function SignatureCollectionsSection({
                         alt={tile.alt}
                         width={800}
                         height={800}
-                        loading="lazy"
+                        // The first shelves sit just below the hero: fetch them early but behind the hero photograph.
+                        loading={index < 3 ? 'eager' : 'lazy'}
+                        fetchPriority={index < 3 ? 'low' : 'auto'}
                         decoding="async"
                         draggable={false}
+                        onLoad={(event) => event.currentTarget.classList.add('is-loaded')}
                         onError={(event) => {
                           if (!event.currentTarget.src.endsWith('/images/product-placeholder.svg')) {
                             event.currentTarget.src = '/images/product-placeholder.svg';
