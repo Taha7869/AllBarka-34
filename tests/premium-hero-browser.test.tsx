@@ -90,7 +90,11 @@ createRoot(document.getElementById('root')).render(<BrowserRouter><ThemeProvider
       assert.equal(await page.locator('.editorial-care-link').evaluateAll(links => links.every(link => link.getBoundingClientRect().height >= 44)), true);
       await page.evaluate(() => document.documentElement.style.fontSize = '');
     }
-    assert.equal(await page.locator('.table-hero-film').count(),0,'reduced-motion loads no film');
+    // Owner direction 30 Nov 2026: the hero is a film of AllBarka's own photographs. Under reduced motion it holds
+    // still on the first photograph: no camera moves, no pause control, and no further frames are fetched.
+    assert.equal(await page.locator('.hero-film-controls').getAttribute('data-film-state'),'still','reduced-motion holds the film still');
+    assert.equal(await page.locator('.hero-film-image').count(),1,'reduced-motion loads only the first photograph');
+    assert.equal(await page.locator('.hero-film-controls button[aria-pressed]').count(),0,'no pause control when nothing moves');
     assert.equal(await page.locator('[data-testid="premium-hero-lid"]').count(),0,'reduced-motion renders static hero without lid overlay');
     assert.equal(await page.locator('.table-gift-editorial').count(),1,'photographic gifting stays in published occasions section');
     // The preceding enlarged-care pass leaves a 360px mobile viewport. The
@@ -148,8 +152,10 @@ createRoot(document.getElementById('root')).render(<BrowserRouter><ThemeProvider
     await animated.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.fulfill({status:200,body:''}));
     const motionPage=await animated.newPage();motionPage.on('pageerror',e=>errors.push(e.message));await motionPage.goto(origin);
     await motionPage.waitForFunction(()=>{const i=document.querySelector<HTMLImageElement>('.heritage-hero-background img');return !!i&&i.naturalWidth>0&&i.currentSrc.includes('01-hero-gift-box-dates.webp');});
-    assert.equal(await motionPage.locator('.table-hero-film').count(),0,'no unrelated film plays over the branded gift box photograph');
-    assert.equal(await motionPage.locator('.table-scene-toggle').count(),0);
+    // The film plays only AllBarka photographs (no stock or unrelated footage) and offers a pause control (WCAG 2.2.2).
+    await motionPage.waitForFunction(()=>document.querySelector('.hero-film-controls')?.getAttribute('data-film-state')==='playing');
+    assert.equal(await motionPage.evaluate(()=>[...document.querySelectorAll<HTMLImageElement>('.hero-film-image')].every(i=>/^\/images\/(drafts-premium-20261122|film-20261130)\//.test(i.getAttribute('src')||''))),true,'every film frame is an AllBarka photograph');
+    assert.equal(await motionPage.locator('.hero-film-controls button[aria-pressed]').count(),1,'film has one pause control');
     assert.equal(await motionPage.locator('.table-hero-primary').isVisible(),true);
     assert.equal(await motionPage.locator('.table-hero-secondary').isVisible(),true);
     await motionPage.waitForFunction(()=>document.querySelector('[data-testid="premium-hero-prototype"]')?.getAttribute('data-reveal-phase')==='open');

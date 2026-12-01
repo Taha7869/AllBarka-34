@@ -1,13 +1,64 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
 import { useMerchandisingSettings } from '../contexts/MerchandisingContext';
 import { DEFAULT_MERCHANDISING } from '../config/merchandising';
-import { MOTION_EASE_CSS, revealStyle, useRevealOnce } from '../lib/motion';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { MerchandisingSettings } from '../types';
 
-const ATELIER_IMAGE = '/images/drafts-premium-20261122/06-eid-gift-box-card-ribbon.webp';
+const OCCASION_IMAGES = '/images/occasions-20261130';
+
+/** One real product photograph per occasion (4:5 stage crop + small thumbnail for phones). */
+const OCCASION_PHOTOS: Record<string, { alt: { en: string; ur: string; ar: string } }> = {
+  wedding: {
+    alt: {
+      en: 'Hand-painted Nikkah bid box opened to show pistachios, cashews, almonds and dried figs',
+      ur: 'نکاح کا نقش و نگار والا بِد باکس جس میں پستہ، کاجو، بادام اور انجیر ہیں',
+      ar: 'صندوق نكاح مزخرف مفتوح بالفستق والكاجو واللوز والتين المجفف',
+    },
+  },
+  umrah: {
+    alt: {
+      en: 'Ivory and gold Umrah tabarruk box with a ribboned bag, attar bottle and a tin of dates and nuts',
+      ur: 'عمرہ تبرک کا سفید اور سنہری باکس، ربن والا بیگ، عطر اور کھجور و میوے کا ٹن',
+      ar: 'صندوق تبرك العمرة العاجي والذهبي مع حقيبة بشريط وعطر وعلبة تمور ومكسرات',
+    },
+  },
+  ramadan: {
+    alt: {
+      en: 'Iftar tray of dates, dried figs, almonds and cashews in an emerald-framed box',
+      ur: 'افطار کی ٹرے جس میں کھجور، انجیر، بادام اور کاجو ہیں',
+      ar: 'صينية إفطار بالتمور والتين المجفف واللوز والكاجو في علبة بإطار زمردي',
+    },
+  },
+  birth: {
+    alt: {
+      en: 'Pastel birth announcement box with panjeeri, nuts and gold balloon motifs beside a matching bag',
+      ur: 'ولادت کی خوشخبری کا ہلکے رنگ کا باکس، پنجیری، میوے اور سنہری غبارے',
+      ar: 'صندوق تهنئة بالمولود بألوان هادئة مع بنجيري ومكسرات وزخارف بالونات ذهبية',
+    },
+  },
+  corporate: {
+    alt: {
+      en: 'Stack of ivory corporate gift boxes tied with emerald ribbons and tags',
+      ur: 'کارپوریٹ تحائف کے سفید باکس، سبز ربن اور ٹیگ کے ساتھ',
+      ar: 'صناديق هدايا الشركات العاجية مربوطة بشرائط زمردية وبطاقات',
+    },
+  },
+  atelier: {
+    alt: {
+      en: 'Closed emerald AllBarka gift box with gold crest, champagne satin ribbon and an Eid Mubarak card',
+      ur: 'البرکہ کا سبز گفٹ باکس، سنہری مہر، ربن اور عید مبارک کارڈ کے ساتھ',
+      ar: 'صندوق هدايا البركة الزمردي بشعار ذهبي وشريط ساتان وبطاقة عيد مبارك',
+    },
+  },
+};
+
+function occasionPhoto(tag: string) {
+  const key = OCCASION_PHOTOS[tag] ? tag : 'atelier';
+  return { key, src: `${OCCASION_IMAGES}/${key}.webp`, thumb: `${OCCASION_IMAGES}/${key}-thumb.webp`, alt: OCCASION_PHOTOS[key].alt };
+}
 
 const DEFAULT_OCCASION_META: Record<
   string,
@@ -88,7 +139,7 @@ export default function GiftingAtelierSection({
   const contextSettings = useMerchandisingSettings();
   const activeSettings = propSettings || contextSettings || DEFAULT_MERCHANDISING;
   const copy = ATELIER_COPY[language] || ATELIER_COPY.en;
-  const { ref: sectionRef, visible, reducedMotion } = useRevealOnce<HTMLElement>();
+  const reducedMotion = usePrefersReducedMotion();
 
   const occasions = useMemo(() => {
     const raw =
@@ -98,7 +149,7 @@ export default function GiftingAtelierSection({
 
     return raw
       .filter((occ) => occ.visible !== false)
-      .map((occ) => {
+      .map((occ, index) => {
         const meta = DEFAULT_OCCASION_META[occ.tag];
         const title =
           language === 'ur'
@@ -107,113 +158,156 @@ export default function GiftingAtelierSection({
               ? meta?.title.ar || occ.title_en
               : occ.title_en || meta?.title.en || occ.tag;
         const subtitle = meta ? meta.sub[language] || meta.sub.en : '';
+        const photo = occasionPhoto(occ.tag);
         return {
-          id: occ.tag,
+          id: `${occ.tag}-${index}`,
           title,
           subtitle,
           path: occ.slug || meta?.path || `/occasions?occasion=${occ.tag}`,
+          photo,
         };
       });
   }, [activeSettings.occasions, language]);
 
+  const [active, setActive] = useState(0);
+  const current = Math.min(active, Math.max(0, occasions.length - 1));
+  // Several occasions can share a photograph (e.g. two wedding tiers); the stage keeps one layer per photo.
+  const photos = useMemo(() => {
+    const seen = new Map<string, ReturnType<typeof occasionPhoto>>();
+    for (const occ of occasions) if (!seen.has(occ.photo.key)) seen.set(occ.photo.key, occ.photo);
+    if (seen.size === 0) seen.set('atelier', occasionPhoto('atelier'));
+    return [...seen.values()];
+  }, [occasions]);
+  const activeKey = occasions[current]?.photo.key || photos[0]?.key;
+  const activeTitle = occasions[current]?.title || '';
+
+  const headingClass =
+    language === 'ur'
+      ? 'font-urdu text-[1.7rem] sm:text-[2.2rem] lg:text-[2.6rem] leading-[1.9]'
+      : language === 'ar'
+        ? 'font-arabic text-[1.9rem] sm:text-[2.4rem] lg:text-[2.9rem] leading-[1.45]'
+        : 'chapter-title text-[2.15rem] sm:text-[2.8rem] lg:text-[3.35rem]';
+  const rowTitleClass =
+    language === 'ur'
+      ? 'font-urdu text-[1.15rem] sm:text-[1.3rem] leading-[1.9]'
+      : language === 'ar'
+        ? 'font-arabic text-[1.25rem] sm:text-[1.4rem] leading-[1.5]'
+        : 'chapter-title text-[1.35rem] sm:text-[1.6rem] lg:text-[1.75rem]';
+
   return (
     <section
-      ref={sectionRef}
       id="gift-for-occasion"
       dir={isRtl ? 'rtl' : 'ltr'}
       aria-labelledby="gifting-atelier-heading"
       data-testid="gifting-atelier-section"
-      className="w-full bg-[var(--color-base,#FDFBF7)] py-14 sm:py-20 text-[var(--color-text-primary,#29231D)]"
+      className="occasion-stage-section w-full bg-[var(--color-base,#FDFBF7)] py-14 sm:py-20 text-[var(--color-text-primary,#29231D)]"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="table-gift-editorial atelier-editorial-split grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Editorial Gift Box Visual */}
-          <div style={revealStyle(visible, reducedMotion, 0)} className="lg:col-span-5">
-            <div className="overflow-hidden rounded-[22px] border border-[#C7982F]/35 bg-[#F2ECE2] dark:bg-[#1E2523]">
-              <img
-                src={ATELIER_IMAGE}
-                alt={copy.imageAlt}
-                width={1200}
-                height={900}
-                loading="lazy"
-                decoding="async"
-                className="aspect-[4/3] w-full object-cover"
-              />
+        <div className="table-gift-editorial atelier-editorial-split grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-14">
+          {/* The stage: one photograph per occasion, changed by hovering or focusing a row. */}
+          <div className="lg:col-span-5 lg:sticky lg:top-[140px]">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[4px] bg-[#0A2A23] max-lg:aspect-[4/3]">
+              {photos.map((photo) => {
+                const shown = photo.key === activeKey;
+                return (
+                  <img
+                    key={photo.key}
+                    src={photo.src}
+                    alt={shown ? photo.alt[language] || photo.alt.en : ''}
+                    aria-hidden={shown ? undefined : true}
+                    width={819}
+                    height={1024}
+                    loading="lazy"
+                    decoding="async"
+                    className="occasion-photo absolute inset-0 h-full w-full object-cover"
+                    style={{
+                      opacity: shown ? 1 : 0,
+                      transform: shown || reducedMotion ? 'none' : 'scale(1.06)',
+                    }}
+                  />
+                );
+              })}
+              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(2,22,18,0.72)_0%,rgba(2,22,18,0.08)_42%,rgba(2,22,18,0)_60%)]" />
+              <span aria-hidden="true" className="absolute inset-3 rounded-[2px] border border-[#E4C783]/30" />
+              <p aria-hidden="true" dir="auto" key={activeKey} className="occasion-caption absolute inset-x-0 bottom-0 px-6 pb-6 text-[13px] font-medium text-[#F2ECE2]/90 sm:px-7 sm:pb-7">
+                {activeTitle}
+              </p>
             </div>
           </div>
 
-          {/* Calm Occasions Ledger */}
-          <div style={revealStyle(visible, reducedMotion, 60)} className="lg:col-span-7">
-            <p dir="auto" className="text-xs sm:text-[13px] font-medium text-[var(--color-accent-text,#806326)]">
-              {copy.eyebrow}
-            </p>
+          <div className="lg:col-span-7">
             <h2
               id="gifting-atelier-heading"
               lang={language}
               dir="auto"
-              className={`mt-2 font-serif text-2xl sm:text-4xl font-semibold text-[var(--color-text-primary,#29231D)] ${
-                language ==='ur'?'font-urdu leading-[1.9]': language ==='ar'?'font-arabic leading-[1.5]':'leading-[1.15] tracking-[-0.015em]'
-              }`}
+              className={`text-[var(--color-text-primary,#29231D)] [text-wrap:balance] ${headingClass}`}
             >
               {copy.heading}
             </h2>
-            <p dir="auto" className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--color-text-secondary,#635B52)]">
+            <p dir="auto" className="mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--color-text-secondary,#635B52)]">
               {copy.lead}
             </p>
 
-            <ul className="mt-6 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-              {occasions.map((occ, idx) => (
-                <li key={occ.id}>
-                  <Link
-                    to={occ.path}
-                    className="group -mx-3 flex min-h-[56px] items-center justify-between gap-4 rounded-xl px-3 py-3.5 transition-colors duration-200 hover:bg-[#042821]/[0.05] dark:hover:bg-[#C7982F]/[0.08] focus-visible:bg-[#042821]/[0.05] hover:text-[var(--color-accent-text,#806326)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F]"
-                  >
-                    <div className="flex min-w-0 items-baseline gap-3.5">
-                      <span className="shrink-0 font-serif text-xs font-semibold text-[var(--color-accent-text,#806326)] tabular-nums">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <div className="min-w-0">
+            <ul className="mt-8 border-t border-[var(--color-border,#E5DED3)]">
+              {occasions.map((occ, index) => {
+                const isActive = index === current;
+                return (
+                  <li key={occ.id} className="border-b border-[var(--color-border,#E5DED3)]">
+                    <Link
+                      to={occ.path}
+                      data-active={isActive ? 'true' : 'false'}
+                      onMouseEnter={() => setActive(index)}
+                      onFocus={() => setActive(index)}
+                      className="occasion-row group relative flex min-h-[72px] items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F] sm:min-h-[84px]"
+                    >
+                      <img
+                        src={occ.photo.thumb}
+                        alt=""
+                        width={56}
+                        height={56}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-14 w-14 shrink-0 rounded-[3px] object-cover lg:hidden"
+                      />
+                      <span className="min-w-0 flex-1">
                         <span
                           lang={language}
                           dir="auto"
-                          className="block font-serif text-base sm:text-lg font-semibold text-[var(--color-text-primary,#29231D)] group-hover:text-[var(--color-accent-text,#806326)]"
+                          className={`block text-[var(--color-text-primary,#29231D)] transition-colors duration-300 group-hover:text-[var(--color-accent-text,#806326)] ${rowTitleClass}`}
                         >
                           {occ.title}
                         </span>
                         {occ.subtitle && (
-                          <span dir="auto" className="mt-0.5 block text-xs text-[var(--color-text-secondary,#635B52)]">
+                          <span dir="auto" className="mt-1 block text-[13px] leading-snug text-[var(--color-text-secondary,#635B52)]">
                             {occ.subtitle}
                           </span>
                         )}
-                      </div>
-                    </div>
-                    <ArrowUpRight
-                      size={17}
-                      aria-hidden="true"
-                      style={{
-                        transition: reducedMotion ? undefined : `transform 200ms ${MOTION_EASE_CSS}`,
-                      }}
-                      className="shrink-0 text-[var(--color-accent-text,#806326)] motion-safe:group-hover:translate-x-1.5 rtl:motion-safe:group-hover:-translate-x-1.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:translate-x-1.5 rtl:motion-safe:group-focus-visible:-translate-x-1.5"
-                    />
-                  </Link>
-                </li>
-              ))}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-border,#E5DED3)] text-[var(--color-accent-text,#806326)] transition-colors duration-300 group-hover:border-[#C7982F] group-hover:bg-[#C7982F] group-hover:text-[#1A150B] group-data-[active=true]:border-[#C7982F]"
+                      >
+                        <ArrowUpRight size={16} className="rtl:-scale-x-100" />
+                      </span>
+                      <span aria-hidden="true" className="occasion-row-mark absolute inset-x-0 -bottom-px h-px bg-[#C7982F]" />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
               <Link
                 to="/gifting"
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#1E3A2B] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#042821] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F]"
+                className="ab-sheen inline-flex min-h-[52px] items-center justify-center rounded-[3px] bg-[#042821] px-7 text-[15px] font-semibold text-[#FDFBF7] transition-colors hover:bg-[#0A3B30] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#C7982F] dark:bg-[#C7982F] dark:text-[#1A150B] dark:hover:bg-[#D6AC48]"
               >
                 <span dir="auto">{copy.plannerCta}</span>
-                <ArrowRight size={15} className="rtl-flip" aria-hidden="true" />
               </Link>
               <Link
                 to="/occasions"
-                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-[var(--color-border)] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[var(--color-text-primary,#29231D)] transition-colors hover:border-[#C7982F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F]"
+                className="inline-flex min-h-[44px] items-center justify-center text-[15px] font-medium text-[var(--color-text-primary,#29231D)] underline decoration-[#C7982F]/60 underline-offset-[6px] transition-colors hover:decoration-[#C7982F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C7982F] sm:justify-start"
               >
                 <span dir="auto">{copy.occasionsCta}</span>
-                <ArrowRight size={14} className="rtl-flip" aria-hidden="true" />
               </Link>
             </div>
           </div>

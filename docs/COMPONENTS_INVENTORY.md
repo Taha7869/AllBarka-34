@@ -322,3 +322,12 @@ Reuse MobileMenu/RootLayout and existing CartDrawer. Menu owns one destination n
 ## Home Concierge Doorway — 25 November 2026
 
 `HomeConciergeSection` (`src/components/HomeConciergeSection.tsx`) adds the homepage "Barkat se poochiye" doorway directly after `PremiumHeroPrototype`, reusing `VoiceInputButton`, `LanguageContext`, and `lib/motion` with zero new dependencies. `src/lib/conciergeEvent.ts` shares the `'allbarka:open-concierge'` event contract (`{ message?, autoSend? }`) across `HomeConciergeSection`, lazy `RootLayout`, and `AIConcierge`. See [handoffs/20261125-home-concierge.md](handoffs/20261125-home-concierge.md).
+
+## Cinematic home — 1 December 2026
+
+Owner direction (30 Nov): the home page must open with motion, not a still. No new dependency (GSAP stays unused).
+- **Opening curtain** — `index.html` `#ab-opening` (inline style + script, pre-JS). Home only, once per session (`sessionStorage.allbarka_opening_seen`), skipped for reduced motion, automation and background tabs; any key, tap, wheel or touch lifts it. The crest draws, the emerald lid parts on `allbarka:hero-ready` (at least 1.4 s after the first painted frame, at most 2.8 s), then dispatches `allbarka:opening-lift`. `<html data-opening="running|lifting|done">` is the contract; a CSS failsafe hides it at 4.6 s. QA: `/?opening=1` forces it.
+- **`src/components/home/HeroFilm.tsx`** — the hero "film": real AllBarka photographs with Web Animations camera moves, crossfades, a gilt light sweep, scene ticks, a pause control (WCAG 2.2.2), off-screen auto-pause, lazy frames after idle, `hold` until the curtain lifts. Used by `PremiumHeroPrototype` (frames in `public/images/film-20261130/`, phone crop of frame 1 included).
+- **`SignatureCollectionsSection`** — pantry gallery: pinned sideways travel under the header on desktop pointers (`data-gallery-mode="pinned"`), native scroll-snap rail on touch and under reduced motion. Same merchandising pipeline; curated shelves need at least two live products; live counts use `productMatchesCategory`.
+- **`GiftingAtelierSection`** — occasion photo stage (one product photograph per occasion in `public/images/occasions-20261130/`, thumbnails on phones).
+- **`src/styles/cinematic.css`** — film, headline reveal, sheen, gallery, occasion stage and their reduced-motion overrides.

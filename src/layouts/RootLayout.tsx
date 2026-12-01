@@ -447,8 +447,8 @@ export default function RootLayout() {
                 <Search size={16} className="text-[#C7982F]" />
               </button>
 
-              {/* Language selector (Desktop only; mobile uses MobileMenu) */}
-              <div className="relative hidden md:flex items-center min-h-[42px] rounded-xl border border-[#29231D]/10 dark:border-[#C7982F]/25 bg-[#F6F1EA]/60 dark:bg-[#1A201E]/60 text-[#042821] dark:text-[#FFFCF7] focus-within:ring-2 focus-within:ring-[#C7982F]/35">
+              {/* Language selector (lg and up; smaller screens use MobileMenu so the tools never wrap to a second row) */}
+              <div className="relative hidden lg:flex items-center min-h-[42px] rounded-xl border border-[#29231D]/10 dark:border-[#C7982F]/25 bg-[#F6F1EA]/60 dark:bg-[#1A201E]/60 text-[#042821] dark:text-[#FFFCF7] focus-within:ring-2 focus-within:ring-[#C7982F]/35">
                 <Languages size={15} className="absolute start-2.5 text-[#C7982F] pointer-events-none" aria-hidden="true" />
                 <label htmlFor="desktop-language-select" className="sr-only">{t('nav.language')}</label>
                 <select
@@ -469,7 +469,7 @@ export default function RootLayout() {
               <CurrencySelector variant="desktop" />
 
               {/* Theme Toggle (Desktop only; mobile theme controls live inside MobileMenu) */}
-              <div className="hidden md:flex">
+              <div className="hidden lg:flex">
                 <ThemeToggle className="min-w-[42px] min-h-[42px] border-[#29231D]/10 dark:border-[#C7982F]/25 bg-[#F6F1EA]/60 dark:bg-[#1A201E]/60 hover:bg-[#C7982F]/15 text-[#042821] dark:text-[#FFFCF7]" />
               </div>
 

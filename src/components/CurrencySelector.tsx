@@ -67,7 +67,7 @@ export default function CurrencySelector({ variant = 'desktop', className = '' }
   // Desktop Header Variant
   return (
     <div
-      className={`relative hidden md:flex items-center min-h-[42px] rounded-xl border border-[#29231D]/10 dark:border-[#C7982F]/25 bg-[#F6F1EA]/60 dark:bg-[#1A201E]/60 text-[#042821] dark:text-[#FFFCF7] focus-within:ring-2 focus-within:ring-[#C7982F]/35 ${className}`}
+      className={`relative hidden lg:flex items-center min-h-[42px] rounded-xl border border-[#29231D]/10 dark:border-[#C7982F]/25 bg-[#F6F1EA]/60 dark:bg-[#1A201E]/60 text-[#042821] dark:text-[#FFFCF7] focus-within:ring-2 focus-within:ring-[#C7982F]/35 ${className}`}
       title={isForeign ? disclaimer : undefined}
     >
       <Coins size={15} className="absolute start-2.5 text-[#C7982F] pointer-events-none" aria-hidden="true" />

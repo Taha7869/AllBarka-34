@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowUpRight, Gift, ListChecks, Truck } from 'lucide-react';
+import { Gift, ListChecks, Truck } from 'lucide-react';
 import type { Product } from '../types';
 import { usePublishedReviews, useStorefrontContent } from '../contexts/StorefrontContentContext';
 import { useMerchandisingSettings } from '../contexts/MerchandisingContext';
 import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
-import { MOTION_STAGGER, revealStyle, useRevealOnce } from '../lib/motion';
+import { useRevealOnce } from '../lib/motion';
 import { AllBarkaCrestVector } from '../components/AllBarkaLogo';
 import StorefrontBanner from '../components/StorefrontBanner';
 import PremiumHeroPrototype from '../components/PremiumHeroPrototype';
@@ -145,7 +145,7 @@ export default function HomePage() {
   const setSelectedQuickViewProduct = outlet.setSelectedQuickViewProduct ?? (() => {});
   const handleAddToCart = outlet.handleAddToCart ?? (() => {});
   const standard = HOUSE_STANDARD_COPY[language] || HOUSE_STANDARD_COPY.en;
-  const { ref: standardRef, visible: standardVisible, reducedMotion } = useRevealOnce<HTMLElement>();
+  const { ref: standardRef, reducedMotion } = useRevealOnce<HTMLElement>();
   const crestWatermarkRef = useRef<HTMLDivElement | null>(null);
 
   // Subtle gold crest watermark scroll parallax (opacity 0.06, pure translate3d, static on reduced motion).
@@ -204,66 +204,60 @@ export default function HomePage() {
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div
-            style={revealStyle(standardVisible, reducedMotion, 0)}
-            className="mb-10 flex flex-col items-start justify-between gap-5 border-b border-[#C7982F]/25 pb-8 lg:flex-row lg:items-end"
-          >
+          <div className="mb-10 flex flex-col items-start justify-between gap-6 sm:mb-14 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p dir="auto" className="text-xs sm:text-[13px] font-medium text-[#E4C783]">
-                {standard.eyebrow}
-              </p>
               <h2
                 id="lahore-house-standard-heading"
                 lang={language}
                 dir="auto"
-                className={`mt-2 font-serif text-2xl sm:text-4xl font-semibold text-[#FDFBF7] ${
-                  language ==='ur'?'font-urdu leading-[1.9]': language ==='ar'?'font-arabic leading-[1.5]':'leading-[1.15] tracking-[-0.015em]'
+                className={`text-[#FDFBF7] [text-wrap:balance] ${
+                  language === 'ur'
+                    ? 'font-urdu text-[1.7rem] sm:text-[2.2rem] lg:text-[2.6rem] leading-[1.9]'
+                    : language === 'ar'
+                      ? 'font-arabic text-[1.9rem] sm:text-[2.4rem] lg:text-[2.9rem] leading-[1.45]'
+                      : 'chapter-title text-[2.15rem] sm:text-[2.8rem] lg:text-[3.35rem]'
                 }`}
               >
                 {standard.heading}
               </h2>
-              <p dir="auto" className="mt-3 max-w-xl text-sm leading-relaxed text-[#F2ECE2]/80">
+              <p dir="auto" className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#F2ECE2]/80">
                 {standard.lead}
               </p>
             </div>
 
             <Link
               to="/faq"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C7982F]/55 px-5 py-2.5 text-xs font-semibold text-[#FDFBF7] transition-all duration-200 hover:bg-[#C7982F] hover:text-[#042821] motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4C783]"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#E4C783] underline decoration-[#E4C783]/50 underline-offset-[6px] transition-colors hover:text-[#FDFBF7] hover:decoration-[#FDFBF7] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E4C783]"
             >
               <span dir="auto">{standard.faqLink}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {standard.pillars.map(({ number, icon: Icon, title, copy, path, action }, idx) => (
-              <article
-                key={number}
-                style={revealStyle(standardVisible, reducedMotion, (idx + 1) * MOTION_STAGGER.cardsMs)}
-                className="flex flex-col justify-between rounded-2xl border border-[#C7982F]/25 bg-[#1E3A2B]/40 p-6"
-              >
-                <div>
-                  <div className="mb-6 flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#C7982F]/35 bg-[#C7982F]/10 text-[#E4C783]">
-                      <Icon size={20} aria-hidden="true" />
-                    </span>
-                    <span className="font-serif text-sm text-[#E4C783]/75">{number}</span>
-                  </div>
-                  <h3 dir="auto" className="font-serif text-xl font-semibold text-[#FDFBF7]">
-                    {title}
-                  </h3>
-                  <p dir="auto" className="mt-3 text-sm leading-relaxed text-[#F2ECE2]/80">
-                    {copy}
-                  </p>
-                </div>
-
+          {/* Three standards as a ledger: a gilt rule, the icon, the promise and where to read more. */}
+          <div className="grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-3">
+            {standard.pillars.map(({ number, icon: Icon, title, copy, path, action }) => (
+              <article key={number} className="flex flex-col border-t border-[#C7982F]/40 pt-6">
+                <Icon size={22} aria-hidden="true" className="text-[#E4C783]" />
+                <h3
+                  dir="auto"
+                  className={`mt-5 text-[#FDFBF7] ${
+                    language === 'ur'
+                      ? 'font-urdu text-[1.2rem] leading-[1.9]'
+                      : language === 'ar'
+                        ? 'font-arabic text-[1.3rem] leading-[1.5]'
+                        : 'chapter-title text-[1.5rem] sm:text-[1.65rem]'
+                  }`}
+                >
+                  {title}
+                </h3>
+                <p dir="auto" className="mt-3 max-w-[30rem] text-sm leading-relaxed text-[#F2ECE2]/78">
+                  {copy}
+                </p>
                 <Link
                   to={path}
-                  className="editorial-care-link mt-6 inline-flex min-h-[44px] w-fit items-center gap-1.5 text-xs font-semibold text-[#E4C783] underline underline-offset-4 hover:text-[#FDFBF7] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E4C783]"
+                  className="editorial-care-link mt-5 inline-flex min-h-[44px] w-fit items-center text-[13px] font-semibold text-[#E4C783] underline decoration-[#E4C783]/45 underline-offset-[6px] hover:text-[#FDFBF7] hover:decoration-[#FDFBF7] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E4C783]"
                 >
                   <span dir="auto">{action}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>
               </article>
             ))}

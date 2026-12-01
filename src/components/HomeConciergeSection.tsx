@@ -67,12 +67,12 @@ export default function HomeConciergeSection() {
                 id="home-concierge-heading"
                 lang={language}
                 dir="auto"
-                className={`mt-1.5 font-serif text-[22px] sm:text-[28px] font-semibold text-[var(--color-text-primary,#29231D)] ${
+                className={`mt-1.5 text-[var(--color-text-primary,#29231D)] ${
                   language === 'ur'
-                    ? 'font-urdu leading-[1.85]'
+                    ? 'font-urdu text-[22px] sm:text-[26px] leading-[1.85]'
                     : language === 'ar'
-                      ? 'font-arabic leading-[1.45]'
-                      : 'leading-[1.18] tracking-[-0.015em]'
+                      ? 'font-arabic text-[24px] sm:text-[28px] leading-[1.45]'
+                      : 'chapter-title text-[27px] sm:text-[34px]'
                 }`}
               >
                 {t('homeConcierge.heading')}

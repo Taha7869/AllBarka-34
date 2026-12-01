@@ -1,0 +1,280 @@
+/*
+ * Cinematic storefront layer (30 Nov 2026).
+ * Hero film, headline reveal, collections gallery and occasion stage.
+ * Only transform/opacity animate; everything settles to a still under reduced motion.
+ */
+
+/* ── Hero film ─────────────────────────────────────────────── */
+@keyframes hero-film-tick {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes hero-caption-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero-film-caption-text {
+  animation: hero-caption-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (max-width: 767px) {
+  .hero-film-image {
+    object-position: var(--mobile-focus, 50% 50%) !important;
+  }
+}
+
+/* Legibility scrim: lighter on wide screens where copy sits beside the subject, deeper on phones where it sits on top. */
+.hero-scrim {
+  background:
+    linear-gradient(to top, rgba(2, 22, 18, 0.94) 0%, rgba(2, 22, 18, 0.66) 30%, rgba(2, 22, 18, 0.2) 58%, rgba(2, 22, 18, 0) 74%),
+    linear-gradient(to bottom, rgba(2, 22, 18, 0.4) 0%, rgba(2, 22, 18, 0) 18%);
+}
+@media (max-width: 767px) {
+  .hero-scrim {
+    background:
+      linear-gradient(to top, rgba(2, 22, 18, 0.96) 0%, rgba(2, 22, 18, 0.84) 34%, rgba(2, 22, 18, 0.46) 56%, rgba(2, 22, 18, 0.08) 76%, rgba(2, 22, 18, 0) 84%),
+      linear-gradient(to bottom, rgba(2, 22, 18, 0.42) 0%, rgba(2, 22, 18, 0) 16%);
+  }
+}
+
+/* Static film grain (one tile, no animation) keeps the photographs from looking flat and digital. */
+.hero-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 240px 240px;
+}
+
+/* Headline: each word rises out of its own mask once the curtain lifts. */
+.hero-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.hero-word > span {
+  display: inline-block;
+  transform: translate3d(0, 110%, 0);
+  transition: transform 1150ms cubic-bezier(0.19, 1, 0.22, 1);
+  transition-delay: var(--word-delay, 0ms);
+}
+
+.hero-entered .hero-word > span {
+  transform: none;
+}
+
+.hero-fade {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--fade-delay, 0ms);
+}
+
+.hero-entered .hero-fade {
+  opacity: 1;
+  transform: none;
+}
+
+/* Gilt sheen across the primary call to action on hover/focus. */
+.ab-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ab-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -60%;
+  width: 45%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 250, 235, 0) 0%, rgba(255, 250, 235, 0.55) 50%, rgba(255, 250, 235, 0) 100%);
+  transform: skewX(-18deg) translate3d(0, 0, 0);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ab-sheen > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ab-sheen:hover::after,
+.ab-sheen:focus-visible::after {
+  transform: skewX(-18deg) translate3d(420%, 0, 0);
+}
+
+/* ── Collections gallery (pantry shelves) ──────────────────── */
+/* Rail mode (touch, small screens, reduced motion): a native scroll-snap rail. */
+.pantry-gallery {
+  --card-w: min(76vw, 340px);
+}
+
+@media (min-width: 640px) {
+  .pantry-gallery {
+    --card-w: min(46vw, 360px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .pantry-gallery {
+    --card-w: clamp(300px, 27vw, 400px);
+  }
+}
+
+.pantry-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 20px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pantry-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.pantry-track {
+  padding-inline: 20px;
+}
+
+@media (min-width: 640px) {
+  .pantry-viewport { scroll-padding-inline: 32px; }
+  .pantry-track { padding-inline: 32px; }
+}
+
+@media (min-width: 1024px) {
+  /* Percentages resolve against the full-width viewport, so the first shelf lines up with the heading. */
+  .pantry-viewport { scroll-padding-inline: max(40px, calc((100% - 80rem) / 2 + 40px)); }
+  .pantry-track { padding-inline: max(40px, calc((100% - 80rem) / 2 + 40px)); }
+}
+
+.pantry-item {
+  scroll-snap-align: start;
+}
+
+.pantry-card {
+  width: var(--card-w);
+  aspect-ratio: 4 / 5;
+}
+
+/* Pinned mode (desktop pointers): the stage holds still under the header while the shelves travel. */
+.pantry-gallery[data-gallery-mode="pinned"] .pantry-stage {
+  position: sticky;
+  top: var(--pin-top, 0px);
+  height: calc(100vh - var(--pin-top, 0px));
+  justify-content: center;
+  padding-block: clamp(20px, 4vh, 44px);
+  overflow: hidden;
+}
+
+.pantry-gallery[data-gallery-mode="pinned"] .pantry-viewport {
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+.pantry-gallery[data-gallery-mode="pinned"] .pantry-track {
+  will-change: transform;
+}
+
+.pantry-gallery[data-gallery-mode="pinned"] .pantry-card {
+  --card-h: clamp(300px, calc(100vh - var(--pin-top, 0px) - 290px), 600px);
+  height: var(--card-h);
+  width: calc(var(--card-h) * 0.8);
+  aspect-ratio: auto;
+}
+
+.pantry-card-media {
+  will-change: transform;
+}
+
+.gallery-card-image {
+  transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pantry-card:hover .gallery-card-image,
+  .pantry-card:focus-visible .gallery-card-image {
+    transform: scale(1.06);
+  }
+}
+
+.gallery-card-rule {
+  transform: scaleX(0.18);
+  transform-origin: left;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[dir="rtl"] .gallery-card-rule {
+  transform-origin: right;
+}
+
+.pantry-card:hover .gallery-card-rule,
+.pantry-card:focus-visible .gallery-card-rule {
+  transform: scaleX(1);
+}
+
+/* ── Occasion stage ───────────────────────────────────────── */
+.occasion-caption {
+  animation: hero-caption-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.occasion-photo {
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.occasion-row-mark {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[dir="rtl"] .occasion-row-mark {
+  transform-origin: right;
+}
+
+.occasion-row[data-active="true"] .occasion-row-mark {
+  transform: scaleX(1);
+}
+
+/* ── Chapter headings (shared by the home sections) ───────── */
+.chapter-title {
+  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-word > span,
+  .hero-fade {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  .hero-film-caption-text,
+  .occasion-caption {
+    animation: none !important;
+  }
+
+  .pantry-card-media {
+    transform: none !important;
+  }
+
+  .gallery-card-image,
+  .occasion-photo,
+  .ab-sheen::after {
+    transition: none !important;
+  }
+}

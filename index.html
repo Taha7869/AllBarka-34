@@ -109,8 +109,123 @@
         } catch (e) {}
       })();
     </script>
+    <!-- Opening curtain (home only, once per session). The emerald lid parts onto the hero film.
+         Skipped for reduced motion, automation and background tabs; any key, tap, wheel or touch lifts it at once.
+         CSS failsafe hides it even if this script never runs to the end. Force for QA with /?opening=1. -->
+    <style>
+      #ab-opening{display:none}
+      html[data-opening="running"] #ab-opening,html[data-opening="lifting"] #ab-opening{display:block;position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
+      html[data-opening="running"] #ab-opening{animation:abo-failsafe .5s ease 4.6s forwards}
+      .abo-lid{position:absolute;left:0;right:0;height:calc(50% + 1px);will-change:transform;transition:transform 1150ms cubic-bezier(.7,0,.2,1)}
+      .abo-lid-top{top:0;background:radial-gradient(120% 150% at 50% 100%,#0B4234 0%,#052B22 44%,#021A15 84%)}
+      .abo-lid-bottom{bottom:0;background:radial-gradient(120% 150% at 50% 0%,#0B4234 0%,#052B22 44%,#021A15 84%)}
+      .abo-lid:before{content:"";position:absolute;left:clamp(10px,2.4vmin,24px);right:clamp(10px,2.4vmin,24px);border:1px solid rgba(228,199,131,.2)}
+      .abo-lid-top:before{top:clamp(10px,2.4vmin,24px);bottom:-1px;border-bottom:0;border-radius:3px 3px 0 0}
+      .abo-lid-bottom:before{bottom:clamp(10px,2.4vmin,24px);top:-1px;border-top:0;border-radius:0 0 3px 3px}
+      .abo-lid:after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,rgba(228,199,131,0),rgba(228,199,131,.8) 24%,#F7DE9C 50%,rgba(228,199,131,.8) 76%,rgba(228,199,131,0));box-shadow:0 0 16px rgba(247,222,156,.5);transform:scaleX(0);animation:abo-rim 720ms cubic-bezier(.65,0,.35,1) 700ms forwards}
+      .abo-lid-top:after{bottom:0}
+      .abo-lid-bottom:after{top:0}
+      html[data-opening="lifting"] .abo-lid-top{transform:translate3d(0,-101%,0)}
+      html[data-opening="lifting"] .abo-lid-bottom{transform:translate3d(0,101%,0)}
+      .abo-crest{position:absolute;left:50%;bottom:clamp(12px,2.6vmin,28px);width:clamp(132px,24vmin,180px);height:auto;margin-left:calc(clamp(132px,24vmin,180px) / -2);overflow:visible;transition:opacity 480ms ease}
+      .abo-word{position:absolute;left:0;right:0;top:clamp(14px,3vmin,30px);text-align:center;font:400 clamp(25px,5.2vmin,44px)/1.1 "Playfair Display",Georgia,serif;letter-spacing:.05em;color:#F2E4C0;clip-path:inset(0 50% 0 50%);animation:abo-word 900ms cubic-bezier(.65,0,.35,1) 480ms forwards;transition:opacity 480ms ease}
+      html[data-opening="lifting"] .abo-crest,html[data-opening="lifting"] .abo-word{opacity:0}
+      .abo-draw>*{stroke-dasharray:1 1;animation:abo-draw 860ms cubic-bezier(.65,0,.35,1) calc(60ms + var(--i,0) * 55ms) both}
+      .abo-leaf>*{transform-box:fill-box;transform-origin:50% 50%;animation:abo-leaf 520ms cubic-bezier(.2,.9,.3,1.25) calc(420ms + var(--i,0) * 26ms) both}
+      .abo-glow{position:absolute;left:50%;top:50%;width:150vmax;height:72vmin;margin:-36vmin 0 0 -75vmax;background:radial-gradient(50% 50% at 50% 50%,rgba(255,236,190,.62),rgba(228,199,131,.2) 42%,rgba(228,199,131,0) 72%);opacity:0;mix-blend-mode:screen}
+      html[data-opening="lifting"] .abo-glow{animation:abo-glow 1300ms cubic-bezier(.3,0,.2,1) forwards}
+      @keyframes abo-draw{0%{opacity:0;stroke-dashoffset:1}10%{opacity:1}100%{opacity:1;stroke-dashoffset:0}}
+      @keyframes abo-leaf{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
+      @keyframes abo-word{to{clip-path:inset(0 0 0 0)}}
+      @keyframes abo-rim{to{transform:scaleX(1)}}
+      @keyframes abo-glow{0%{opacity:0;transform:scaleY(.06)}28%{opacity:1;transform:scaleY(.5)}100%{opacity:0;transform:scaleY(1.6)}}
+      @keyframes abo-failsafe{to{opacity:0;visibility:hidden}}
+      @media (prefers-reduced-motion:reduce){#ab-opening{display:none!important}}
+    </style>
+    <script>
+      (function () {
+        var d = document.documentElement, w = window, MIN = 1400, MAX = 2800;
+        try {
+          var forced = /(?:^|[?&])opening=1(?:&|$)/.test(location.search.slice(1));
+          if (location.pathname !== '/') return;
+          if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (!forced) {
+            if (navigator.webdriver || document.visibilityState !== 'visible') return;
+            if (w.sessionStorage.getItem('allbarka_opening_seen')) return;
+          }
+          w.sessionStorage.setItem('allbarka_opening_seen', '1');
+        } catch (e) { return; }
+        d.setAttribute('data-opening', 'running');
+        var painted = 0, ready = false, stage = 0, inputs = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+        function finish() {
+          if (stage === 2) return;
+          stage = 2;
+          d.setAttribute('data-opening', 'done');
+          var node = document.getElementById('ab-opening');
+          if (node && node.parentNode) node.parentNode.removeChild(node);
+        }
+        function lift() {
+          if (stage) return;
+          stage = 1;
+          for (var i = 0; i < inputs.length; i++) w.removeEventListener(inputs[i], lift, true);
+          d.setAttribute('data-opening', 'lifting');
+          try { w.dispatchEvent(new Event('allbarka:opening-lift')); } catch (e) {}
+          setTimeout(finish, 1250);
+        }
+        // The crest needs MIN ms on screen, counted from the first painted frame, before the lid may part.
+        function schedule() { if (ready && painted) setTimeout(lift, Math.max(0, MIN - (Date.now() - painted))); }
+        w.addEventListener('allbarka:hero-ready', function () { ready = true; schedule(); }, { once: true });
+        w.requestAnimationFrame(function () { painted = Date.now(); setTimeout(lift, MAX); schedule(); });
+        for (var i = 0; i < inputs.length; i++) w.addEventListener(inputs[i], lift, { capture: true, passive: true });
+        w.addEventListener('pagehide', finish);
+      })();
+    </script>
 </head>
 <body class="bg-[var(--color-base,#F6F1EA)] text-[var(--color-ink,#29231D)] font-sans antialiased transition-colors duration-200">
+    <div id="ab-opening" aria-hidden="true">
+      <div class="abo-glow"></div>
+      <div class="abo-lid abo-lid-top">
+        <svg class="abo-crest" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="abo-g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFDF2"/><stop offset="22%" stop-color="#F9E28E"/><stop offset="48%" stop-color="#D4AF37"/><stop offset="76%" stop-color="#B38926"/><stop offset="100%" stop-color="#876211"/></linearGradient>
+            <linearGradient id="abo-g2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#C49B2C"/><stop offset="35%" stop-color="#FEF3C7"/><stop offset="70%" stop-color="#E2BD4E"/><stop offset="100%" stop-color="#F5D87F"/></linearGradient>
+          </defs>
+          <g transform="translate(15 14) scale(0.86)">
+            <g class="abo-draw" stroke-linecap="round" stroke-linejoin="round">
+              <path pathLength="1" style="--i:0" d="M74 140 L101 54 C103 49 109 49 111 54 L130 102" stroke="url(#abo-g1)" stroke-width="7"/>
+              <path pathLength="1" style="--i:1" d="M109 57 L109 135" stroke="url(#abo-g1)" stroke-width="5.5"/>
+              <path pathLength="1" style="--i:2" d="M109 58 C138 55 160 67 155 85 C151 98 135 102 118 102" stroke="url(#abo-g2)" stroke-width="6"/>
+              <path pathLength="1" style="--i:3" d="M118 102 C142 102 163 111 159 128 C154 144 131 144 107 144" stroke="url(#abo-g1)" stroke-width="6.5"/>
+              <path pathLength="1" style="--i:4" d="M84 112 L124 112" stroke="url(#abo-g2)" stroke-width="5"/>
+              <path pathLength="1" style="--i:4" d="M65 140 C72 136 86 140 91 140" stroke="url(#abo-g2)" stroke-width="6"/>
+              <path pathLength="1" style="--i:5" d="M74 135 C72 118 78 102 85 86 C88 80 94 72 101 62" stroke="url(#abo-g2)" stroke-width="3"/>
+              <ellipse pathLength="1" style="--i:6" cx="110" cy="158" rx="20" ry="23" stroke="url(#abo-g1)" stroke-width="4"/>
+              <path pathLength="1" style="--i:7" d="M110 139 C104 146 103 154 110 162 C110 170 105 177 110 181 M110 139 C116 146 117 154 110 162 C110 170 115 177 110 181" stroke="url(#abo-g2)" stroke-width="2.8"/>
+              <path pathLength="1" style="--i:8" d="M100 151 C97 157 99 166 103 169 M120 151 C123 157 121 166 117 169" stroke="url(#abo-g2)" stroke-width="2.4"/>
+            </g>
+            <g class="abo-leaf">
+              <path style="--i:0" d="M110 16 C104 27 101 37 101 46 C105 52 115 52 119 46 C119 37 116 27 110 16 Z" fill="url(#abo-g1)"/>
+              <path style="--i:1" d="M99 26 C91 32 87 40 92 50 C99 49 103 42 101 31 Z" fill="url(#abo-g2)"/>
+              <path style="--i:1" d="M121 26 C129 32 133 40 128 50 C121 49 117 42 119 31 Z" fill="url(#abo-g2)"/>
+              <path style="--i:3" d="M86 48 C77 47 70 56 75 66 C84 64 88 55 86 48 Z" fill="url(#abo-g1)"/>
+              <path style="--i:3" d="M134 48 C143 47 150 56 145 66 C136 64 132 55 134 48 Z" fill="url(#abo-g1)"/>
+              <path style="--i:5" d="M94 65 C87 67 83 76 87 83 C94 81 97 73 94 65 Z" fill="url(#abo-g1)"/>
+              <path style="--i:5" d="M126 65 C133 67 137 76 133 83 C126 81 123 73 126 65 Z" fill="url(#abo-g1)"/>
+              <path style="--i:7" d="M72 70 C63 74 61 85 68 92 C75 88 78 78 72 70 Z" fill="url(#abo-g2)"/>
+              <path style="--i:7" d="M148 70 C157 74 159 85 152 92 C145 88 142 78 148 70 Z" fill="url(#abo-g2)"/>
+              <path style="--i:9" d="M76 112 C69 110 65 116 68 122 C74 121 77 116 76 112 Z" fill="url(#abo-g1)"/>
+              <path style="--i:11" d="M88 168 C74 171 61 162 54 153 C61 150 76 155 83 162 Z" fill="url(#abo-g1)"/>
+              <path style="--i:11" d="M132 168 C146 171 159 162 166 153 C159 150 144 155 137 162 Z" fill="url(#abo-g1)"/>
+              <path style="--i:13" d="M90 178 C72 187 56 181 45 172 C56 169 74 173 85 173 Z" fill="url(#abo-g2)"/>
+              <path style="--i:13" d="M130 178 C148 187 164 181 175 172 C164 169 146 173 135 173 Z" fill="url(#abo-g2)"/>
+              <path style="--i:15" d="M97 188 C83 197 70 194 61 188 C72 185 85 186 92 184 Z" fill="url(#abo-g1)"/>
+              <path style="--i:15" d="M123 188 C137 197 150 194 159 188 C148 185 135 186 128 184 Z" fill="url(#abo-g1)"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="abo-lid abo-lid-bottom"><div class="abo-word">AllBarka</div></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 </body>

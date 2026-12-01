@@ -167,15 +167,16 @@ export default function HouseSelectionsSection({
           className="mb-8 flex flex-col items-start justify-between gap-5 lg:mb-10 lg:flex-row lg:items-end"
         >
           <div>
-            <p dir="auto" className="text-xs sm:text-[13px] font-medium text-[var(--color-accent-text,#806326)]">
-              {copy.eyebrow}
-            </p>
             <h2
               id="house-selections-heading"
               lang={language}
               dir="auto"
-              className={`mt-2 font-serif text-2xl sm:text-4xl font-semibold text-[var(--color-text-primary,#29231D)] ${
-                language ==='ur'?'font-urdu leading-[1.9]': language ==='ar'?'font-arabic leading-[1.5]':'leading-[1.15] tracking-[-0.015em]'
+              className={`text-[var(--color-text-primary,#29231D)] [text-wrap:balance] ${
+                language === 'ur'
+                  ? 'font-urdu text-[1.7rem] sm:text-[2.2rem] lg:text-[2.6rem] leading-[1.9]'
+                  : language === 'ar'
+                    ? 'font-arabic text-[1.9rem] sm:text-[2.4rem] lg:text-[2.9rem] leading-[1.45]'
+                    : 'chapter-title text-[2.15rem] sm:text-[2.8rem] lg:text-[3.35rem]'
               }`}
             >
               {copy.heading}
