@@ -122,3 +122,7 @@ Newest first. Shape and rules: `.agents/skills/allbarka-lessons-learned/SKILL.md
 - **What happened:** the pantry gallery's progress hairline stayed empty. It had `scale-x-0` and a script writing `style.transform = scaleX(p)`; in Tailwind 4 `scale-x-0` sets `scale: 0 1`, which multiplies with any transform, so the bar never grew.
 - **Rule:** when a script drives `transform`, give the element its start state with an inline `transform`, not a Tailwind `scale-*`/`translate-*`/`rotate-*` utility. Also: time any intro from the first painted frame (`requestAnimationFrame`), not from script start, because render-blocking CSS can delay the first frame past "hero ready".
 - **Check:** `docs/design/cinematic-home-20261201/` captures; `tests/premium-hero-browser.test.tsx`.
+### 2026-12-01 — Two translators, and a CRLF file
+- **What happened:** keys added to `visualRefinementTranslations.ts` rendered as raw keys (`BRAND.TAGLINE`) in components that use `useLanguage().t`; that table is only read by `useVisualRefinementLanguage()`. Separately, `src/pages/ProductDetailPage.tsx` has CR/CRLF line endings, so Python `read_text()` turned `\r\r\n` into blank lines and exact-match patches failed.
+- **Rule:** put storefront keys in a table the main translator reads (e.g. `shoppingQualityTranslations.ts`); use the visual table only with its hook. Patch CRLF files with `open(..., newline='')` and line-ending tolerant matching.
+- **Check:** `tests/visual-refinements.test.tsx`; header shows "Barakah, to your table" in EN/UR/AR.

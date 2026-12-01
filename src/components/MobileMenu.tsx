@@ -29,6 +29,7 @@ import { acquireScrollLock } from '../utils/scrollLock';
 import { buildHumanSupportWhatsAppUrl } from '../config/contacts';
 import { CANONICAL_CATEGORIES } from '../config/categories';
 import { MAIN_NAV_ITEMS, COMPACT_FOOD_NAV_ITEMS } from '../config/navigation';
+import { getSectionCover } from '../config/sectionCovers';
 import { openCustomQuoteModal } from '../lib/customQuoteEvent';
 import { catalogTranslations } from '../contexts/catalogTranslations';
 
@@ -246,8 +247,8 @@ export default function MobileMenu({
                   <span className="text-base font-serif font-bold text-[#FDFBF7] leading-none">
                     AllBarka
                   </span>
-                  <span className="text-[7px] font-sans font-semibold text-[#E4C783] leading-none mt-1">
-                    LAHORE GIFTING HOUSE
+                  <span dir="auto" className="text-[11px] font-serif italic text-[#E4C783] leading-none mt-1.5">
+                    {t('brand.tagline')}
                   </span>
                 </div>
               </button>
@@ -266,8 +267,162 @@ export default function MobileMenu({
             {/* Scrollable Content Body */}
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 overscroll-contain">
               
-              {/* 1. Account / Login (or signed-in patron profile) */}
+              {/* 1. Shelves first: photo tiles, then the full navigation (owner + review decision, 1 Dec 2026) */}
               <div>
+                <span className="text-[10px] font-sans font-semibold text-[#E4C783] block mb-2 px-1">
+                  {t('ourCollections', 'Our Collections')}
+                </span>
+
+                {/* Shelf tiles: one photograph per pantry shelf */}
+                <div className="grid grid-cols-2 gap-2">
+                  {COMPACT_FOOD_NAV_ITEMS.map((food) => {
+                    const foodLabel =
+                      food.id === 'herbs-spices'
+                        ? catalogTranslations[language]?.['shop.herbs-spices'] || t('shop.herbs-spices', food.defaultLabel)
+                        : t(food.labelKey, food.defaultLabel);
+                    const cover = getSectionCover(food.slug);
+
+                    return (
+                      <Link
+                        key={food.id}
+                        to={food.path}
+                        data-nav-path={food.path}
+                        onClick={() => {
+                          onClose();
+                          if (onNavItemClick) onNavItemClick(foodLabel);
+                        }}
+                        className="group relative block h-[84px] overflow-hidden rounded-[6px] border border-[#C7982F]/25 bg-[#08352B] focus-ring"
+                      >
+                        <span className="absolute inset-x-2.5 bottom-2 z-[1] block truncate text-[12.5px] font-semibold text-[#FDFBF7]">{foodLabel}</span>
+                        {cover && (
+                          <img
+                            src={cover.src800 || cover.src}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                          />
+                        )}
+                        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(2,26,21,0.88)_0%,rgba(2,26,21,0.35)_55%,rgba(2,26,21,0.05)_100%)]" />
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                {/* Full navigation (collections, gifts, occasions, deals) */}
+                <div className="mt-4 space-y-1.5">
+                  {contentNavigation(MAIN_NAV_ITEMS,content,language).slice(0, 5).map((item) => {
+                    const isExpanded = !!expandedSections[item.id];
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="rounded-xl border border-[#C7982F]/25 overflow-hidden bg-[#08352B]"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-current={activeSection === item.id ? 'page' : undefined}
+                          aria-controls={`mobile-nav-panel-${item.id}`}
+                          onClick={() => toggleSection(item.id)}
+                          className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 text-xs font-bold text-[#FDFBF7] hover:bg-[#C7982F]/15 transition-colors text-start cursor-pointer"
+                        >
+                          <span className="">{t(item.labelKey, item.defaultLabel)}</span>
+                          <ChevronDown
+                            size={14}
+                            className={`text-[#E4C783] transition-transform duration-200 ${
+                              isExpanded ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+
+                        <div
+                          id={`mobile-nav-panel-${item.id}`}
+                          role="region"
+                          hidden={!isExpanded}
+                          className={`px-2 pb-2.5 pt-1 space-y-0.5 bg-[#031F1A]/80 border-t border-[#C7982F]/15 ${
+                            isExpanded ? 'block' : 'hidden'
+                          }`}
+                        >
+                          {item.dropdownItems?.map((drop) => {
+                            // Ensure backwards-compatible label matching for test suites
+                            const labelText =
+                              drop.id === 'herbs-spices'
+                                ? catalogTranslations[language]?.['shop.herbs-spices'] || t('shop.herbs-spices', drop.defaultLabel)
+                                : drop.id === 'curated-bundles'
+                                ? catalogTranslations[language]?.['shop.bundles'] || t('shop.bundles', drop.defaultLabel)
+                                : t(drop.labelKey, drop.defaultLabel);
+
+                            return drop.action ? (
+                              <button
+                                key={drop.id}
+                                type="button"
+                                data-nav-path={drop.path}
+                                onClick={() => {
+                                  onClose();
+                                  if (drop.action === 'open-hamper-builder') {
+                                    window.dispatchEvent(new CustomEvent('open-hamper-builder'));
+                                  } else if (drop.action === 'open-custom-quote') {
+                                    openCustomQuoteModal({ mode: 'filled', quantity: 50 });
+                                  }
+                                }}
+                                className="w-full min-h-[38px] flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-[#F2ECE2]/90 hover:bg-[#C7982F]/20 hover:text-[#FDFBF7] transition-colors text-start cursor-pointer"
+                              >
+                                <span className="truncate">{labelText}</span>
+                                {drop.badge ? (
+                                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#C7982F]/25 text-[#E4C783]">
+                                    {drop.badge}
+                                  </span>
+                                ) : (
+                                  <ChevronRight size={12} className="text-[#E4C783]/60 shrink-0 rtl:rotate-180" />
+                                )}
+                              </button>
+                            ) : (
+                              <Link
+                                key={drop.id}
+                                to={drop.path}
+                                data-nav-path={drop.path}
+                                onClick={() => {
+                                  onClose();
+                                  if (onNavItemClick) onNavItemClick(labelText);
+                                }}
+                                className="w-full min-h-[38px] flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-[#F2ECE2]/90 hover:bg-[#C7982F]/20 hover:text-[#FDFBF7] transition-colors text-start cursor-pointer"
+                              >
+                                <span className="truncate">{labelText}</span>
+                                {drop.badge ? (
+                                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#C7982F]/25 text-[#E4C783]">
+                                    {drop.badge}
+                                  </span>
+                                ) : (
+                                  <ChevronRight size={12} className="text-[#E4C783]/60 shrink-0 rtl:rotate-180" />
+                                )}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Additional Boutique Pages */}
+                <div className="mt-4 space-y-1">
+                  <Link
+                    to="/journal"
+                    onClick={() => onClose()}
+                    className="w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-xs text-[#F2ECE2]/90 hover:bg-[#C7982F]/15 transition-colors text-start cursor-pointer"
+                  >
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <BookOpen size={13} className="text-[#E4C783]" />
+                      {t('journal', 'The Harvest Chronicle')}
+                    </span>
+                    <ChevronRight size={13} className="text-[#E4C783]/60 rtl:rotate-180" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* 2. Account / Login (or signed-in patron profile) */}
+              <div className="border-t border-[#C7982F]/20 pt-4">
                 <span className="text-[10px] font-sans font-semibold text-[#E4C783] block mb-2 px-1">
                   {currentUser ? t('patronProfile', 'Patron Profile') : t('patronLounge', 'Patron Lounge')}
                 </span>
@@ -414,155 +569,6 @@ export default function MobileMenu({
                     <Laptop size={14} />
                     <span>{t('nav.auto')}</span>
                   </button>
-                </div>
-              </div>
-
-              {/* 5. Navigation Accordion & Compact Food Row */}
-              <div className="border-t border-[#C7982F]/20 pt-4">
-                <span className="text-[10px] font-sans font-semibold text-[#E4C783] block mb-2 px-1">
-                  {t('ourCollections', 'Our Collections')}
-                </span>
-
-                {/* Accessible Accordion for Main Navigation */}
-                <div className="space-y-1.5">
-                  {contentNavigation(MAIN_NAV_ITEMS,content,language).slice(0, 5).map((item) => {
-                    const isExpanded = !!expandedSections[item.id];
-
-                    return (
-                      <div
-                        key={item.id}
-                        className="rounded-xl border border-[#C7982F]/25 overflow-hidden bg-[#08352B]"
-                      >
-                        <button
-                          type="button"
-                          aria-expanded={isExpanded}
-                          aria-current={activeSection === item.id ? 'page' : undefined}
-                          aria-controls={`mobile-nav-panel-${item.id}`}
-                          onClick={() => toggleSection(item.id)}
-                          className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 text-xs font-bold text-[#FDFBF7] hover:bg-[#C7982F]/15 transition-colors text-start cursor-pointer"
-                        >
-                          <span className="">{t(item.labelKey, item.defaultLabel)}</span>
-                          <ChevronDown
-                            size={14}
-                            className={`text-[#E4C783] transition-transform duration-200 ${
-                              isExpanded ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-
-                        <div
-                          id={`mobile-nav-panel-${item.id}`}
-                          role="region"
-                          hidden={!isExpanded}
-                          className={`px-2 pb-2.5 pt-1 space-y-0.5 bg-[#031F1A]/80 border-t border-[#C7982F]/15 ${
-                            isExpanded ? 'block' : 'hidden'
-                          }`}
-                        >
-                          {item.dropdownItems?.map((drop) => {
-                            // Ensure backwards-compatible label matching for test suites
-                            const labelText =
-                              drop.id === 'herbs-spices'
-                                ? catalogTranslations[language]?.['shop.herbs-spices'] || t('shop.herbs-spices', drop.defaultLabel)
-                                : drop.id === 'curated-bundles'
-                                ? catalogTranslations[language]?.['shop.bundles'] || t('shop.bundles', drop.defaultLabel)
-                                : t(drop.labelKey, drop.defaultLabel);
-
-                            return drop.action ? (
-                              <button
-                                key={drop.id}
-                                type="button"
-                                data-nav-path={drop.path}
-                                onClick={() => {
-                                  onClose();
-                                  if (drop.action === 'open-hamper-builder') {
-                                    window.dispatchEvent(new CustomEvent('open-hamper-builder'));
-                                  } else if (drop.action === 'open-custom-quote') {
-                                    openCustomQuoteModal({ mode: 'filled', quantity: 50 });
-                                  }
-                                }}
-                                className="w-full min-h-[38px] flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-[#F2ECE2]/90 hover:bg-[#C7982F]/20 hover:text-[#FDFBF7] transition-colors text-start cursor-pointer"
-                              >
-                                <span className="truncate">{labelText}</span>
-                                {drop.badge ? (
-                                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#C7982F]/25 text-[#E4C783]">
-                                    {drop.badge}
-                                  </span>
-                                ) : (
-                                  <ChevronRight size={12} className="text-[#E4C783]/60 shrink-0 rtl:rotate-180" />
-                                )}
-                              </button>
-                            ) : (
-                              <Link
-                                key={drop.id}
-                                to={drop.path}
-                                data-nav-path={drop.path}
-                                onClick={() => {
-                                  onClose();
-                                  if (onNavItemClick) onNavItemClick(labelText);
-                                }}
-                                className="w-full min-h-[38px] flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-[#F2ECE2]/90 hover:bg-[#C7982F]/20 hover:text-[#FDFBF7] transition-colors text-start cursor-pointer"
-                              >
-                                <span className="truncate">{labelText}</span>
-                                {drop.badge ? (
-                                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#C7982F]/25 text-[#E4C783]">
-                                    {drop.badge}
-                                  </span>
-                                ) : (
-                                  <ChevronRight size={12} className="text-[#E4C783]/60 shrink-0 rtl:rotate-180" />
-                                )}
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Compact Food Categories Quick Navigation */}
-                <div className="mt-4 pt-3 border-t border-[#C7982F]/20">
-                  <span className="text-[10px] font-sans font-semibold text-[#E4C783] block mb-2 px-1">
-                    {t('nav.foodRow', 'Compact Food Categories')}
-                  </span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {COMPACT_FOOD_NAV_ITEMS.map((food) => {
-                      const foodLabel =
-                        food.id === 'herbs-spices'
-                          ? catalogTranslations[language]?.['shop.herbs-spices'] || t('shop.herbs-spices', food.defaultLabel)
-                          : t(food.labelKey, food.defaultLabel);
-
-                      return (
-                        <Link
-                          key={food.id}
-                          to={food.path}
-                          data-nav-path={food.path}
-                          onClick={() => {
-                            onClose();
-                            if (onNavItemClick) onNavItemClick(foodLabel);
-                          }}
-                          className="min-h-[40px] flex items-center justify-between px-3 py-2 rounded-xl bg-[#08352B] border border-[#C7982F]/25 hover:border-[#C7982F] text-xs font-semibold text-[#FDFBF7] text-start transition-all cursor-pointer"
-                        >
-                          <span className="truncate">{foodLabel}</span>
-                          <ChevronRight size={11} className="text-[#E4C783] shrink-0 rtl:rotate-180" />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Additional Boutique Pages */}
-                <div className="mt-4 space-y-1">
-                  <Link
-                    to="/journal"
-                    onClick={() => onClose()}
-                    className="w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-xs text-[#F2ECE2]/90 hover:bg-[#C7982F]/15 transition-colors text-start cursor-pointer"
-                  >
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <BookOpen size={13} className="text-[#E4C783]" />
-                      {t('journal', 'The Harvest Chronicle')}
-                    </span>
-                    <ChevronRight size={13} className="text-[#E4C783]/60 rtl:rotate-180" />
-                  </Link>
                 </div>
               </div>
 

@@ -37,7 +37,8 @@ test('mobile wordmark is present before effects and returning-session timers', (
   const html = render(<MobileHeaderBrand onHomeClick={() => {}} />);
   assert.match(html, /AllBarka — Home/);
   assert.match(html, /mobile-royal-brand__name">AllBarka/);
-  assert.match(html, /Premium Dry Fruits/);
+  // Brand line unified 1 Dec 2026 (header, menu, footer, hero): "Barakah, to your table".
+  assert.match(html, /Barakah, to your table/);
   assert.doesNotMatch(html, /Lahore · Boutique/);
   assert.match(html, /dir="ltr"/);
 });

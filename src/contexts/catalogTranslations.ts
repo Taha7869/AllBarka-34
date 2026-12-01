@@ -473,7 +473,7 @@ export const catalogTranslations: Record<string, Record<string, string>> = {
     'track.reorderAllUnavailable': 'اس آرڈر کی کوئی بھی شے فی الوقت کیٹلاگ میں دستیاب نہیں ہے۔',
     'track.reordering': 'بیگ میں شامل ہو رہا ہے...',
     'pwa.installTitle': 'ہوم اسکرین پر لگائیں',
-    'pwa.installDesc': 'آسان آرڈرنگ، لائیو ٹریکنگ اور تیز رفتار تجربے کے لیے آل برکہ ایپ شامل کریں۔',
+    'pwa.installDesc': 'آسان آرڈرنگ، لائیو ٹریکنگ اور تیز رفتار تجربے کے لیے البرکہ ایپ شامل کریں۔',
     'pwa.installButton': 'ہوم اسکرین پر لگائیں',
     'pwa.dismissButton': 'بعد میں',
     'currencySelector': 'کرنسی منتخب کریں',

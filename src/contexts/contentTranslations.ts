@@ -381,8 +381,8 @@ const entries=[
   [
     "journalEyebrow",
     "Notes from AllBarka",
-    "آل برکہ کی جانب سے",
-    "ملاحظات من ألبركة"
+    "البرکہ کی جانب سے",
+    "ملاحظات من البركة"
   ],
   [
     "journalTitle",

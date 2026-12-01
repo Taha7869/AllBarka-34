@@ -4,7 +4,7 @@ const entries: readonly (readonly [string, string, string, string])[] = [
   ['shipping.destination', 'Delivery city', 'ترسیل کا شہر', 'مدينة التوصيل'],
   ['shipping.actualCity', 'Enter your city', 'اپنا شہر درج کریں', 'أدخل مدينتك'],
   ['shipping.enterCity', 'Enter the actual delivery city to confirm shipping.', 'ترسیل کی تصدیق کے لیے اصل شہر درج کریں۔', 'أدخل مدينة التوصيل الفعلية لتأكيد رسوم الشحن.'],
-  ['payment.confirmInstructions', 'Confirm the bank / Raast account with AllBarka concierge before transferring payment.', 'رقم بھیجنے سے پہلے آل برکہ کی ٹیم سے بینک یا راست اکاؤنٹ کی تصدیق کریں۔', 'أكد الحساب البنكي أو حساب Raast مع فريق ألبركة قبل تحويل المبلغ.'],
+  ['payment.confirmInstructions', 'Confirm the bank / Raast account with AllBarka concierge before transferring payment.', 'رقم بھیجنے سے پہلے البرکہ کی ٹیم سے بینک یا راست اکاؤنٹ کی تصدیق کریں۔', 'أكد الحساب البنكي أو حساب Raast مع فريق البركة قبل تحويل المبلغ.'],
   ['payment.transferDetails', 'Bank / Raast transfer', 'بینک یا راست سے ادائیگی', 'تحويل بنكي / Raast'],
   ['payment.bankDescription', 'Account details are shown below — transfer after placing your order and write your Order ID in the reference.', 'اکاؤنٹ کی تفصیلات نیچے موجود ہیں — آرڈر دینے کے بعد رقم منتقل کریں اور ریفرنس میں آرڈر آئی ڈی لکھیں۔', 'بيانات الحساب موضّحة أدناه — حوّل المبلغ بعد تقديم طلبك واكتب رقم الطلب في مرجع الدفع.'],
   ['payment.shareReceipt', 'After payment, share the receipt with our concierge on WhatsApp for verification.', 'ادائیگی کے بعد تصدیق کے لیے رسید ہماری ٹیم کو واٹس ایپ پر بھیجیں۔', 'بعد الدفع، أرسل الإيصال إلى فريقنا عبر واتساب للتحقق.'],
@@ -22,7 +22,7 @@ const entries: readonly (readonly [string, string, string, string])[] = [
   ['freeShippingUnlocked', 'Free standard delivery in Lahore', 'لاہور میں معیاری ترسیل مفت', 'التوصيل العادي مجاني في لاهور'],
   ['freeShippingHint', 'Add Rs.{amount} for free standard delivery in Lahore', 'لاہور میں مفت معیاری ترسیل کے لیے مزید {amount} روپے شامل کریں', 'أضف {amount} روبية للتوصيل العادي المجاني في لاهور'],
   ['boutique.deliveryValue', 'Lahore: free from Rs.3,000', 'لاہور: ۳۰۰۰ روپے سے مفت', 'لاهور: مجاني من 3,000 روبية'],
-  ['boutique.eyebrow', 'AllBarka · Premium Dry Fruits', 'آل برکہ · اعلیٰ خشک میوہ جات', 'ألبركة · فواكه مجففة فاخرة'],
+  ['boutique.eyebrow', 'AllBarka · Premium Dry Fruits', 'البرکہ · اعلیٰ خشک میوہ جات', 'البركة · فواكه مجففة فاخرة'],
   ['home.deliveryCopy', 'Free standard delivery in Lahore from Rs.3,000. Other cities: Rs.250/kg, minimum Rs.250.', 'لاہور میں ۳۰۰۰ روپے سے معیاری ترسیل مفت۔ دیگر شہر: ۲۵۰ روپے فی کلو، کم از کم ۲۵۰ روپے۔', 'التوصيل العادي مجاني في لاهور من 3,000 روبية. المدن الأخرى: 250 روبية لكل كغ، بحد أدنى 250 روبية.'],
 ];
 

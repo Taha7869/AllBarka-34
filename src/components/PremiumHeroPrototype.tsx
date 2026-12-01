@@ -25,7 +25,7 @@ interface HeroCopy {
 
 export const PREMIUM_HERO_COPY: Record<LanguageCode, HeroCopy> = {
   en: {
-    eyebrow: 'Lahore gifting house',
+    eyebrow: 'Barakah, to your table',
     headline: 'Heirloom dry fruits and signature gift boxes.',
     description:
       'Selected dates, mountain nuts, Grade-A Sargol saffron and hand-ribboned hampers — graded and packed fresh to order in Lahore.',
@@ -37,7 +37,7 @@ export const PREMIUM_HERO_COPY: Record<LanguageCode, HeroCopy> = {
     pillars: ['Hand-graded', 'Packed fresh in Lahore', 'Ribbon-tied gift boxes'],
   },
   ur: {
-    eyebrow: 'لاہور گفٹنگ ہاؤس',
+    eyebrow: 'برکت، دسترخوان تک',
     headline: 'خالص خشک میوہ جات اور نفیس گفٹ باکسز۔',
     description:
       'منتخب کھجوریں، پہاڑی میوے، گریڈ اے سرگول زعفران اور ربن سے سجے ہیمپرز — لاہور میں تازہ چن کر پیک کیے جاتے ہیں۔',
@@ -49,7 +49,7 @@ export const PREMIUM_HERO_COPY: Record<LanguageCode, HeroCopy> = {
     pillars: ['ہاتھ سے منتخب', 'لاہور میں تازہ پیک', 'ربن بند گفٹ باکسز'],
   },
   ar: {
-    eyebrow: 'دار الهدايا في لاهور',
+    eyebrow: 'البركة، إلى مائدتك',
     headline: 'فواكه مجففة فاخرة وصناديق هدايا مميزة.',
     description:
       'تمور مختارة ومكسرات جبلية وزعفران سرغول درجة أولى وسلال هدايا مزينة بالشرائط — تُفرز وتُعبأ طازجة عند الطلب في لاهور.',
@@ -421,7 +421,7 @@ export default function PremiumHeroPrototype({
         data-testid="premium-hero-prototype"
         data-reveal-phase="open"
         data-season={seasonal?.id || 'default'}
-        className={`heritage-hero premium-hero-stage relative w-full overflow-hidden bg-[#031D18] text-[#FDFBF7] h-[calc(100svh-88px)] min-h-[560px] max-h-[980px] md:h-[calc(100svh-143px)] lg:h-[calc(100svh-129px)] xl:h-[calc(100svh-185px)] xl:min-h-[600px] ${
+        className={`heritage-hero premium-hero-stage relative w-full overflow-hidden bg-[#031D18] text-[#FDFBF7] h-[calc(100svh-88px-4.5rem-env(safe-area-inset-bottom))] min-h-[520px] max-h-[980px] md:h-[calc(100svh-143px-4.5rem-env(safe-area-inset-bottom))] lg:h-[calc(100svh-129px)] xl:h-[calc(100svh-185px)] xl:min-h-[600px] ${
           entered ? 'hero-entered' : ''
         }`}
       >

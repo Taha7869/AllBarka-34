@@ -1,7 +1,7 @@
 import type { LanguageCode } from './LanguageContext';
 const copy = [
   ['updates.open', 'Store updates', 'اسٹور کی تازہ خبریں', 'أخبار المتجر'],
-  ['updates.title', 'A note from AllBarka', 'آلبرکہ کی تازہ خبریں', 'رسالة من البركة'],
+  ['updates.title', 'A note from AllBarka', 'البرکہ کی تازہ خبریں', 'رسالة من البركة'],
   ['updates.hint', 'New arrivals, seasonal collections and boutique news in your account.', 'نئی آمد، موسمی کلیکشن اور بوتیک کی خبریں آپ کے اکاؤنٹ میں۔', 'أحدث المنتجات والمجموعات الموسمية وأخبار البوتيك في حسابك.'],
   ['updates.notify', 'Notify me', 'مجھے اطلاع دیں', 'أخبرني'],
   ['updates.enabled', 'Updates on', 'اطلاعات فعال', 'الإشعارات مفعّلة'],
@@ -13,7 +13,7 @@ const copy = [
   ['updates.unavailable', 'We couldn’t confirm your account updates. Refresh to check your saved preference.', 'اکاؤنٹ کی اطلاعات کی تصدیق نہیں ہو سکی۔ محفوظ ترجیح دیکھنے کے لیے ریفریش کریں۔', 'تعذّر تأكيد إشعارات حسابك. حدّث الصفحة للتحقق من تفضيلك المحفوظ.'],
   ['updates.adminUnavailable', 'Customer updates are unavailable. Refresh the published notes before retrying.', 'کسٹمر کی اطلاعات دستیاب نہیں۔ دوبارہ کوشش سے پہلے شائع شدہ خبریں ریفریش کریں۔', 'تحديثات العملاء غير متاحة. حدّث الأخبار المنشورة قبل المحاولة مجددًا.'],
   ['updates.empty', 'You’re all caught up.', 'ابھی کوئی نئی خبر نہیں۔', 'أنت مطّلع على آخر الأخبار.'],
-  ['updates.emptyHint', 'Fresh news will appear here when AllBarka publishes an update.', 'آلبرکہ کی نئی خبر شائع ہونے پر یہاں نظر آئے گی۔', 'ستظهر الأخبار هنا عندما تنشر البركة تحديثًا.'],
+  ['updates.emptyHint', 'Fresh news will appear here when AllBarka publishes an update.', 'البرکہ کی نئی خبر شائع ہونے پر یہاں نظر آئے گی۔', 'ستظهر الأخبار هنا عندما تنشر البركة تحديثًا.'],
   ['updates.offHint', 'Turn on updates to follow new arrivals and boutique news. You can turn them off anytime.', 'نئی آمد اور بوتیک کی خبروں کے لیے اطلاعات فعال کریں۔ کسی بھی وقت بند کر سکتے ہیں۔', 'فعّل الإشعارات لمتابعة المنتجات الجديدة وأخبار البوتيك. يمكنك إيقافها في أي وقت.'],
   ['updates.read', 'Mark all as read', 'سب کو پڑھا ہوا نشان لگائیں', 'تحديد الكل كمقروء'],
   ['updates.new', 'New', 'نئی خبر', 'جديد'],

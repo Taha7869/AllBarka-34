@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Store, Gift, ShoppingBag, User } from 'lucide-react';
+import { Home, Store, Gift, ShoppingBag } from 'lucide-react';
+import { AllBarkaCrestVector } from './AllBarkaLogo';
+import { openConcierge } from '../lib/conciergeEvent';
 import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
 import { useCart } from '../contexts/CartContext';
 import { isStandaloneDisplayMode } from '../lib/pwa';
@@ -11,7 +13,8 @@ interface TabLabels {
   shop: string;
   gifting: string;
   bag: string;
-  account: string;
+  barkat: string;
+  barkatAria: string;
 }
 
 const LABELS: Record<LanguageCode, TabLabels> = {
@@ -21,7 +24,8 @@ const LABELS: Record<LanguageCode, TabLabels> = {
     shop: 'Shop',
     gifting: 'Gifting',
     bag: 'Bag',
-    account: 'Account',
+    barkat: 'Barkat',
+    barkatAria: 'Ask Barkat, the AllBarka assistant',
   },
   ur: {
     navAria: 'ایپ نیویگیشن',
@@ -29,7 +33,8 @@ const LABELS: Record<LanguageCode, TabLabels> = {
     shop: 'شاپ',
     gifting: 'تحائف',
     bag: 'بیگ',
-    account: 'اکاؤنٹ',
+    barkat: 'برکت',
+    barkatAria: 'برکت سے پوچھیں، البرکہ اسسٹنٹ',
   },
   ar: {
     navAria: 'تنقل التطبيق',
@@ -37,7 +42,8 @@ const LABELS: Record<LanguageCode, TabLabels> = {
     shop: 'المتجر',
     gifting: 'الهدايا',
     bag: 'الحقيبة',
-    account: 'الحساب',
+    barkat: 'بركة',
+    barkatAria: 'اسأل بركة، مساعد البركة',
   },
 };
 
@@ -67,25 +73,30 @@ export function useStandaloneMode(override?: boolean): boolean {
 
 export interface StandaloneTabBarProps {
   visible?: boolean;
-  onOpenAccount: () => void;
+  /** Kept for callers; the account entry now lives in the menu (the centre tab is Barkat). */
+  onOpenAccount?: () => void;
   forceStandalone?: boolean;
+  /** RootLayout passes true on phone/tablet widths so the bar also appears in the browser, not only the installed app. */
+  mobileWeb?: boolean;
 }
 
 /**
- * Native-like bottom tab bar shown ONLY when AllBarka is launched in installed PWA standalone mode.
- * Coordinates with RootLayout so StickyCartBottomBar hides and AIConcierge/BackToTop shift cleanly above it.
+ * Native-like bottom tab bar: Home, Shop, Gifts, Barkat (assistant, raised crest) and Bag.
+ * Shown in the installed app and, on phones/tablets, in the browser too (RootLayout hides it on product pages,
+ * cart and checkout, where the buy bar or checkout owns the bottom of the screen).
+ * Coordinates with RootLayout so StickyCartBottomBar hides and BackToTop shifts cleanly above it.
  */
 export default function StandaloneTabBar({
   visible = true,
-  onOpenAccount,
   forceStandalone,
+  mobileWeb = false,
 }: StandaloneTabBarProps) {
   const isStandalone = useStandaloneMode(forceStandalone);
   const { language, isRtl } = useLanguage();
   const { totalItemsCount } = useCart();
   const location = useLocation();
 
-  if (!isStandalone || !visible) return null;
+  if ((!isStandalone && !mobileWeb) || !visible) return null;
 
   const labels = LABELS[language] || LABELS.en;
   const path = location.pathname;
@@ -138,6 +149,19 @@ export default function StandaloneTabBar({
           <span>{labels.gifting}</span>
         </Link>
 
+        <button
+          type="button"
+          data-tab="barkat"
+          aria-label={labels.barkatAria}
+          onClick={() => openConcierge()}
+          className={`${baseTabClass} ${inactiveClass} -mt-4 bg-transparent border-0 cursor-pointer`}
+        >
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C7982F]/60 bg-[#042821] p-2 shadow-[0_8px_20px_-6px_rgba(4,40,33,0.55)]">
+            <AllBarkaCrestVector />
+          </span>
+          <span>{labels.barkat}</span>
+        </button>
+
         <Link
           to="/cart"
           data-tab="bag"
@@ -158,15 +182,6 @@ export default function StandaloneTabBar({
           <span>{labels.bag}</span>
         </Link>
 
-        <button
-          type="button"
-          data-tab="account"
-          onClick={onOpenAccount}
-          className={`${baseTabClass} ${inactiveClass} bg-transparent border-0 cursor-pointer`}
-        >
-          <User size={19} aria-hidden="true" />
-          <span>{labels.account}</span>
-        </button>
       </div>
     </nav>
   );

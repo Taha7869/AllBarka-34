@@ -337,7 +337,8 @@ test('Home Concierge browser flow: window event open+prefill, chips autoSend, vo
             w: c.getBoundingClientRect().width,
             h: c.getBoundingClientRect().height,
           })),
-          floatingLauncherPresent: Boolean(document.querySelector('[data-ai-buddy-launcher="true"]')),
+          // On phones Barkat lives in the bottom tab bar; elsewhere the floating launcher stays.
+          assistantEntryPresent: Boolean(document.querySelector('[data-ai-buddy-launcher="true"], [data-tab="barkat"]')),
         };
       });
       assert.equal(metrics.docOverflow, false, `375px ${theme} must not overflow horizontally`);
@@ -350,7 +351,7 @@ test('Home Concierge browser flow: window event open+prefill, chips autoSend, vo
       for (const chip of metrics.chipBoxes) {
         assert.ok(chip.h >= 44 && chip.w >= 44, `Chip "${chip.text}" must be >= 44x44px`);
       }
-      assert.equal(metrics.floatingLauncherPresent, true, 'Existing floating AB AI launcher must remain intact');
+      assert.equal(metrics.assistantEntryPresent, true, 'An assistant entry (floating launcher or Barkat tab) must remain available');
     }
 
     // 1. Custom event BEFORE AIConcierge mounts: opens chat + fills input without autoSend
@@ -423,8 +424,11 @@ test('Home Concierge browser flow: window event open+prefill, chips autoSend, vo
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
 
-    // 6. Existing floating launcher button still opens the concierge dialog cleanly
-    await page.getByRole('button', { name: /Open AllBarka concierge/i }).click();
+    // 6. The assistant entry still opens the concierge dialog cleanly: on phones it is the Barkat tab in the
+    //    bottom bar (1 Dec 2026); on wider screens it is the floating launcher.
+    const barkatTab = page.locator('[data-tab="barkat"]');
+    const assistantEntry = (await barkatTab.count()) > 0 ? barkatTab : page.getByRole('button', { name: /Open AllBarka concierge/i });
+    await assistantEntry.click();
     await dialog.waitFor({ state: 'visible' });
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });

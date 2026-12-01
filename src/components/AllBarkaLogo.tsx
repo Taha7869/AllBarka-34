@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface LogoProps {
   className?: string;
@@ -234,6 +235,7 @@ export function AllBarkaCrestVector({ className = '' }: { className?: string }) 
  * Clean, unconstrained luxury brand logo (Gold Crest + Serif "AllBarka" + Boutique Subtitle)
  */
 export function AllBarkaHeaderLogo({ className = '' }: { className?: string }) {
+  const { language, t } = useLanguage();
   return (
     <div className={`flex items-center gap-2 sm:gap-3.5 cursor-pointer shrink-0 group select-none ${className}`}>
       {/* Standalone Artistic Botanical Gold Crest */}
@@ -246,13 +248,20 @@ export function AllBarkaHeaderLogo({ className = '' }: { className?: string }) {
         <span className="text-lg sm:text-[1.65rem] font-serif font-bold tracking-[0.035em] text-[#042821] dark:text-[#FFFCF7] leading-none block transition-colors">
           AllBarka
         </span>
-        <div className="flex items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1">
-          <span className="text-[7.5px] sm:text-[8.5px] font-sans font-semibold uppercase tracking-[0.22em] block leading-none text-[#806326] dark:text-[#C7982F] whitespace-nowrap">
-            PREMIUM DRY FRUITS
-          </span>
-          <span className="text-[7px] text-[#C7982F]/70 leading-none">·</span>
-          <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold uppercase tracking-[0.16em] text-[#806326] dark:text-[#C7982F]/90 leading-none whitespace-nowrap">
-            PAKISTAN
+        <div className="flex items-center mt-0.5 sm:mt-1">
+          {/* Brand line (same sentence as the footer, menu and hero): "Barakah, to your table". */}
+          <span
+            lang={language}
+            dir="auto"
+            className={`block leading-none whitespace-nowrap text-[#806326] dark:text-[#C7982F] ${
+              language === 'en'
+                ? 'text-[8px] sm:text-[9px] font-sans font-semibold uppercase tracking-[0.2em]'
+                : language === 'ur'
+                  ? 'font-urdu text-[11px] sm:text-[12px] leading-[1.6]'
+                  : 'font-arabic text-[11px] sm:text-[12px] leading-[1.4]'
+            }`}
+          >
+            {t('brand.tagline')}
           </span>
         </div>
       </div>

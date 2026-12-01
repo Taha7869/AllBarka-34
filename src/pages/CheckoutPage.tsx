@@ -336,7 +336,8 @@ export default function CheckoutPage({ isOpen, onClose: propsOnClose, onOpenAuth
     }
   };
 const handleInputChange = (field: string, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    // A gift goes out with a price-free slip by default; the customer can still untick it.
+    setFormData((prev) => ({ ...prev, [field]: value, ...(field === 'giftWrapping' && value === true && !prev.giftWrapping ? { giftReceipt: true } : {}) }));
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };

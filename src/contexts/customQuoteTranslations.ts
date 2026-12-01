@@ -70,7 +70,7 @@ export const quoteCopy = {
   namePlaceholder: ["Full Name", "پورا نام", "الاسم الكامل"],
   cityPlaceholder: ["Lahore, Islamabad…", "لاہور، اسلام آباد…", "لاهور، إسلام آباد…"],
   empty: ["Box Only", "صرف خالی ڈبہ", "الصندوق فقط"],
-  filled: ["Filled with AllBarka", "آلبرکہ کی بھرائی", "بحشوات البركة"],
+  filled: ["Filled with AllBarka", "البرکہ کی بھرائی", "بحشوات البركة"],
   custom: ["Custom Sourced", "اپنی پسند کی بھرائی", "حشوات حسب الطلب"],
   customRequest: ["Custom Packaging Request", "خصوصی پیکیجنگ کی درخواست", "طلب تغليف مخصص"],
   unlisted: ["Unlisted product ({id})", "فہرست سے باہر مصنوعات ({id})", "منتج غير مدرج ({id})"],

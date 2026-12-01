@@ -1,5 +1,6 @@
 import SEO from '../components/SEO';
 import { useLanguage } from '../contexts/LanguageContext';
+import BarakahStoryPage from '../components/story/BarakahStoryPage';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -64,160 +65,160 @@ const PAGES: Record<InfoPageTab, PageData> = {
     category: 'discover',
     categoryLabel: '✦ Discover AllBarka',
     navTitle: 'Our Story',
-    badge: 'Heritage & Vision',
-    headline: 'A Legacy of Taste, Curated for Lahore.',
-    content: `At AllBarka, we believe that nature's finest treasures shouldn't be hard to find. Born out of a passion for purity and uncompromising quality, our boutique was established to redefine the gourmet dry fruit experience in Lahore. We don't rely on open markets; instead, we lean on deep-rooted, time-tested relationships within the trade. These exclusive connections allow us to secure the most elite harvests directly from the source. Every product that carries the AllBarka name is a testament to our dedication to authenticity, luxury, and unmatched taste.`,
+    badge: "Our meaning",
+    headline: "Barakah, to your table.",
+    content: "AllBarka takes its name from al-barakah: the blessing Allah places in what is earned honestly and shared with care. We sort, pack and send dry fruits and gifts from Lahore. Our part is to do the work honestly: full weight, clean sorting, careful packing and a price you can read.",
     icon: Sparkles,
     highlights: [
-      'Direct partnerships with generational orchards worldwide',
-      'Curated exclusively for discerning families and connoisseurs across Lahore',
-      'Zero intermediaries, ensuring strict quality control from orchard to doorstep'
+      "Sorted by hand and packed in Lahore",
+      "Clear weights and prices on every pack",
+      "Delivery across Pakistan; free in Lahore from Rs. 3,000"
     ],
-    quote: 'True luxury lies in the uncompromising purity of what nature yields.'
+    quote: "Barakah is from Allah. Honesty is our part."
   },
   'sourcing-policy': {
     id: 'sourcing-policy',
     category: 'discover',
     categoryLabel: '✦ Discover AllBarka',
     navTitle: 'Sourcing Policy',
-    badge: 'Origin Integrity',
-    headline: 'Pure Origins, Certified Terroirs.',
-    content: `Quality begins at the root. We scour the finest growing regions across the globe to bring you dry fruits of exceptional calibre. From the sun-drenched valleys of California for our buttery Jumbo Almonds, to the mineral-rich soils of Chile for extra-light Walnuts, and the high-altitude orchards of Afghanistan and Iran for rare Mamra and Akbari Pistachios—every origin is chosen with intention. We strictly select single-origin, certified crops that meet our exacting standards for kernel size, moisture content, and rich natural oil profiles.`,
+    badge: "Honest origins",
+    headline: "Origins we can stand behind.",
+    content: "Each product page names a growing region only when we know it. If a region is not listed, we do not know it well enough to claim it. Every batch is sorted by hand in Lahore before it is packed, and you can ask us about any batch on WhatsApp.",
     icon: Leaf,
     highlights: [
-      'Single-origin certification from premier global growing belts',
-      'Uncompromised grade specifications: Top 1% of each annual crop',
-      'Rigorous testing for moisture balance, natural oil density, and kernel purity'
+      "Origins shown per product, only when known",
+      "Every batch sorted by hand in Lahore",
+      "Questions about a batch? Ask us on WhatsApp"
     ],
-    quote: 'We select only the top tier of every harvest—no compromises, ever.'
+    quote: "We name an origin only when we know it."
   },
   'lahore-boutique': {
     id: 'lahore-boutique',
     category: 'discover',
     categoryLabel: '✦ Discover AllBarka',
     navTitle: 'AllBarka Boutique',
-    badge: 'Local Roots',
-    headline: 'Rooted in the Heart of Lahore.',
-    content: `AllBarka was born out of Lahore’s timeless appreciation for hospitality, rich feasts, and meaningful gifting. We understand that in our city, sharing dry fruits is an act of warmth and tradition. Operating from our temperature-controlled facility in Lahore, we handle every batch with pristine precision before it reaches your home. Whether you're assembling a bespoke wedding gift tray in Gulberg or ordering everyday pantry staples in DHA, we bring world-class boutique service right to your doorstep.`,
+    badge: "From Lahore",
+    headline: "Packed in Lahore.",
+    content: "AllBarka works from Allama Iqbal Town, Lahore. Orders are prepared here and dispatched Monday to Saturday, within Lahore and to the rest of Pakistan. Gift and corporate orders are planned with you on WhatsApp.",
     icon: MapPin,
     highlights: [
-      'Same-day temperature-controlled dispatch across Lahore (DHA, Gulberg, Model Town, Cantt)',
-      'Custom bespoke luxury gift boxes curated for special occasions',
-      'Dedicated concierge support for corporate orders and VIP clientele'
+      "Based in Allama Iqbal Town, Lahore",
+      "Dispatch Monday to Saturday",
+      "Gift and corporate orders planned on WhatsApp"
     ],
-    quote: 'Honoring Lahore’s timeless hospitality with world-class gourmet elegance.'
+    quote: "Lahore hospitality, packed with care."
   },
     'blog-nutrition': {
     id: 'blog-nutrition',
     category: 'discover',
     categoryLabel: 'The Journal',
     navTitle: 'Grading & Serving Notes',
-    badge: 'Origin, Grade & Table Guide',
-    headline: 'How We Grade, Portion & Serve Each Harvest',
-    content: "AllBarka dry fruits are hand-sorted, unbleached, and sealed in barrier pouches to protect crisp texture and clean flavor:\n\n• Iranian Pistachios: Jumbo wood-roasted open-shell kernels with a clean savory finish for hosting platters.\n• American Mountain Almonds: Whole unbleached sweet kernels suited for soaking, snacking, and desserts.\n• Chilean Walnuts: Extra-light halves with sweet, mild flavor and no bitter skin aftertaste.\n• King Cashews (W240): Whole plump ivory kernels with naturally creamy crunch for gift trays and kheer.\n• Pantry Chia & Pumpkin Seeds: Clean, sifted whole seeds ready for porridge, smoothies, and salads.\n• Sun-Dried Apricots & Plums: Soft orchard fruit dried naturally with rich honeyed tartness.",
+    badge: "Serving & storage",
+    headline: "How to serve and store each harvest",
+    content: "A few simple habits keep dry fruits at their best:\n\n• Pistachios: serve in a shallow bowl with a small dish for shells.\n• Almonds: soak overnight for a softer bite, or keep whole for platters.\n• Walnuts: keep airtight in a cool place; they hold their sweetness best that way.\n• Cashews: a gift-tray favourite, lovely in kheer or as they are.\n• Dates: keep sealed and cool, and bring to room temperature before serving.\n\nOnce a pack is open, reseal it or move it to an airtight jar, away from heat and sunlight.",
     icon: BookOpen,
     highlights: [
-      "Zero added sugar, artificial glazes, or synthetic bleaching",
-      "Graded by kernel size, natural color, and open-shell ratio",
-      "Sealed in food-grade barrier pouches for pantry freshness and gift-ready presentation"
+      "Sorted by size and look in Lahore",
+      "Store airtight, away from heat and sunlight",
+      "Serving ideas for hosting and gifting"
     ],
-    quote: "Hand-sorted by grade, flavor, and texture — from orchard harvest to your table."
+    quote: "Keep it airtight, cool and out of the sun."
   },
   'hand-sorting': {
     id: 'hand-sorting',
     category: 'information',
     categoryLabel: '✦ Information & Craft',
     navTitle: 'Hand Sorting',
-    badge: 'Meticulous Curation',
-    headline: 'Triple-Tier Hand Sorting Protocol.',
-    content: `Perfection cannot be mass-produced by machines alone. Every single consignment that arrives at our facility undergoes a rigorous three-stage manual inspection by trained master graders. We meticulously inspect each batch for size uniformity, color consistency, and skin integrity, discarding broken pieces, shriveled kernels, and cosmetic imperfections. Only the most pristine, whole, and flawless specimens earn the AllBarka seal of excellence.`,
+    badge: "Sorted by hand",
+    headline: "Sorted by hand in Lahore.",
+    content: "Every batch is sorted by hand in Lahore. We take out broken and discoloured pieces and keep sizes even, so what you open is what we would serve at home.",
     icon: Eye,
     highlights: [
-      'Manual inspection by master graders with decades of combined expertise',
-      'Triple-stage sorting: Size grading, color uniformity, and defect removal',
-      'Less than 0.5% tolerance for broken or irregular pieces in standard packs'
+      "Hand sorting in Lahore",
+      "Broken and discoloured pieces removed",
+      "Even sizes within each pack"
     ],
-    quote: 'Only the most flawless kernels make it past our master graders.'
+    quote: "What you open is what we would serve at home."
   },
   'vacuum-sealing': {
     id: 'vacuum-sealing',
     category: 'information',
     categoryLabel: '✦ Information & Craft',
     navTitle: 'Vacuum Freshness',
-    badge: 'Barrier Technology',
-    headline: 'Airtight Vacuum & Nitrogen Flush Packaging.',
-    content: `Exposure to air, humidity, and heat is the enemy of fresh nuts and dried fruits. To preserve the farm-fresh crunch and delicate natural oils of our products, we pack all orders in high-barrier, food-grade thermal vacuum pouches immediately after grading. This airtight seal eliminates oxygen transfer, prevents oil rancidity, and locks in peak crispness and fragrance until the very moment you break the seal at home.`,
+    badge: "Freshness",
+    headline: "Sealed after sorting.",
+    content: "Air, heat and humidity take the crunch out of nuts. We seal every pack after sorting. Once opened, reseal it or move it to an airtight jar and keep it cool and out of direct sunlight.",
     icon: Wind,
     highlights: [
-      'Multi-layer barrier pouches designed to block light, moisture, and ambient air',
-      'Nitrogen-flush option for ultra-crisp texture retention and zero oxidation',
-      'Resealable zip locks for enduring freshness throughout everyday home use'
+      "Sealed after sorting",
+      "Reseal or use an airtight jar after opening",
+      "Keep cool and away from sunlight"
     ],
-    quote: 'From our temperature-controlled store to your pantry, crunch remains pristine.'
+    quote: "Airtight, cool and out of the sun."
   },
   'freshness-guarantee': {
     id: 'freshness-guarantee',
     category: 'information',
     categoryLabel: '✦ Information & Craft',
     navTitle: 'Freshness Promise',
-    badge: 'Unconditional Guarantee',
-    headline: '100% Purity & Crunch Guarantee.',
-    content: `We stand behind every single gram of dry fruit that leaves our boutique. If your order does not meet your expectations for crispness, natural aroma, and pristine taste, we will replace it or issue a full refund—no questions asked. We believe that trust is earned through unwavering consistency, and we are committed to making your AllBarka experience nothing short of extraordinary.`,
+    badge: "48-hour promise",
+    headline: "Our 48-hour freshness promise.",
+    content: "If a batch reaches you below our standard of freshness, aroma or crunch, tell us on WhatsApp within 48 hours of delivery. We will send a replacement or refund you, as our refund policy sets out. There is no need to return opened food.",
     icon: ShieldCheck,
     highlights: [
-      'Hassle-free replacement or refund policy on any quality concern',
-      'Direct WhatsApp access to our management team for immediate resolution',
-      'Consistent batch freshness verified before every single dispatch'
+      "Report within 48 hours of delivery",
+      "Replacement or refund under our refund policy",
+      "No need to return opened food"
     ],
-    quote: 'Your absolute delight is our benchmark. Unconditional quality, always.'
+    quote: "Tell us within 48 hours and we will make it right."
   },
   'shipping': {
     id: 'shipping',
     category: 'information',
     categoryLabel: '✦ Information & Craft',
     navTitle: 'Express Logistics',
-    badge: 'Logistics Protocol',
-    headline: 'Premium Dispatch, Direct to Your Doorstep.',
-    content: `True freshness shouldn't spend days in transit. To ensure our products reach you in their peak state, we have streamlined our delivery network exclusively for our Lahore clientele. Every order is freshly packed and thermal vacuum-sealed just before dispatch. We take pride in our Same-Day Lahore Dispatch for all orders confirmed within our daily operating hours (09:00 AM - 09:00 PM). Handled with the utmost care by our dedicated local courier partners, your luxury dry fruits arrive swiftly, safely, and in pristine condition.`,
+    badge: "Delivery",
+    headline: "Dispatch from Lahore, delivery across Pakistan.",
+    content: "Orders confirmed before the daily cutoff shown at the top of the site leave the same day in Lahore, Monday to Saturday; later orders leave on the next working day. Delivery in Lahore is free on orders of Rs. 3,000 or more. Outside Lahore, the delivery charge depends on weight and is shown at checkout before you pay.",
     icon: Clock,
     highlights: [
-      'Same-Day Lahore Dispatch for orders confirmed 09:00 AM - 09:00 PM',
-      'Freshly packed and thermal vacuum-sealed immediately prior to courier pickup',
-      'Handled by dedicated local courier partners for pristine, safe transit'
+      "Lahore dispatch Monday to Saturday",
+      "Free Lahore delivery from Rs. 3,000",
+      "Nationwide delivery priced by weight at checkout"
     ],
-    quote: 'True freshness shouldn’t spend days in transit.'
+    quote: "Packed in Lahore, sent across Pakistan."
   },
   'contact': {
     id: 'contact',
     category: 'information',
     categoryLabel: 'Get in Touch',
     navTitle: 'Contact',
-    badge: 'Concierge',
-    headline: 'Boutique Concierge',
-    content: "For corporate gifting, custom hampers, or immediate assistance, our dedicated concierge is ready to assist you. Visit our boutique in Lahore or connect with us directly on WhatsApp.",
+    badge: "Concierge",
+    headline: "Talk to us",
+    content: "For gift boxes, corporate orders or any question about an order, message us on WhatsApp. We are based in Allama Iqbal Town, Lahore.",
     icon: MessageCircle,
     highlights: [
       "Allama Iqbal Town, Lahore",
-      "Open Daily: 9:00 AM – 9:00 PM",
-      "WhatsApp: 0316-0666083"
+      "WhatsApp: 0316-0666083",
+      "Gift and corporate orders welcome"
     ],
-    quote: "Fast response guaranteed"
+    quote: "Message us on WhatsApp."
   },
   'orchard-provenance': {
     id: 'orchard-provenance',
     category: 'discover',
     categoryLabel: 'The Journal',
     navTitle: 'Orchard Provenance',
-    badge: 'Terroir & Sourcing Map',
-    headline: 'Single-Origin Provenance from Generational Orchards',
-    content: "Every variety at AllBarka is traceable back to its certified growing belt:\n\n• Kerman & Rafsanjan (Iran): UNESCO-recognized arid soils yielding wood-roasted Akbari and jumbo pistachios with guaranteed 99% open-shell ratios.\n• Central Valley (California, USA): Alluvial valley soils cultivating sweet, high-oil Nonpareil and Butte-Padre mountain almonds.\n• Central Valleys (Chile): Glacial Andean snow-melt rivers irrigating extra-light Serr and Chandler walnuts, cracked fresh for zero bitter aftertaste.\n• Mangalore & Goa (India): Tropical coastal microclimates producing jumbo W240 and royal W180 sweet white whole cashews.\n• Hunza & Skardu Valleys (Pakistan): Alpine ultraviolet sun-cured golden apricots (Khubani) with pure honeyed tartness.\n• Kandahar (Afghanistan): Traditional shade-drying vineyards producing seedless long emerald Kishmish.\n• Panjgur & Khairpur Belts (Pakistan): Renowned Balochistan and Sindh date palm groves providing succulent amber and Aseel dates.",
+    badge: "Origins",
+    headline: "Origins, named honestly",
+    content: "Where we know a product's growing region, we name it on the product page. Where we do not, we leave it out rather than guess. We do not sell blends as single-origin, and we are glad to answer questions about any batch on WhatsApp.",
     icon: Leaf,
     highlights: [
-      "Single-Estate Traceability for every harvest lot",
-      "Direct ethical contracts with verified generational growers",
-      "Zero mass-market blending or old crop mixing"
+      "Origins shown per product, only when known",
+      "No blends sold as single-origin",
+      "Ask us on WhatsApp about any batch"
     ],
-    quote: "True luxury begins with respect for the soil, sun, and origin."
+    quote: "If we are not sure of an origin, we do not claim it."
   }
 };
 
@@ -313,16 +314,8 @@ export default function InfoPagesModal({
     );
   }
 
-  if (asPage && activeTab === 'our-story') return <article className="heritage-story" dir={language === 'en' ? 'ltr' : 'rtl'}>
-    <SEO title={t('editorial.storyEyebrow')} description={t('editorial.storyIntro')} canonicalPath="/story" image="/images/dryfruit_flatlay_hero.webp" />
-    <header className="story-opening"><div><p className="journal-eyebrow">{t('editorial.storyEyebrow')}</p><h1>{t('editorial.storyTitle')}</h1><p className="story-intro">{t('editorial.storyIntro')}</p>
-      <Link to="/shop">{t('shop')} <ArrowRight size={17} /></Link></div>
-      <figure><img src="/images/dryfruit_flatlay_hero.webp" width={1400} height={781} alt={t('editorial.tableAlt')} decoding="async" onError={event => { if (!event.currentTarget.src.endsWith('/images/product-placeholder.svg')) { event.currentTarget.src = '/images/product-placeholder.svg'; event.currentTarget.alt = 'AllBarka'; } }} /></figure></header>
-    <section className="story-letter"><span aria-hidden="true">01</span><div><h2>{current.headline}</h2><p dir="auto">{current.content}</p>{current.quote && <blockquote dir="auto">{current.quote}</blockquote>}</div></section>
-    <section className="story-paths"><div><p className="journal-eyebrow">{t('editorial.pantry')}</p><h2>{t('editorial.pantryTitle')}</h2><Link to="/shop">{t('shop')} <ArrowRight size={16}/></Link></div>
-      <div><p className="journal-eyebrow">{t('editorial.gifting')}</p><h2>{t('editorial.giftingTitle')}</h2><Link to="/gifting">{t('hero.exploreGifts')} <ArrowRight size={16}/></Link></div></section>
-    <footer className="story-journal-link"><p>{t('editorial.storyJournal')}</p><Link to="/journal">{t('content.journalTitle')} <ArrowRight size={18}/></Link></footer>
-  </article>;
+  // /story is the brand-meaning page (trilingual, truth-checked); other tabs keep the shared layout below.
+  if (asPage && activeTab === 'our-story') return <BarakahStoryPage />;
 
   const IconComponent = current.icon;
 

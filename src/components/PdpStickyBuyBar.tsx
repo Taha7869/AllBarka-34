@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react';
-import { ShoppingBag } from 'lucide-react';
+import { MessageCircle, ShoppingBag } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { setPdpBuyBarVisible } from '../lib/pdpBuyBarSignal';
 
@@ -11,12 +11,15 @@ interface Props {
   totalText: string;
   disabled: boolean;
   onAdd: () => void;
+  /** Prefilled WhatsApp order link (same product, size, quantity and price). */
+  whatsappHref?: string;
+  onWhatsApp?: () => void;
 }
 
 const MOBILE = '(max-width: 767px)';
 
 /** Phone-only bar that keeps the price and Add to bag in reach while the customer reads the details. */
-export default function PdpStickyBuyBar({ targetRef, name, portion, totalText, disabled, onAdd }: Props) {
+export default function PdpStickyBuyBar({ targetRef, name, portion, totalText, disabled, onAdd, whatsappHref, onWhatsApp }: Props) {
   const { t, language } = useLanguage();
   const [show, setShow] = useState(false);
 
@@ -50,6 +53,13 @@ export default function PdpStickyBuyBar({ targetRef, name, portion, totalText, d
         <p lang={language} className="truncate text-xs font-semibold text-[var(--color-text-primary)]">{name}</p>
         <p className="text-[11px] text-[var(--color-text-secondary)]"><bdi dir="auto">{portion}</bdi> · <bdi dir="ltr" className="font-semibold text-[var(--color-text-primary)]">{totalText}</bdi></p>
       </div>
+      {whatsappHref && (
+        <a href={whatsappHref} target="_blank" rel="noreferrer" onClick={onWhatsApp} data-pdp-buy-bar-whatsapp
+          aria-label={t('pdp.orderWhatsApp', 'Order on WhatsApp')}
+          className="focus-ring inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1F7A4D]/40 text-[#17603C] dark:border-[#5FD39A]/40 dark:text-[#7EE2AE]">
+          <MessageCircle size={18} aria-hidden="true" />
+        </a>
+      )}
       <button type="button" onClick={onAdd} disabled={disabled}
         className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[var(--color-primary,#042821)] px-4 text-xs font-bold text-white disabled:opacity-50">
         <ShoppingBag size={15} aria-hidden="true" />

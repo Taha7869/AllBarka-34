@@ -23,7 +23,7 @@ import { Product, CartItem } from '../types';
 import ProductDetailAccordion from '../components/ProductDetailAccordion';
 const VarietyComparisonModal = lazy(() => import('../components/VarietyComparisonModal'));
 import SEO from '../components/SEO';
-import { ShieldCheck, Sparkles, ArrowLeft, ArrowRight, Truck, Award, AlertCircle, Info, Share2, Maximize2, MessageSquareQuote, Package, Gift } from 'lucide-react';
+import { ShieldCheck, Sparkles, ArrowLeft, ArrowRight, Truck, Award, AlertCircle, Info, Share2, Maximize2, MessageSquareQuote, Package, Gift, MessageCircle, ChevronDown } from 'lucide-react';
 import { useCart, FREE_SHIPPING_THRESHOLD } from '../contexts/CartContext';
 import TrustBadges from '../components/TrustBadges';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -40,6 +40,7 @@ import IndicativePriceNotice from '../components/IndicativePriceNotice';
 import { isFilledPackagingVariant } from '../lib/filledGiftPricing';
 import { resolveBidBoxConfig } from '../lib/bidBoxPricing';
 import { recordFunnelEvent } from '../lib/funnelTelemetry';
+import { buildWhatsAppOrderUrl } from '../lib/whatsappOrder';
 import RollingNumber from '../components/RollingNumber';
 import {
   claimProductTransitionTarget,
@@ -70,7 +71,9 @@ export default function ProductDetailPage() {
   const appliedProduct = useRef<Product | null>(null);
   const [selectionReviewRequired, setSelectionReviewRequired] = useState(() => navigationHandoff?.needsReview || false);
   const [selectedWeightLabel, setSelectedWeightLabel] = useState(() => navigationHandoff?.variant || '');
-  const [customWeightSelected, setCustomWeightSelected] = useState(false);
+  const [customWeightSelected, setCustomWeightSelected] = useState(false);
+  // Retail shows three sizes; bigger and custom sizes sit behind "More sizes" (decision of 1 Dec 2026).
+  const [moreSizesOpen, setMoreSizesOpen] = useState(false);
   const [customGrams, setCustomGrams] = useState('100');
   const [quantity, setQuantity] = useState(() => navigationHandoff?.quantity || 1);
   const [imageError, setImageError] = useState(false);
@@ -343,7 +346,7 @@ export default function ProductDetailPage() {
           {/* Left: Product Visual Showcase */}
           <div className="pdp-gallery flex flex-col gap-3 lg:sticky lg:top-28">
             <div
-              className="pdp-main-photo relative aspect-[4/3] max-h-[250px] sm:max-h-none sm:aspect-square rounded-3xl overflow-hidden bg-[var(--color-surface,#FFFCF7)] border border-[var(--color-gold,#C7982F)]/30 shadow-sm flex items-center justify-center p-3 sm:p-6 group cursor-zoom-in"
+              className="pdp-main-photo relative -mx-4 aspect-[5/4] overflow-hidden bg-[var(--color-surface,#FFFCF7)] flex items-center justify-center group cursor-zoom-in sm:mx-0 sm:aspect-square sm:rounded-3xl sm:border sm:border-[var(--color-gold,#C7982F)]/30 sm:shadow-sm sm:p-6"
               data-hover-zoom="false"
               onPointerEnter={(event) => {
                 if (event.pointerType === 'mouse' && !imageError) {
@@ -397,7 +400,7 @@ export default function ProductDetailPage() {
                   decoding="async"
                   onError={() => setImageError(true)}
                   style={product.mediaFocalPoint ? { objectPosition: `${product.mediaFocalPoint.x * 100}% ${product.mediaFocalPoint.y * 100}%` } : undefined}
-                  className={`pdp-hover-zoom-img w-full h-full ${product.cropMode === 'cover' ? 'object-cover' : 'object-contain'} rounded-2xl`}
+                  className={`pdp-hover-zoom-img w-full h-full object-cover ${product.cropMode === 'cover' ? 'sm:object-cover' : 'sm:object-contain'} sm:rounded-2xl`}
                 />
               )}
             </div>
@@ -737,9 +740,11 @@ export default function ProductDetailPage() {
                 {product.wholesale > 0 && <a href={buildHumanSupportWhatsAppUrl(`Wholesale enquiry: ${product.name_en}`)} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-accent-text)] underline underline-offset-4">{t('shop.wholesaleEnquiry')}</a>}
               </div>
 
-              <div className="flex flex-wrap gap-2.5">
-                {weights.map((w, idx) => {
+              <div className="flex flex-wrap gap-2.5">
+                {weights.map((w, idx) => {
                   const isSelected = selectedWeight === w;
+                  const showAllSizes = weights.length < 3 || moreSizesOpen || customWeightSelected || weights.indexOf(selectedWeight) >= 3;
+                  if (idx >= 3 && !showAllSizes) return null;
                   return (
                     <button
                       key={idx}
@@ -756,7 +761,21 @@ export default function ProductDetailPage() {
                     </button>
                   );
                 })}
-                              <CustomWeightInput product={product} selected={customWeightSelected} grams={customGrams} onSelect={() => setCustomWeightSelected(true)} onChange={setCustomGrams} />
+                              {/* With fewer than three standard sizes nothing is folded away, so a custom-only product shows its input at once. */}
+                {(weights.length < 3 || moreSizesOpen || customWeightSelected || weights.indexOf(selectedWeight) >= 3)
+                  ? <CustomWeightInput product={product} selected={customWeightSelected} grams={customGrams} onSelect={() => setCustomWeightSelected(true)} onChange={setCustomGrams} />
+                  : (weights.length > 3 || hasCustomPriceOption) && (
+                    <button
+                      type="button"
+                      data-pdp-more-sizes
+                      aria-expanded={false}
+                      onClick={() => setMoreSizesOpen(true)}
+                      className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-dashed border-[var(--color-accent,#C7982F)]/50 px-4 text-xs font-semibold text-[var(--color-accent-text,#806326)] hover:border-[var(--color-accent,#C7982F)]"
+                    >
+                      {t('pdp.moreSizes', 'More sizes')}
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </button>
+                  )}
               </div>
             </div>
             </>}
@@ -769,9 +788,15 @@ export default function ProductDetailPage() {
             {!isQuoteOnly && priceToUse && (() => {
               // Estimated delivery on the product page: what this pack adds to the bag against the free-delivery threshold.
               const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - (cartSubtotal + priceToUse * quantity));
-              return <p data-pdp-delivery-hint className="-mt-1 mb-4 text-xs text-[var(--color-text-secondary)]" aria-live="polite">
-                {remaining === 0 ? t('freeShippingUnlocked') : t('freeShippingHint').replace('{amount}', remaining.toLocaleString())}
-              </p>;
+              const progress = Math.min(1, (cartSubtotal + priceToUse * quantity) / FREE_SHIPPING_THRESHOLD);
+              return <div data-pdp-delivery-hint className="-mt-1 mb-5" aria-live="polite">
+                <p className="text-xs font-medium text-[var(--color-text-secondary)]">
+                  {remaining === 0 ? t('freeShippingUnlocked') : t('freeShippingHint').replace('{amount}', remaining.toLocaleString())}
+                </p>
+                <span aria-hidden="true" className="mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-border,#E5DED3)]">
+                  <span className="block h-full origin-left rounded-full bg-[linear-gradient(90deg,#042821,#C7982F)] transition-transform duration-500 rtl:origin-right" style={{ transform: `scaleX(${progress.toFixed(3)})` }} />
+                </span>
+              </div>;
             })()}
             {(product.isBidBox || product.priceIndicative) && <IndicativePriceNotice className="mb-4" />}
 
@@ -807,9 +832,30 @@ export default function ProductDetailPage() {
                   disabled={!priceToUse || !selectedWeight}
                   className="focus-ring flex-1 min-h-[48px] rounded-xl flex items-center justify-center gap-2.5 text-xs font-bold cursor-pointer shadow-sm bg-[var(--color-primary,#042821)] text-[var(--color-text-on-emerald,#FFFCF7)] border border-[var(--color-accent,#C7982F)]/40 hover:border-[var(--color-accent,#C7982F)]"
                 >
-                  {t('addToCartPrice', 'Add to Cart')} — <bdi dir="ltr">{displayProductPrice(priceToUse, quantity)}</bdi>
-                </CartAddButton>
-              </div>}
+                  {t('addToCartPrice', 'Add to Cart')} — <bdi dir="ltr">{displayProductPrice(priceToUse, quantity)}</bdi>
+                </CartAddButton>
+              </div>}
+
+              {/* One-tap WhatsApp order: same product, size, quantity and price, with a reference the gateway can parse. */}
+              {!requiresInquiry && priceToUse && selectedWeight && (
+                <a
+                  href={buildWhatsAppOrderUrl({
+                    name: product.name_en,
+                    size: selectedWeight,
+                    quantity,
+                    priceText: displayProductPrice(priceToUse, quantity),
+                    productUrl: `https://allbarka.com/product/${product.id}`,
+                  })}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-pdp-whatsapp-order
+                  onClick={() => recordFunnelEvent('whatsapp_order_click', { productId: product.id, quantity })}
+                  className="focus-ring flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#1F7A4D]/40 bg-transparent text-xs font-bold text-[#17603C] transition-colors hover:bg-[#1F7A4D]/10 dark:border-[#5FD39A]/40 dark:text-[#7EE2AE]"
+                >
+                  <MessageCircle size={16} aria-hidden="true" />
+                  <span>{t('pdp.orderWhatsApp', 'Order on WhatsApp')}</span>
+                </a>
+              )}
 
               {(product.isBidBox || product.category === 'gift-boxes' || product.category === 'bundles' || product.isBundle) && (
                 <button
@@ -857,19 +903,20 @@ export default function ProductDetailPage() {
 
             {/* Accordions for Sourcing, Storage, and Packaging */}
             <div id="pdp-product-details" className="mb-6 sm:mb-10">
-              {!isPackaging && (
-                <div className="mb-3 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setShowVarietyComparison(true)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent-text)] hover:underline focus-ring"
-                  >
-                    <Sparkles size={13} />
-                    <span>{t('variety.compareButton', 'Compare with other harvest varieties →')}</span>
-                  </button>
-                </div>
+              <ProductDetailAccordion product={product} defaultOpenKey={isPackaging ? 'packaging' : 'storage'} includeOverviewAndFaq isPackaging={isPackaging} />
+              {!isPackaging && (
+                <div className="mt-3 flex">
+                  <button
+                    type="button"
+                    data-pdp-compare
+                    onClick={() => setShowVarietyComparison(true)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[var(--color-accent-text)] hover:underline focus-ring"
+                  >
+                    <Sparkles size={13} />
+                    <span>{t('variety.compareButton', 'Compare with other harvest varieties →')}</span>
+                  </button>
+                </div>
               )}
-              <ProductDetailAccordion product={product} defaultOpenKey={isPackaging ? 'packaging' : 'storage'} includeOverviewAndFaq isPackaging={isPackaging} />
             </div>
 
             <div className="pdp-guarantee mt-4 sm:mt-8 border-t border-[var(--color-accent,#C7982F)]/20 pt-4 sm:pt-8" hidden={isPackaging}>
@@ -975,7 +1022,7 @@ export default function ProductDetailPage() {
         />
         </Suspense>
       )}
-      {!isQuoteOnly && !requiresInquiry && <PdpStickyBuyBar targetRef={purchaseRef} name={getLocalized(product, 'name', language)} portion={selectedWeight} totalText={displayProductPrice(priceToUse, quantity)} disabled={!priceToUse || !selectedWeight} onAdd={handleAddToCart} />}
+      {!isQuoteOnly && !requiresInquiry && <PdpStickyBuyBar targetRef={purchaseRef} name={getLocalized(product, 'name', language)} portion={selectedWeight} totalText={displayProductPrice(priceToUse, quantity)} disabled={!priceToUse || !selectedWeight} onAdd={handleAddToCart} whatsappHref={priceToUse && selectedWeight ? buildWhatsAppOrderUrl({ name: product.name_en, size: selectedWeight, quantity, priceText: displayProductPrice(priceToUse, quantity), productUrl: `https://allbarka.com/product/${product.id}` }) : undefined} onWhatsApp={() => recordFunnelEvent('whatsapp_order_click', { productId: product.id, quantity })} />}
     </div>
   );
 }

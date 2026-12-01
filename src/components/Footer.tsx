@@ -18,7 +18,7 @@ const COLUMN_TITLES: Record<LanguageCode, { shop: string; help: string; house: s
     track: 'Track order',
     occasions: 'Occasions',
     wholesale: 'Corporate & wholesale',
-    tag: 'Lahore gifting house',
+    tag: 'Barakah, to your table',
   },
   ur: {
     shop: 'شاپ',
@@ -27,7 +27,7 @@ const COLUMN_TITLES: Record<LanguageCode, { shop: string; help: string; house: s
     track: 'آرڈر ٹریک کریں',
     occasions: 'تقریبات',
     wholesale: 'ہول سیل و کارپوریٹ',
-    tag: 'لاہور گفٹنگ ہاؤس',
+    tag: 'برکت، دسترخوان تک',
   },
   ar: {
     shop: 'المتجر',
@@ -36,7 +36,7 @@ const COLUMN_TITLES: Record<LanguageCode, { shop: string; help: string; house: s
     track: 'تتبع الطلب',
     occasions: 'المناسبات',
     wholesale: 'الجملة والشركات',
-    tag: 'دار الهدايا في لاهور',
+    tag: 'البركة، إلى مائدتك',
   },
 };
 

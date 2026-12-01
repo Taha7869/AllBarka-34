@@ -140,11 +140,13 @@
       @keyframes abo-rim{to{transform:scaleX(1)}}
       @keyframes abo-glow{0%{opacity:0;transform:scaleY(.06)}28%{opacity:1;transform:scaleY(.5)}100%{opacity:0;transform:scaleY(1.6)}}
       @keyframes abo-failsafe{to{opacity:0;visibility:hidden}}
+      @media (max-width:767px){.abo-draw>*{animation-duration:620ms;animation-delay:calc(40ms + var(--i,0) * 36ms)}.abo-leaf>*{animation-duration:420ms;animation-delay:calc(280ms + var(--i,0) * 18ms)}.abo-word{animation-duration:640ms;animation-delay:320ms}.abo-lid:after{animation-duration:520ms;animation-delay:440ms}}
       @media (prefers-reduced-motion:reduce){#ab-opening{display:none!important}}
     </style>
     <script>
       (function () {
-        var d = document.documentElement, w = window, MIN = 1400, MAX = 2800;
+        // Phones get a shorter curtain (about 1 s) so nobody waits on a small screen.
+        var d = document.documentElement, w = window, phone = !!(w.matchMedia && w.matchMedia('(max-width: 767px)').matches), MIN = phone ? 1000 : 1400, MAX = phone ? 2200 : 2800;
         try {
           var forced = /(?:^|[?&])opening=1(?:&|$)/.test(location.search.slice(1));
           if (location.pathname !== '/') return;

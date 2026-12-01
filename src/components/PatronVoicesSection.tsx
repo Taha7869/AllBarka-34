@@ -33,7 +33,7 @@ const VOICES_COPY: Record<
     note: 'لاہور اور ملک بھر کے آرڈرز سے منتخب تاثرات۔',
     ourStory: 'ہماری کہانی',
     faq: 'عمومی سوالات',
-    replyLabel: 'آل برکہ کا جواب',
+    replyLabel: 'البرکہ کا جواب',
     ratedOf5: '۵ میں سے {rating} ستارے',
   },
   ar: {
@@ -42,7 +42,7 @@ const VOICES_COPY: Record<
     note: 'آراء مختارة من عملائنا في لاهور ومختلف مدن باكستان.',
     ourStory: 'قصتنا',
     faq: 'الأسئلة الشائعة',
-    replyLabel: 'رد ألبركة',
+    replyLabel: 'رد البركة',
     ratedOf5: 'تقييم {rating} من 5',
   },
 };

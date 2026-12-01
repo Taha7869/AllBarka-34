@@ -39,7 +39,7 @@ test('SSR: ErrorBoundaryFallback renders localized Urdu and Arabic with RTL dire
     </LanguageProvider>
   );
   assert.ok(urduHtml.includes('dir="rtl"'));
-  assert.ok(urduHtml.includes('آلبرکہ بوتیک نگہداشت'));
+  assert.ok(urduHtml.includes('البرکہ بوتیک نگہداشت'));
   assert.ok(urduHtml.includes('عارضی رکاوٹ'));
   assert.ok(urduHtml.includes('صفحہ ریفریش کریں'));
   assert.ok(urduHtml.includes('مرکزی صفحہ'));

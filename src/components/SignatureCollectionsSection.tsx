@@ -114,7 +114,7 @@ const CURATED_TILES: CuratedTile[] = [
       ur: 'البرکہ پینٹری کے بھنے بیج اور چائے کے ساتھ اسنیکس',
       ar: 'بذور محمصة ووجبات خفيفة من مؤونة البركة',
     },
-    link: '/shop/snacks-seeds',
+    link: '/shop/seeds-snacks',
   },
   {
     id: 'murabba-jaat',

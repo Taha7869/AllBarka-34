@@ -237,7 +237,7 @@ export function PolicyPagesModal({
                     Artisanal Handling & Express Dispatch Logistics
                   </h2>
                   <p className="text-sm sm:text-base text-[var(--color-ink,#29231D)] font-normal leading-relaxed">
-                    All AllBarka consignments are processed within our climate-controlled boutique facility in Lahore. Every parcel undergoes individual nitrogen thermal vacuum sealing directly prior to handover to courier dispatch, preventing ambient humidity degradation and locking in the authentic kernel crunch and natural oils of the harvest.
+                    Every AllBarka order is sorted, packed and sealed in Lahore before it is handed to our courier partners. Orders confirmed before the daily cutoff leave the same day in Lahore, Monday to Saturday; nationwide delivery is priced by weight at checkout.
                   </p>
                 </div>
 
@@ -351,7 +351,7 @@ export function PolicyPagesModal({
                     Compromised Packaging or Transit Damage
                   </h3>
                   <p className="text-xs sm:text-sm text-[var(--color-ink,#29231D)]/70 leading-relaxed">
-                    In the rare event that a courier parcel suffers exterior damage or compromised vacuum integrity during transit, simply send a photo to our WhatsApp line. We immediately dispatch a fresh, sealed replacement package with priority air express at zero additional cost.
+                    In the rare event that a courier parcel suffers exterior damage or a broken seal during transit, simply send a photo to our WhatsApp line. We immediately dispatch a fresh, sealed replacement package with priority air express at zero additional cost.
                   </p>
                 </div>
               </motion.div>
@@ -682,8 +682,8 @@ export function PolicyPagesModal({
                   Artisanal Handling & Express Dispatch
                 </h3>
                 <p className="text-sm sm:text-base text-[var(--color-ink,#29231D)] font-normal leading-relaxed">
-                  All AllBarka consignments are processed within our climate-controlled boutique facility in Lahore. Every parcel undergoes individual nitrogen thermal vacuum sealing directly prior to courier handover.
-                </p>
+                  Every AllBarka order is sorted, packed and sealed in Lahore before it is handed to our courier partners. Orders confirmed before the daily cutoff leave the same day in Lahore, Monday to Saturday; nationwide delivery is priced by weight at checkout.
+                  </p>
               </div>
 
               <hr className="border-t border-[var(--color-gold,#C7982F)]/30" />

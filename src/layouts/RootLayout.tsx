@@ -96,6 +96,18 @@ export default function RootLayout() {
   }, [location.pathname, ensureAuthReady]);
   const { needsPrompt: consentNeedsPrompt, isPreferencesOpen: consentPreferencesOpen } = useConsent();
   const isStandalone = useStandaloneMode();
+  // Phones and tablets get the bottom tab bar in the browser too (decision of 1 Dec 2026).
+  const [isTabletOrPhone, setIsTabletOrPhone] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 1023px)').matches : false,
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(max-width: 1023px)');
+    const sync = () => setIsTabletOrPhone(query.matches);
+    sync();
+    query.addEventListener?.('change', sync);
+    return () => query.removeEventListener?.('change', sync);
+  }, []);
   
   const mobileMenuTriggerRef = React.useRef<HTMLButtonElement>(null);
   const headerSearchBtnRef = React.useRef<HTMLButtonElement>(null);
@@ -335,11 +347,14 @@ export default function RootLayout() {
   const consentUiActive =
     consentPreferencesOpen ||
     (consentNeedsPrompt && !isAdminRoute && !isAnyModalOrDrawerOpen && location.pathname !== '/checkout' && !pdpBuyBarVisible && totalItemsCount === 0);
+  // Hidden where the bottom of the screen belongs to a purchase action: product pages (buy bar), cart and checkout.
   const standaloneTabBarVisible =
-    isStandalone &&
+    (isStandalone || isTabletOrPhone) &&
     !isAdminRoute &&
     !location.pathname.startsWith('/staff') &&
     location.pathname !== '/checkout' &&
+    location.pathname !== '/cart' &&
+    !location.pathname.startsWith('/product/') &&
     !isAnyModalOrDrawerOpen &&
     !pdpBuyBarVisible;
   const hasBottomObstruction =
@@ -348,6 +363,10 @@ export default function RootLayout() {
     (totalItemsCount > 0 && location.pathname !== '/checkout' && location.pathname !== '/cart');
   const hideFloatingConcierge =
     isAdminRoute ||
+    // Barkat has its own tab in the bar; the floating launcher would only duplicate it.
+    (standaloneTabBarVisible && !aiConciergeOpen) ||
+    // On phones the product page bottom belongs to the buy bar (with its WhatsApp button); no floating launcher over the price.
+    (isTabletOrPhone && location.pathname.startsWith('/product/') && !aiConciergeOpen) ||
     consentUiActive ||
     location.pathname === '/checkout' ||
     location.pathname === '/cart' ||
@@ -608,6 +627,7 @@ export default function RootLayout() {
       />
       <StandaloneTabBar
         visible={standaloneTabBarVisible}
+        mobileWeb={isTabletOrPhone}
         onOpenAccount={() => {
           if (currentUser) setPatronLoungeOpen(true);
           else {

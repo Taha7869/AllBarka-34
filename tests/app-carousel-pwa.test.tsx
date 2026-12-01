@@ -177,7 +177,8 @@ test('Feature B: OfflinePage, StandaloneTabBar, and static offline.html render c
       </LanguageProvider>
     </MemoryRouter>
   );
-  for (const tab of ['home', 'shop', 'gifting', 'bag', 'account']) {
+  // 1 Dec 2026: the centre tab is Barkat (assistant); the account entry lives in the menu.
+  for (const tab of ['home', 'shop', 'gifting', 'barkat', 'bag']) {
     assert.match(standaloneBar, new RegExp(`data-tab="${tab}"`));
   }
   assert.match(standaloneBar, /aria-current="page"/);

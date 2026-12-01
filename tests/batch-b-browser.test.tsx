@@ -272,7 +272,8 @@ createRoot(document.getElementById('root')!).render(
     // Revisit PDP in Urdu and open comparison modal
     await page.goto(`${origin}/product/pista`);
     await page.locator('#pdp-product-details').waitFor();
-    const compareTriggerUr = page.locator('#pdp-product-details button').first();
+    // The comparison link sits below the details accordion since 1 Dec 2026, so target it directly.
+    const compareTriggerUr = page.locator('#pdp-product-details [data-pdp-compare]').first();
     await compareTriggerUr.click();
     await modal.waitFor();
     const modalDir = await modal.getAttribute('dir');

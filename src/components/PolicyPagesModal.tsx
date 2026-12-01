@@ -150,10 +150,10 @@ export function PolicyPagesModal({
                   Logistics & Fulfillment
                 </span>
                 <h3 className="text-xl sm:text-2xl font-serif font-black text-[var(--color-ink,#1A1A1A)]">
-                  Artisanal Handling & Express Dispatch Logistics
+                  Packing and dispatch from Lahore
                 </h3>
                 <p className="text-sm sm:text-base text-[var(--color-ink,#1A1A1A)] font-normal leading-relaxed">
-                  All AllBarka consignments are processed within our climate-controlled boutique facility in Lahore. Every parcel undergoes individual nitrogen thermal vacuum sealing directly prior to handover to our courier partners, preventing ambient moisture degradation and locking in the authentic kernel crunch and natural oils of the crop.
+                  Every AllBarka order is sorted, packed and sealed in Lahore before it is handed to our courier partners. Orders confirmed before the daily cutoff leave the same day in Lahore, Monday to Saturday; nationwide delivery is priced by weight at checkout.
                 </p>
               </div>
 

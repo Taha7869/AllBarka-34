@@ -11,7 +11,8 @@ export type FunnelMilestone =
   | 'add_to_cart'
   | 'view_cart'
   | 'begin_checkout'
-  | 'order_placed';
+  | 'order_placed'
+  | 'whatsapp_order_click';
 
 export interface FunnelPayload {
   milestone: FunnelMilestone;

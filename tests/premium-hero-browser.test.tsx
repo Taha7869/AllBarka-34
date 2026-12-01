@@ -123,11 +123,11 @@ createRoot(document.getElementById('root')).render(<BrowserRouter><ThemeProvider
     await toolsToggle.click();
     await page.locator('.heritage-hero-guide').click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'hidden'});assert.equal(await page.locator('.heritage-hero-guide').evaluate(e=>e===document.activeElement),true);
     for(const selector of ['.heritage-hero-mehmaan','.heritage-hero-table-scene','.heritage-hero-guide']){const box=await page.locator(selector).first().boundingBox();assert.ok(box&&box.height>=44&&box.width>=44,`${selector} touch size on /gifting`);}
-    // Floating AI Buddy launcher opens the existing AI Concierge dialog cleanly on mobile.
+    // The assistant opens the existing AI Concierge dialog cleanly on mobile (Barkat tab in the bottom bar since 1 Dec 2026).
     await page.goto(origin);await page.locator('#header-search-btn').click();
     for(const selector of ['[data-testid="header-search-panel"] button[type=submit]','[data-testid="header-search-panel"] [data-voice-control] button']){const box=await page.locator(selector).first().boundingBox();assert.ok(box&&box.height>=44&&box.width>=44,`${selector} touch size`);}
     await page.keyboard.press('Escape');
-    const buddyTrigger=page.getByRole('button',{name:/Open AllBarka AI Buddy|Open AllBarka concierge/i}).first();await buddyTrigger.click();const buddy=page.getByRole('dialog',{name:'AllBarka Concierge'});await buddy.waitFor();
+    const barkatTab=page.locator('[data-tab="barkat"]');const buddyTrigger=(await barkatTab.count())>0?barkatTab:page.getByRole('button',{name:/Open AllBarka AI Buddy|Open AllBarka concierge/i}).first();await buddyTrigger.click();const buddy=page.getByRole('dialog',{name:'AllBarka Concierge'});await buddy.waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'buddy open on mobile');
     await page.keyboard.press('Escape');await buddy.waitFor({state:'hidden'});
     await page.locator('.table-hero-secondary').click();await page.waitForURL('**/gifting');await page.goto(origin);await page.locator('.table-hero-primary').click();await page.waitForURL('**/shop/dry-fruits');await page.goto(origin);

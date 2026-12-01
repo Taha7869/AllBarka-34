@@ -1465,7 +1465,7 @@ const categoryCopy: Record<CatalogAddition['category'], { ur: string; ar: string
   },
   bundles: {
     ur: 'ڈیلز اور بنڈلز', ar: 'العروض والباقات',
-    descriptionUr: 'آلبرکہ کے انتخاب سے تیار کردہ تحفہ یا روزمرہ استعمال کا بنڈل۔ اجزاء اور دستیابی کی تفصیل ملاحظہ کریں۔',
+    descriptionUr: 'البرکہ کے انتخاب سے تیار کردہ تحفہ یا روزمرہ استعمال کا بنڈل۔ اجزاء اور دستیابی کی تفصیل ملاحظہ کریں۔',
     descriptionAr: 'باقة من اختيارات البركة للهدايا أو الاستمتاع اليومي. راجع تفاصيل المكونات والتوافر.',
   },
 };
@@ -1539,8 +1539,8 @@ const ADDITIONS: CatalogAddition[] = [
   { id: 'dried-ginger', image: '/images/products/dried-ginger-1.webp', name: 'Dried Ginger Powder (Sonth)', nameUr: 'سونٹھ کا پاؤڈر', nameAr: 'مسحوق الزنجبيل المجفف', category: 'herbs-spices', description: 'Dried ginger powder adds gentle warmth to baking, tea and traditional recipes.', variants: [['100g', 250]], pricePer100g: 250 },
   { id: 'kasuri-methi', image: '/images/products/kasuri-methi-1.webp', name: 'Kasuri Methi', nameUr: 'قصوری میتھی', nameAr: 'أوراق الحلبة المجففة', category: 'herbs-spices', description: 'Dried fenugreek leaves for the fragrant finishing touch in curries and breads.', variants: [['100g', 150]], pricePer100g: 150 },
   { id: 'dried-mint', image: '/images/products/dried-mint-1.webp', name: 'Dried Mint (Podina)', nameUr: 'خشک پودینہ', nameAr: 'نعناع مجفف', category: 'herbs-spices', description: 'Dried mint for cooling flavour in yoghurt, dressings and home-prepared tea.', variants: [['100g', 120]], pricePer100g: 120 },
-  { id: 'chaat-masala', image: '/images/products/chaat-masala-1.webp', name: 'AllBarka Chaat Masala', nameUr: 'آلبرکہ چاٹ مصالحہ', nameAr: 'خلطة تشات ماسالا من البركة', category: 'herbs-spices', description: 'Our signature chaat blend for a lively finish on fruit, snacks and savoury favourites.', variants: [['100g', 200]], pricePer100g: 200 },
-  { id: 'garam-masala', image: '/images/products/garam-masala-1.webp', name: 'AllBarka Garam Masala', nameUr: 'آلبرکہ گرم مصالحہ', nameAr: 'خلطة غارام ماسالا من البركة', category: 'herbs-spices', description: 'A signature warming spice blend for considered everyday cooking.', variants: [['100g', 300]], pricePer100g: 300 },
+  { id: 'chaat-masala', image: '/images/products/chaat-masala-1.webp', name: 'AllBarka Chaat Masala', nameUr: 'البرکہ چاٹ مصالحہ', nameAr: 'خلطة تشات ماسالا من البركة', category: 'herbs-spices', description: 'Our signature chaat blend for a lively finish on fruit, snacks and savoury favourites.', variants: [['100g', 200]], pricePer100g: 200 },
+  { id: 'garam-masala', image: '/images/products/garam-masala-1.webp', name: 'AllBarka Garam Masala', nameUr: 'البرکہ گرم مصالحہ', nameAr: 'خلطة غارام ماسالا من البركة', category: 'herbs-spices', description: 'A signature warming spice blend for considered everyday cooking.', variants: [['100g', 300]], pricePer100g: 300 },
   { id: 'gond-katira', image: '/images/products/gond-katira-1.webp', name: 'Gond Katira', nameUr: 'گوند کتیرا', nameAr: 'صمغ الكثيراء', category: 'herbs-spices', description: 'Traditional gond katira for familiar home recipes; prepare according to your recipe.', variants: [['100g', 400], ['250g', 900]], pricePer100g: 400 },
   { id: 'edible-gond', image: '/images/products/edible-gond-1.webp', name: 'Edible Gond (Acacia)', nameUr: 'کھانے والا گوند (ببول)', nameAr: 'صمغ الأكاسيا الغذائي', category: 'herbs-spices', description: 'Edible acacia gond for winter sweets and traditional home preparations.', variants: [['100g', 500], ['250g', 1150]], pricePer100g: 500 },
   { id: 'dried-rose-petals', image: '/images/products/dried-rose-petals-1.webp', name: 'Dried Rose Petals', nameUr: 'خشک گلاب کی پتیاں', nameAr: 'بتلات الورد المجففة', category: 'herbs-spices', description: 'Dried rose petals for a delicate floral touch in tea, desserts and presentation.', variants: [['100g', 300]], pricePer100g: 300 },
@@ -1774,7 +1774,7 @@ function createBidBoxProduct(def: BidBoxDefinition): Product {
       : 'Product photograph illustrates filled presentation; empty box pricing covers packaging only, while filled options include AllBarka dry fruits as specified.',
     packagingDetails_ur: isQuoteOnly
       ? 'تصویر بھرے ہوئے پریزنٹیشن باکس کا تصور پیش کرتی ہے۔ حتمی سائز، میٹریل اور خالی یا بھرے ہوئے باکس کی قیمت کسٹم کوٹیشن کے ذریعے طے کی جاتی ہے۔'
-      : 'تصویر میں بھرا ہوا باکس دکھایا گیا ہے؛ خالی ڈبے کی قیمت میں صرف پیکنگ شامل ہے جبکہ بھرے ہوئے آپشنز میں آلبرکہ کے خشک میوہ جات شامل ہیں۔',
+      : 'تصویر میں بھرا ہوا باکس دکھایا گیا ہے؛ خالی ڈبے کی قیمت میں صرف پیکنگ شامل ہے جبکہ بھرے ہوئے آپشنز میں البرکہ کے خشک میوہ جات شامل ہیں۔',
     packagingDetails_ar: isQuoteOnly
       ? 'توضح الصورة نموذج تقديم معبأ؛ يتم تأكيد الأبعاد النهائية والمواد وأسعار الصناديق الفارغة أو المعبأة عبر عرض سعر مخصص.'
       : 'توضح الصورة نموذج التقديم المعبأ؛ يشمل سعر الصندوق الفارغ التغليف فقط بينما تشمل الخيارات المعبأة مكسرات البركة المحددة.',
@@ -1849,7 +1849,7 @@ export const BID_BOX_PRODUCTS: Product[] = [
     contents_en: 'Luxury Gift Box + Matching Gift Bag + Gold Date & Nut Compartments (Available Empty in Bulk or Freshly Filled with Irani Dates, Jumbo Panjgur Dates, Roasted Pistachios & Almonds)',
     tasteProfile_en: 'Velvety Irani Muzafati and Panjgur amber dates paired with crisp wood-roasted Iranian pistachios, golden almonds, and sweet raisins.',
     desc_en: 'Honor your sacred return from Makkah and Madina with our bespoke pearlescent white and embossed gold-foil Umrah & Hajj Tabarruk Box Set. Engineered with dedicated inner compartments for blessed dates and roasted dry fruits alongside a matching ribbon-tied gift bag. Available as empty DIY packaging with automatic wholesale tier discounts or freshly hand-packed by AllBarka with succulent dates and premium nuts.',
-    desc_ur: 'مکہ مکرمہ اور مدینہ منورہ سے حج و عمرہ کی سعادت حاصل کرنے کے بعد عزیز و اقارب میں تبرک تقسیم کرنے کے لیے خصوصی سفید اور گولڈ فوائل تبرک باکس سیٹ۔ اس میں کھجور اور خشک میوہ جات کے لیے مخصوص خانے اور میچنگ گفٹ بیگ شامل ہے۔ خالی ڈبے ہول سیل ڈسکاؤنٹ کے ساتھ یا آلبرکہ کی لذیذ کھجور اور اعلیٰ میوہ جات سے بھرے ہوئے دستیاب۔',
+    desc_ur: 'مکہ مکرمہ اور مدینہ منورہ سے حج و عمرہ کی سعادت حاصل کرنے کے بعد عزیز و اقارب میں تبرک تقسیم کرنے کے لیے خصوصی سفید اور گولڈ فوائل تبرک باکس سیٹ۔ اس میں کھجور اور خشک میوہ جات کے لیے مخصوص خانے اور میچنگ گفٹ بیگ شامل ہے۔ خالی ڈبے ہول سیل ڈسکاؤنٹ کے ساتھ یا البرکہ کی لذیذ کھجور اور اعلیٰ میوہ جات سے بھرے ہوئے دستیاب۔',
     desc_ar: 'احتفِ بعودتك المباركة من العمرة والحج مع طقم صناديق التبرك الفاخر باللون الأبيض اللؤلؤي والرقائق الذهبية البارزة مع حقيبة هدايا متناسقة. يضم أقساماً مخصصة للتمور والمكسرات المحمصة الفاخرة، ويتوفر فارغاً بأسعار الجملة أو معبأً طازجاً من البركة.',
     shippingWeightG: 450,
     keywords: ['umrah box', 'hajj tabarruk', 'tabarruk favor', 'umrah favor', 'tabarruk packaging'],

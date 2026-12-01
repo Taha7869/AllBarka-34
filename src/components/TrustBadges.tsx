@@ -1,31 +1,34 @@
 import React from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { ShieldCheck, Lock, Truck, RefreshCcw } from 'lucide-react';
+import { Banknote, CalendarClock, RefreshCcw, Truck } from 'lucide-react';
+import { STORE_CONFIG } from '../config/store';
 import ScrollReveal from './motion/ScrollReveal';
 
 export default function TrustBadges() {
   const { t, isRtl } = useLanguage();
 
+  // Specific, checkable promises instead of generic template badges.
+  const threshold = `Rs. ${STORE_CONFIG.shipping.freeThreshold.toLocaleString('en-PK')}`;
   const badges = [
     {
-      icon: ShieldCheck,
-      title: t('trust.authentic', '100% Authentic'),
-      desc: t('trust.authenticDesc', 'Hand-graded and packed in Lahore')
-    },
-    {
-      icon: Lock,
-      title: t('trust.secureCheckout', 'Secure Checkout'),
-      desc: t('trust.secureCheckoutDesc', 'Cash on delivery or bank transfer; account details confirmed by our team')
-    },
-    {
       icon: Truck,
-      title: t('trust.fastDelivery', 'Fast Delivery'),
-      desc: t('trust.fastDeliveryDesc', 'Same-day in Lahore, fast nationwide')
+      title: t('trust.lahoreDelivery', 'Free delivery in Lahore'),
+      desc: t('trust.lahoreDeliveryDesc', 'On orders of {amount} or more').replace('{amount}', threshold)
+    },
+    {
+      icon: Banknote,
+      title: t('trust.cod', 'Cash on delivery'),
+      desc: t('trust.codDesc', 'Or pay by bank transfer')
     },
     {
       icon: RefreshCcw,
-      title: t('trust.easyReturns', 'Easy Returns'),
-      desc: t('trust.easyReturnsDesc', 'Hassle-free replacement guarantee')
+      title: t('trust.freshness48', '48-hour freshness promise'),
+      desc: t('trust.freshness48Desc', 'Replacement or refund, per our policy')
+    },
+    {
+      icon: CalendarClock,
+      title: t('trust.dispatchDays', 'Lahore dispatch Mon–Sat'),
+      desc: t('trust.dispatchDaysDesc', 'Same day before the daily cutoff')
     }
   ];
 
