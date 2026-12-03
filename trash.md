@@ -32,3 +32,25 @@ The new instruction.md is an entry alias, not a second rulebook. Current verific
 | --- | --- | --- | --- | --- | --- |
 | 11 Nov 2026 / CLEAN-AUDIT-02 | None. 92 candidate paths audited at `261888d`; proposal: 35 delete, 15 archive, 42 keep | Pre-change commit `261888ddcf9a`; blobs listed per path in the audit | Path and basename reference check across code, tests, scripts, npm scripts, CI and docs: [audit](docs/CLEANUP_AUDIT_2026-11-11.md) | Nothing to recover; no file removed or moved | Awaiting owner approval before any change |
 
+
+## 3 December 2026 — Branded imagery (gift boxes, covers, occasions, hero hamper)
+
+Owner request: brand the plain boxes and section photos with the AllBarka look. Files were **replaced in place** (same paths, same sizes, so every reference, srcSet and test contract stays valid). Pre-change commit: `1e29c056e3c8435ba5a70a2106e26d9ad8011656`; recover any original with `git show 1e29c05:<path> > <path>`. Source: owner-supplied `allbarka-branded-assets-20261203.zip` (high-res JPGs), cropped and re-encoded to WebP.
+
+| Replaced path(s) | New source image |
+| --- | --- |
+| public/images/section-covers-20261120/{all,all-800}.webp | packaging-daily-pantry |
+| …/{nuts,nuts-800}.webp | cover-dry-fruits-harvest |
+| …/{dates,dates-800}.webp | cover-dates-collection |
+| …/{herbs-spices,herbs-spices-800}.webp | cover-herbs-spices |
+| …/{oils,oils-800}.webp | cover-oils-collection |
+| …/{essentials,essentials-800}.webp | cover-desi-essentials |
+| …/{snacks-seeds,snacks-seeds-800}.webp | cover-seeds-snacks |
+| …/{murabba-jaat,murabba-jaat-800}.webp | cover-murabba-jaat |
+| …/{gift-boxes,gift-boxes-800}.webp | gifting-royal-hamper |
+| …/{celebration-boxes,celebration-boxes-800}.webp | gifting-bid-tasting-box |
+| …/{bundles,bundles-800}.webp | cover-deals-bundles |
+| public/images/occasions-20261130/{wedding,umrah,ramadan,birth,corporate}(.webp, -thumb.webp) | occasion-wedding-bid / -umrah-mubarak / -ramadan-iftar / -birth-celebration / -corporate |
+| public/images/film-20261130/hamper-{desktop,mobile}.webp | hero-04-gifting-atelier |
+
+Unchanged on purpose: saunf and herbal-teas covers (no branded photo), the atelier occasion and the other hero frames (already branded or no match), and all product photos (locked by the 1 Dec "every original photograph survives" contract; needs an owner decision). Alt text updated in EN/UR/AR for every replaced image. Physical tracked file deletions: 0.

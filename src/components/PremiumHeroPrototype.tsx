@@ -173,11 +173,11 @@ const FILM_FRAMES: FilmFrame[] = [
     mobileSrc: `${FILM}/hamper-mobile.webp`,
     width: 1920,
     height: 1080,
-    focus: '34% 50%',
+    focus: '74% 50%',
     alt: {
-      en: 'Emerald gift hamper tied with a champagne-gold ribbon, filled with mixed nuts on green marble',
-      ur: 'سنہری ربن سے بندھا سبز گفٹ ہیمپر جس میں مکس میوہ جات ہیں',
-      ar: 'سلة هدايا زمردية مربوطة بشريط ذهبي ومليئة بالمكسرات المشكلة على رخام أخضر',
+      en: 'Open emerald AllBarka gift hamper with a gold crest, holding nuts, dates, a jar, an oil bottle and a card, on travertine',
+      ur: 'سنہری مہر والا کھلا سبز البرکہ گفٹ ہیمپر جس میں میوے، کھجوریں، جار، تیل کی بوتل اور کارڈ ہیں',
+      ar: 'سلة هدايا البركة الزمردية المفتوحة بشعار ذهبي وفيها مكسرات وتمور ومرطبان وزجاجة زيت وبطاقة على الترافرتين',
     },
     caption: {
       en: 'Ribbon-tied gift hampers',

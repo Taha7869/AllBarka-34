@@ -129,6 +129,54 @@ const studioEnvironment = () => {
   return env;
 };
 
+/** Ivory AllBarka gift tag (transparent rounded card; redrawn once web fonts load). */
+const brandTagTexture = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const draw = () => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const { width: w, height: h } = canvas;
+    ctx.clearRect(0, 0, w, h);
+    const r = 56;
+    const card = new Path2D();
+    card.moveTo(r, 0); card.lineTo(w - r, 0); card.quadraticCurveTo(w, 0, w, r);
+    card.lineTo(w, h - r); card.quadraticCurveTo(w, h, w - r, h); card.lineTo(r, h);
+    card.quadraticCurveTo(0, h, 0, h - r); card.lineTo(0, r); card.quadraticCurveTo(0, 0, r, 0);
+    ctx.fillStyle = '#fbf6ec';
+    ctx.fill(card);
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = '#c7982f';
+    ctx.save();
+    ctx.translate(26, 26);
+    ctx.scale((w - 52) / w, (h - 52) / h);
+    ctx.stroke(card);
+    ctx.restore();
+    ctx.fillStyle = '#1e3a2b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = "600 200px 'Playfair Display', Georgia, 'Times New Roman', serif";
+    ctx.fillText('AllBarka', w / 2, 300);
+    ctx.fillStyle = '#c7982f';
+    ctx.fillRect(w / 2 - 230, 362, 170, 8);
+    ctx.fillRect(w / 2 + 60, 362, 170, 8);
+    ctx.save();
+    ctx.translate(w / 2, 366);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-16, -16, 32, 32);
+    ctx.restore();
+    texture.needsUpdate = true;
+  };
+  draw();
+  const fonts = (document as any).fonts;
+  if (fonts?.load) fonts.load("600 200px 'Playfair Display'").then(draw).catch(() => {});
+  return texture;
+};
+
 const shadowTexture = () => {
   const size = 128;
   const canvas = document.createElement('canvas');
@@ -686,6 +734,20 @@ export const createGiftScene = ({
   lidMesh.castShadow = true;
   lidMesh.receiveShadow = true;
   lid.add(lidMesh);
+  // Brand: an ivory AllBarka gift tag propped on the lid corner nearest the viewer (leaves with the lid).
+  const TAG_W = 0.38;
+  const TAG_H = 0.19;
+  const TAG_LEAN = 1.05;
+  const brandTag = new THREE.Mesh(
+    new THREE.PlaneGeometry(TAG_W, TAG_H),
+    new THREE.MeshStandardMaterial({ map: brandTagTexture(), transparent: true, roughness: 0.7, side: THREE.DoubleSide })
+  );
+  brandTag.rotation.order = 'YXZ';
+  brandTag.rotation.y = -0.62;
+  brandTag.rotation.x = -TAG_LEAN;
+  brandTag.position.set(-0.27, BOX.lidH / 2 + (TAG_H / 2) * Math.cos(TAG_LEAN) + 0.004, 0.31);
+  brandTag.castShadow = true;
+  lid.add(brandTag);
   const lidAnchor = new THREE.Group();
   lidAnchor.position.y = -LID_CENTER;
   lid.add(lidAnchor);

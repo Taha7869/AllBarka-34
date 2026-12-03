@@ -13,37 +13,37 @@ const OCCASION_IMAGES = '/images/occasions-20261130';
 const OCCASION_PHOTOS: Record<string, { alt: { en: string; ur: string; ar: string } }> = {
   wedding: {
     alt: {
-      en: 'Hand-painted Nikkah bid box opened to show pistachios, cashews, almonds and dried figs',
-      ur: 'نکاح کا نقش و نگار والا بِد باکس جس میں پستہ، کاجو، بادام اور انجیر ہیں',
-      ar: 'صندوق نكاح مزخرف مفتوح بالفستق والكاجو واللوز والتين المجفف',
+      en: 'Ivory AllBarka wedding box with an emerald ribbon beside an open emerald box of nuts and dates',
+      ur: 'سبز ربن والا کریم رنگ کا البرکہ شادی کا باکس اور میوے و کھجوروں سے بھرا کھلا سبز باکس',
+      ar: 'علبة زفاف عاجية من البركة بشريط زمردي بجانب علبة زمردية مفتوحة من المكسرات والتمور',
     },
   },
   umrah: {
     alt: {
-      en: 'Ivory and gold Umrah tabarruk box with a ribboned bag, attar bottle and a tin of dates and nuts',
-      ur: 'عمرہ تبرک کا سفید اور سنہری باکس، ربن والا بیگ، عطر اور کھجور و میوے کا ٹن',
-      ar: 'صندوق تبرك العمرة العاجي والذهبي مع حقيبة بشريط وعطر وعلبة تمور ومكسرات',
+      en: 'Open emerald AllBarka box of dates with a honey jar and an AllBarka card',
+      ur: 'کھجوروں سے بھرا کھلا سبز البرکہ باکس، شہد کا جار اور البرکہ کارڈ',
+      ar: 'علبة البركة الزمردية المفتوحة بالتمور مع مرطبان عسل وبطاقة البركة',
     },
   },
   ramadan: {
     alt: {
-      en: 'Iftar tray of dates, dried figs, almonds and cashews in an emerald-framed box',
-      ur: 'افطار کی ٹرے جس میں کھجور، انجیر، بادام اور کاجو ہیں',
-      ar: 'صينية إفطار بالتمور والتين المجفف واللوز والكاجو في علبة بإطار زمردي',
+      en: 'Open emerald AllBarka iftar box of dates beside a lantern, honey jar and cups of tea',
+      ur: 'کھجوروں سے بھرا کھلا سبز البرکہ افطار باکس، ساتھ لالٹین، شہد کا جار اور چائے کے کپ',
+      ar: 'علبة إفطار البركة الزمردية المفتوحة بالتمور بجانب فانوس ومرطبان عسل وأكواب شاي',
     },
   },
   birth: {
     alt: {
-      en: 'Pastel birth announcement box with panjeeri, nuts and gold balloon motifs beside a matching bag',
-      ur: 'ولادت کی خوشخبری کا ہلکے رنگ کا باکس، پنجیری، میوے اور سنہری غبارے',
-      ar: 'صندوق تهنئة بالمولود بألوان هادئة مع بنجيري ومكسرات وزخارف بالونات ذهبية',
+      en: 'Open emerald AllBarka box of cashews, almonds and figs beside a jar of desi ghee and a ribboned card',
+      ur: 'کاجو، بادام اور انجیر سے بھرا کھلا سبز البرکہ باکس، ساتھ دیسی گھی کا جار اور ربن والا کارڈ',
+      ar: 'علبة البركة الزمردية المفتوحة بالكاجو واللوز والتين بجانب مرطبان سمن بلدي وبطاقة بشريط',
     },
   },
   corporate: {
     alt: {
-      en: 'Stack of ivory corporate gift boxes tied with emerald ribbons and tags',
-      ur: 'کارپوریٹ تحائف کے سفید باکس، سبز ربن اور ٹیگ کے ساتھ',
-      ar: 'صناديق هدايا الشركات العاجية مربوطة بشرائط زمردية وبطاقات',
+      en: 'Ivory and emerald AllBarka corporate gift boxes, one open with a pouch, jar, oil bottle and nuts',
+      ur: 'کارپوریٹ تحائف کے کریم اور سبز البرکہ باکس، ایک کھلے باکس میں پاؤچ، جار، تیل کی بوتل اور میوے',
+      ar: 'علب هدايا الشركات من البركة بالعاجي والزمردي، إحداها مفتوحة بكيس ومرطبان وزجاجة زيت ومكسرات',
     },
   },
   atelier: {
