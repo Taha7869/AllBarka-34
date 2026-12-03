@@ -1,5 +1,5 @@
 import type { Product } from '../types';
-import { getProductImage, NEW_PRODUCT_IDS } from './products';
+import { BRANDED_PRODUCT_PHOTOS, getProductImage, NEW_PRODUCT_IDS } from './products';
 
 const singleCoverIds = new Set(NEW_PRODUCT_IDS);
 
@@ -17,6 +17,8 @@ export function isSingleImageCatalogProduct(product: Product): boolean {
 export function getProductImages(product: Product): string[] {
   if (product.image === null) return [];
   const images = [getProductImage(product)];
+  // The product's own photograph follows a branded pack shot (single-cover additions keep one photo).
+  if (BRANDED_PRODUCT_PHOTOS[product.id] && product.image && !singleCoverIds.has(product.id)) images.push(product.image);
   if (secondPhotoIds.has(product.id)) images.push(`/images/generated/${product.id}-secondary-v1.webp`);
   images.push(...(bundleContents[product.id] || []));
   return [...new Set(images)];

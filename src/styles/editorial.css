@@ -278,3 +278,7 @@
 .custom-quote-dialog :is(h2,h3,p,label,button,a,span,strong) { overflow-wrap:anywhere; }
 .custom-quote-dialog[dir=rtl] :is(label,h2,h3) { letter-spacing:normal; line-height:1.9; }
 .custom-quote-dialog :is(button,a,input,select,textarea):focus-visible { outline:2px solid var(--color-accent-text); outline-offset:3px; }
+/* /journal: branded banner under the masthead. */
+.journal-banner { margin:0 0 40px; overflow:hidden; border-radius:22px; border:1px solid color-mix(in srgb, var(--color-accent, #c7982f) 35%, transparent); }
+.journal-banner img { display:block; width:100%; aspect-ratio:16/7; object-fit:cover; }
+@media (max-width:767px){ .journal-banner { margin-bottom:28px; border-radius:16px; } .journal-banner img { aspect-ratio:4/3; } }

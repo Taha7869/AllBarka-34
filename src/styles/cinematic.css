@@ -446,3 +446,27 @@
     object-fit: cover;
   }
 }
+
+/* /story: branded photographs of hand-grading and packing, framed as a soft arch with a fine gold edge. */
+.story-journey-photos {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 8px;
+}
+.story-journey-photos figure {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-accent, #c7982f) 40%, transparent);
+  border-radius: 999px 999px 18px 18px / 220px 220px 18px 18px;
+}
+.story-journey-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+@media (max-width: 767px) {
+  .story-journey-photos { grid-template-columns: 1fr; gap: 16px; }
+  .story-journey-photos figure { border-radius: 999px 999px 16px 16px / 150px 150px 16px 16px; }
+}

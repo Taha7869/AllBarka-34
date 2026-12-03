@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PRODUCTS } from '../src/data/products';
+import { PRODUCTS, BRANDED_PRODUCT_PHOTOS, NEW_PRODUCT_IDS } from '../src/data/products';
 import { checkCatalogAssets, filterAdminCatalog, getAdminCatalogSnapshot, isLocalCatalogImage } from '../src/lib/adminCatalog';
 
 test('admin catalogue counts unique photographs rather than shared bundle references', () => {
   const snapshot = getAdminCatalogSnapshot(PRODUCTS);
   assert.equal(snapshot.productCount, 97);
   const newImages = PRODUCTS.filter(product => product.image?.startsWith('/images/products/')).length;
-  assert.equal(snapshot.imageCount, 46 + newImages);
-  assert.equal(snapshot.galleryCount, 14);
+  // 14 branded pack shots (3-4 Dec 2026) add photos; the 3 single-cover additions swap theirs instead (+11).
+  const brandedAdded = Object.keys(BRANDED_PRODUCT_PHOTOS).length - NEW_PRODUCT_IDS.filter(id => BRANDED_PRODUCT_PHOTOS[id]).length;
+  assert.equal(brandedAdded, 11);
+  assert.equal(snapshot.imageCount, 46 + newImages + brandedAdded);
+  // Five products that had one photo (three oils, ghee, saffron) now have a branded + original gallery.
+  assert.equal(snapshot.galleryCount, 14 + 5);
   assert.equal(snapshot.issueCount, 0);
-  assert.equal(snapshot.rows.reduce((count, row) => count + row.images.length, 0), 50 + newImages);
+  assert.equal(snapshot.rows.reduce((count, row) => count + row.images.length, 0), 50 + newImages + brandedAdded);
 });
 
 test('catalogue quality flags duplicate identities, invalid prices, untranslated names and placeholders', () => {

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { BRANDED_IMAGERY, brandedAlt } from '../config/brandedImagery';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -99,6 +100,7 @@ export default function WholesaleDestination({ onQuickView }: WholesaleDestinati
         title={t('dest.wholesale.title')}
         description={t('dest.wholesale.description')}
         badge="Direct Commercial Desk"
+        image={{ src: BRANDED_IMAGERY.wholesale.src, srcSet: BRANDED_IMAGERY.wholesale.srcSet, alt: brandedAlt(BRANDED_IMAGERY.wholesale, language) }}
         notices={notices}
       >
         {/* Concierge Action Buttons */}

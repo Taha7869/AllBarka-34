@@ -15,6 +15,8 @@ export interface DestinationHeaderProps {
   description: string;
   badge?: string;
   coverId?: string;
+  /** Explicit background photograph when no section cover applies (e.g. wholesale). */
+  image?: { src: string; srcSet?: string; alt: string };
   notices?: DestinationNotice[];
   children?: React.ReactNode;
 }
@@ -25,11 +27,15 @@ export default function DestinationHeader({
   description,
   badge,
   coverId,
+  image,
   notices = [],
   children,
 }: DestinationHeaderProps) {
   const { t } = useLanguage();
-  const cover = getSectionCover(coverId);
+  const sectionCover = getSectionCover(coverId);
+  const cover = sectionCover
+    ? { src: sectionCover.src, srcSet: sectionCover.srcSet, alt: t(sectionCover.altKey, title) }
+    : image ? { src: image.src, srcSet: image.srcSet, alt: image.alt } : null;
 
   return (
     <header className="relative w-full overflow-hidden rounded-[22px] border border-[#C7982F]/35 bg-[#042821] p-5 text-[#FDFBF7] shadow-[0_20px_50px_-24px_rgba(4,40,33,0.65)] sm:p-10 lg:p-12 mb-8">
@@ -39,7 +45,7 @@ export default function DestinationHeader({
             src={cover.src}
             srcSet={cover.srcSet}
             sizes="(max-width: 768px) 100vw, 48vw"
-            alt={t(cover.altKey, title)}
+            alt={cover.alt}
             width={800}
             height={800}
             loading="eager"

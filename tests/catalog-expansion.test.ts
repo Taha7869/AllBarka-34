@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { PRODUCTS, LEGACY_PRODUCT_IDS, NEW_PRODUCT_IDS, CATALOG_COUNTS, APPROVED_CATALOG_NAMES, getProductImage } from '../src/data/products';
+import { PRODUCTS, LEGACY_PRODUCT_IDS, NEW_PRODUCT_IDS, CATALOG_COUNTS, APPROVED_CATALOG_NAMES, getProductImage, BRANDED_PRODUCT_PHOTOS } from '../src/data/products';
 import { getProductImages } from '../src/data/productImages';
 
 // Recorded before expansion: original customer-facing names, images and fixed prices.
@@ -62,7 +62,13 @@ test('every original name, photograph and fixed price survives; only six missing
     assert.ok(product, id);
     assert.equal(product.name_en, name, id);
     assert.equal(product.image, image, id);
-    assert.equal(getProductImage(product), image, id);
+    // Branded pack shots (owner-approved 3-4 Dec 2026) lead; the original photograph stays in the gallery.
+    if (BRANDED_PRODUCT_PHOTOS[id]) {
+      assert.equal(getProductImage(product), BRANDED_PRODUCT_PHOTOS[id], id);
+      assert.ok(getProductImages(product).includes(image) || NEW_PRODUCT_IDS.includes(id), id);
+    } else {
+      assert.equal(getProductImage(product), image, id);
+    }
     assert.deepEqual(product.prices, { ...prices, ...(addedSizes[id] || {}) }, id);
   }
 });
@@ -164,9 +170,10 @@ test('new products use approved WebP covers; established galleries remain intact
     } else {
       assert.equal(product.image, `/images/products/${id}-1.webp`, id);
       assert.equal(product.imageName, product.image, id);
-      assert.deepEqual(getProductImages(product), [product.image], id);
+      // Single-cover additions show exactly one photo: the branded pack shot when one is approved.
+      assert.deepEqual(getProductImages(product), [BRANDED_PRODUCT_PHOTOS[id] || product.image], id);
     }
   }
-  assert.equal(getProductImages(PRODUCTS.find(item => item.id === 'pista')!).length, 2);
+  assert.equal(getProductImages(PRODUCTS.find(item => item.id === 'pista')!).length, 3);
   assert.equal(getProductImages(PRODUCTS.find(item => item.id === 'deal-2')!).length, 4);
 });

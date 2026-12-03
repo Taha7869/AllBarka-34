@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { GiftLuckInline } from './GiftLuckWidget';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
@@ -310,6 +311,8 @@ export default function GiftingAtelierSection({
                 <span dir="auto">{copy.occasionsCta}</span>
               </Link>
             </div>
+            {/* Phones, tablets and laptops: the "Try your luck" gift box lives here instead of floating over text. */}
+            <GiftLuckInline />
           </div>
         </div>
       </div>

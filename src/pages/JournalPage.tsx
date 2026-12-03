@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { BRANDED_IMAGERY, brandedAlt } from '../config/brandedImagery';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Search, Share2 } from 'lucide-react';
 import { useStorefrontContent, useStorefrontContentLoading } from '../contexts/StorefrontContentContext';
@@ -88,6 +89,7 @@ export default function JournalPage({ preview = false }: { preview?: boolean } =
   return <div className="editorial-journal journal-index" dir={direction}>
     <SEO disabled={preview} title={t('content.journalTitle')} description={t('editorial.intro')} canonicalPath="/journal" />
     <header className="journal-masthead"><p className="journal-eyebrow">{t('content.journalEyebrow')}</p><h1>{t('content.journalTitle')}</h1><p>{t('editorial.intro')}</p></header>
+    <figure className="journal-banner"><img src={BRANDED_IMAGERY.journal.src} srcSet={BRANDED_IMAGERY.journal.srcSet} sizes="(max-width: 1023px) 100vw, 1200px" width={1600} height={900} alt={brandedAlt(BRANDED_IMAGERY.journal, language)} decoding="async" /></figure>
     <div className="journal-discovery"><nav aria-label={t('category')}>{categories.map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{t(`content.category.${value}`, value)}</button>)}</nav>
       <label><Search size={18} aria-hidden="true" /><span className="sr-only">{t('content.searchArticles')}</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('content.searchArticles')} /></label></div>
     {featured && <section className="journal-feature"><Link to={`/journal/${featured.slug}`} className="journal-feature-image"><img src={featured.image} alt={featured.title} width={1200} height={760} onError={imageFailure} /></Link>

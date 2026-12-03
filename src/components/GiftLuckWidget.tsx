@@ -37,18 +37,17 @@ export default function GiftLuckWidget() {
   const [open, setOpen] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
 
+  const wide = useWideScreen();
+
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), GIFT_GAME.loadDelayMs);
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Smaller screens get the inline card in the gifting section instead (nothing floats over text).
   // The cookie notice owns the bottom-left corner until the visitor answers it.
-  if (typeof document === 'undefined' || !ready || ((needsPrompt || isPreferencesOpen) && !open)) return null;
+  if (typeof document === 'undefined' || !ready || !wide || ((needsPrompt || isPreferencesOpen) && !open)) return null;
 
-  // Phones and tablets: the bottom tab bar owns the bottom edge, so the box floats above it.
-  const bottom = standalone
-    ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
-    : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-6';
 
   return createPortal(
     <>
@@ -59,11 +58,11 @@ export default function GiftLuckWidget() {
         aria-label={t('giftGame.launcherLabel')}
         title={t('giftGame.title')}
         aria-haspopup="dialog"
-        className={`gift-luck-launcher fixed left-1 z-30 h-28 w-28 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F] sm:left-3 lg:h-32 lg:w-32 ${bottom}`}
+        className={`gift-luck-launcher fixed left-1 z-30 h-20 w-20 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F] ${standalone ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]' : 'bottom-6'}`}
       >
         <span className="gift-luck-float pointer-events-none absolute inset-0 block text-[#C7982F]">
           <Suspense fallback={<LauncherFallback />}>
-            <GiftBox theme={isDark ? 'dark' : 'light'} size={150} grow={1} boxColor={EMERALD} ribbonColor={GOLD} openOnClick={false}>
+            <GiftBox theme={isDark ? 'dark' : 'light'} size={110} grow={1} boxColor={EMERALD} ribbonColor={GOLD} openOnClick={false}>
               {/* Shown only if WebGL is unavailable. */}
               <LauncherFallback />
             </GiftBox>
@@ -80,6 +79,75 @@ export default function GiftLuckWidget() {
       )}
     </>,
     document.body,
+  );
+}
+
+/** Floating launcher only where the page has side margins wide enough to keep it off text. */
+const WIDE_QUERY = '(min-width: 1360px)';
+function useWideScreen() {
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(WIDE_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia?.(WIDE_QUERY);
+    if (!query) return undefined;
+    const sync = () => setWide(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  return wide;
+}
+
+/**
+ * Inline "Try your luck" card for the gifting section on phones, tablets and laptops
+ * (hidden where the floating box is shown). The 3D box mounts only once the card is near view.
+ */
+export function GiftLuckInline() {
+  const { t } = useLanguage();
+  const { isDark } = useTheme();
+  const wide = useWideScreen();
+  const [open, setOpen] = useState(false);
+  const [near, setNear] = useState(false);
+  const cardRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const element = cardRef.current;
+    if (!element || near) return undefined;
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return undefined; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setNear(true); observer.disconnect(); }
+    }, { rootMargin: '300px 0px' });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [near]);
+
+  if (wide) return null;
+
+  return (
+    <>
+      <button
+        ref={cardRef}
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        className="group mt-8 flex w-full items-center gap-4 overflow-hidden rounded-[18px] border border-[#C7982F]/45 bg-[#042821] p-3 pe-5 text-start text-[#FDFBF7] shadow-[0_18px_40px_-24px_rgba(4,40,33,0.8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F]"
+      >
+        <span className="gift-luck-float relative block h-24 w-24 shrink-0 text-[#C7982F]">
+          {near ? (
+            <Suspense fallback={<LauncherFallback />}>
+              <GiftBox theme={isDark ? 'dark' : 'light'} size={100} grow={1} boxColor={EMERALD} ribbonColor={GOLD} openOnClick={false}>
+                <LauncherFallback />
+              </GiftBox>
+            </Suspense>
+          ) : <LauncherFallback />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.24em] text-[#E4C783]">AllBarka</span>
+          <span dir="auto" className="mt-1 block font-serif text-xl">{t('giftGame.title')}</span>
+          <span dir="auto" className="mt-1 block text-[13px] leading-snug text-[#F2ECE2]/80">{t('giftGame.subtitle')}</span>
+        </span>
+      </button>
+      {open && <GiftLuckDialog onClose={() => { setOpen(false); requestAnimationFrame(() => cardRef.current?.focus()); }} />}
+    </>
   );
 }
 

@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import express from 'express';
 import type { Firestore } from 'firebase-admin/firestore';
 import manifest from '../src/data/product-media.json';
-import { PRODUCTS, NEW_PRODUCT_IDS, LEGACY_PRODUCT_IDS } from '../src/data/products';
+import { PRODUCTS, NEW_PRODUCT_IDS, LEGACY_PRODUCT_IDS, BRANDED_PRODUCT_PHOTOS } from '../src/data/products';
 import { getProductImages } from '../src/data/productImages';
 import { getDefaultProductMedia, MAX_PRODUCT_IMAGES, ProductMediaError, resolveProductMedia, sanitizeProductMediaOverrides, validateMediaPatch, validateProductMedia, validateProductMediaUrl } from '../src/lib/productMedia';
 import { createProductMediaRouter, getAdminProductMedia, getPublicProductMedia, updateProductMedia } from '../src/lib/productMediaRouter';
@@ -76,7 +76,8 @@ test('all media manifests agree with the catalogue; established photography and 
   }
   for (const product of PRODUCTS.filter(item => NEW_PRODUCT_IDS.includes(item.id))) {
     assert.equal(Object.hasOwn(manifest, product.id), true);
-    assert.deepEqual(resolveProductMedia(product).images, [product.image]);
+    // One photo per addition: the approved branded pack shot when there is one, otherwise its own cover.
+    assert.deepEqual(resolveProductMedia(product).images, [BRANDED_PRODUCT_PHOTOS[product.id] || product.image]);
     assert.equal(resolveProductMedia(product).source, 'manifest');
     for (const path of resolveProductMedia(product).images) assert.ok(existsSync(`public${path}`), product.id);
   }

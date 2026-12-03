@@ -44,7 +44,30 @@ export const PRODUCT_IMAGE_PATHS: Record<string, string> = {
   'org-shakkar':     '/images/generated/org-shakkar-catalog-v1.webp',
 };
 
+/**
+ * Branded AllBarka pack shots (owner-approved 3-4 Dec 2026). They become the main photo; each product's
+ * own photograph (`product.image`) stays as the next gallery photo, except single-cover additions.
+ * Only products whose pack label matches the product are listed.
+ */
+export const BRANDED_PRODUCT_PHOTOS: Record<string, string> = {
+  'pista': '/images/branded-20261203/products/pista-roasted.webp',
+  'kaju': '/images/branded-20261203/products/kaju-cashews.webp',
+  'badam': '/images/branded-20261203/products/badam-almonds.webp',
+  'akhroot': '/images/branded-20261203/products/akhroot-walnuts.webp',
+  'alubukhara': '/images/branded-20261203/products/aloo-bukhara.webp',
+  'chanay': '/images/branded-20261203/products/channe-roasted.webp',
+  'oil-almond': '/images/branded-20261203/products/oil-sweet-almond.webp',
+  'oil-blackseed': '/images/branded-20261203/products/oil-black-seed.webp',
+  'oil-olive': '/images/branded-20261203/products/oil-olive.webp',
+  'org-ghee': '/images/branded-20261203/products/desi-ghee-jar.webp',
+  'org-saffron': '/images/branded-20261203/products/saffron-jar.webp',
+  'golden-raisins': '/images/branded-20261203/products/kishmish-raisins.webp',
+  'ajwa-dates': '/images/branded-20261203/products/dates-ajwa.webp',
+  'pine-nuts': '/images/branded-20261203/products/chilgoza-pine-nuts.webp',
+};
+
 export const getProductImage = (p: { image?: string | null; imageName?: string | null; id: string }): string => {
+  if (BRANDED_PRODUCT_PHOTOS[p.id]) return BRANDED_PRODUCT_PHOTOS[p.id];
   if (PRODUCT_IMAGE_PATHS[p.id]) return PRODUCT_IMAGE_PATHS[p.id];
   if (p.imageName && p.imageName.startsWith('/')) return p.imageName;
   if (p.imageName && p.imageName.startsWith('products/')) return `/images/${p.imageName}`;

@@ -1,6 +1,7 @@
 {
   "pista": {
     "images": [
+      "/images/branded-20261203/products/pista-roasted.webp",
       "/images/generated/pistachios-catalog-v1.webp",
       "/images/generated/pista-secondary-v1.webp"
     ],
@@ -9,6 +10,7 @@
   },
   "kaju": {
     "images": [
+      "/images/branded-20261203/products/kaju-cashews.webp",
       "/images/generated/cashews-catalog-v1.webp",
       "/images/generated/kaju-secondary-v1.webp"
     ],
@@ -17,6 +19,7 @@
   },
   "badam": {
     "images": [
+      "/images/branded-20261203/products/badam-almonds.webp",
       "/images/generated/almonds-catalog-v1.webp",
       "/images/generated/badam-secondary-v1.webp"
     ],
@@ -25,6 +28,7 @@
   },
   "akhroot": {
     "images": [
+      "/images/branded-20261203/products/akhroot-walnuts.webp",
       "/images/generated/walnut-halves-catalog-v1.webp",
       "/images/generated/akhroot-secondary-v1.webp"
     ],
@@ -61,6 +65,7 @@
   },
   "alubukhara": {
     "images": [
+      "/images/branded-20261203/products/aloo-bukhara.webp",
       "/images/generated/dried-plums-catalog-v1.webp",
       "/images/generated/alubukhara-secondary-v1.webp"
     ],
@@ -109,6 +114,7 @@
   },
   "chanay": {
     "images": [
+      "/images/branded-20261203/products/channe-roasted.webp",
       "/images/generated/roasted-chanay-catalog-v1.webp",
       "/images/generated/chanay-secondary-v1.webp"
     ],
@@ -117,6 +123,7 @@
   },
   "oil-almond": {
     "images": [
+      "/images/branded-20261203/products/oil-sweet-almond.webp",
       "/images/generated/oil-almond-catalog-v1.webp"
     ],
     "videoUrl": "",
@@ -124,6 +131,7 @@
   },
   "oil-blackseed": {
     "images": [
+      "/images/branded-20261203/products/oil-black-seed.webp",
       "/images/generated/oil-blackseed-catalog-v1.webp"
     ],
     "videoUrl": "",
@@ -173,6 +181,7 @@
   },
   "oil-olive": {
     "images": [
+      "/images/branded-20261203/products/oil-olive.webp",
       "/images/generated/oil-olive-catalog-v1.webp"
     ],
     "videoUrl": "",
@@ -208,6 +217,7 @@
   },
   "org-ghee": {
     "images": [
+      "/images/branded-20261203/products/desi-ghee-jar.webp",
       "/images/generated/org-ghee-catalog-v1.webp"
     ],
     "videoUrl": "",
@@ -229,6 +239,7 @@
   },
   "org-saffron": {
     "images": [
+      "/images/branded-20261203/products/saffron-jar.webp",
       "/images/generated/org-saffron-catalog-v1.webp"
     ],
     "videoUrl": "",
@@ -383,7 +394,7 @@
   },
   "ajwa-dates": {
     "images": [
-      "/images/products/ajwa-dates-1.webp"
+      "/images/branded-20261203/products/dates-ajwa.webp"
     ],
     "videoUrl": "",
     "videoPoster": ""
@@ -397,7 +408,7 @@
   },
   "golden-raisins": {
     "images": [
-      "/images/products/golden-raisins-1.webp"
+      "/images/branded-20261203/products/kishmish-raisins.webp"
     ],
     "videoUrl": "",
     "videoPoster": ""
@@ -411,7 +422,7 @@
   },
   "pine-nuts": {
     "images": [
-      "/images/products/pine-nuts-1.webp"
+      "/images/branded-20261203/products/chilgoza-pine-nuts.webp"
     ],
     "videoUrl": "",
     "videoPoster": ""

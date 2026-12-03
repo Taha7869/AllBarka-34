@@ -8,7 +8,7 @@ import { LanguageProvider, type LanguageCode } from '../src/contexts/LanguageCon
 import CategoryPLP from '../src/components/CategoryPLP';
 import ProductCard from '../src/components/ProductCard';
 import QuickViewModal from '../src/components/QuickViewModal';
-import { PRODUCTS, NEW_PRODUCT_IDS } from '../src/data/products';
+import { BRANDED_PRODUCT_PHOTOS, PRODUCTS, NEW_PRODUCT_IDS } from '../src/data/products';
 import { getLocalized } from '../src/utils/localize';
 
 function renderInLanguage(element: React.ReactElement, language: LanguageCode, url = '/shop') {
@@ -40,7 +40,8 @@ test('all new boutique cards retain localized origin rows and exactly one image 
       assert.ok(html.includes(origin), `${id}:${language}`);
       assert.doesNotMatch(html, /product-gallery-counter|product-gallery-arrow|-secondary\.svg/);
       assert.equal((html.match(/<img\b/g) || []).length, 1, `${id}:${language}`);
-      assert.ok(html.includes(`/images/products/${id}-1.webp`), `${id}:${language}`);
+      // Approved branded pack shots replace the single cover of their product (3-4 Dec 2026).
+      assert.ok(html.includes(BRANDED_PRODUCT_PHOTOS[id] || `/images/products/${id}-1.webp`), `${id}:${language}`);
       assert.match(html, /product-gallery-track" dir="ltr"/);
       assert.match(html, /aria-pressed="false"/);
     }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { BRANDED_IMAGERY, brandedAlt } from '../../config/brandedImagery';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useLanguage, type LanguageCode } from '../../contexts/LanguageContext';
@@ -196,6 +197,14 @@ export default function BarakahStoryPage() {
             </li>
           ))}
         </ol>
+        <div className="story-journey-photos">
+          {[BRANDED_IMAGERY.handGrading, BRANDED_IMAGERY.sealing].map(photo => (
+            <figure key={photo.src}>
+              <img src={photo.src} srcSet={photo.srcSet} sizes="(max-width: 767px) 100vw, 45vw" width={photo.width} height={photo.height}
+                alt={brandedAlt(photo, language)} loading="lazy" decoding="async" />
+            </figure>
+          ))}
+        </div>
       </section>
 
       <section className="story-promises" aria-labelledby="story-promises-heading">

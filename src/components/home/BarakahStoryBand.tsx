@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BRANDED_IMAGERY, brandedAlt } from '../../config/brandedImagery';
 import { Link } from 'react-router-dom';
 import { useLanguage, type LanguageCode } from '../../contexts/LanguageContext';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
@@ -161,6 +162,11 @@ export default function BarakahStoryBand() {
               </li>
             ))}
           </ol>
+          <figure className="barakah-band-photo mt-10 overflow-hidden rounded-[18px] border border-[#C7982F]/35 [border-top-left-radius:50%_34%] [border-top-right-radius:50%_34%]">
+            <img src={BRANDED_IMAGERY.handGrading.src800} srcSet={BRANDED_IMAGERY.handGrading.srcSet} sizes="(max-width: 1023px) 92vw, 50vw"
+              width={1600} height={900} alt={brandedAlt(BRANDED_IMAGERY.handGrading, language)} loading="lazy" decoding="async"
+              className="aspect-[16/9] w-full object-cover" />
+          </figure>
           <Link
             to="/story"
             className="mt-10 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#E4C783] underline decoration-[#E4C783]/50 underline-offset-[6px] transition-colors hover:text-[#FDFBF7] hover:decoration-[#FDFBF7] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E4C783]"

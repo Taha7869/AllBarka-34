@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { PRODUCTS, NEW_PRODUCT_IDS, LEGACY_PRODUCT_IDS } from '../src/data/products';
+import { PRODUCTS, NEW_PRODUCT_IDS, LEGACY_PRODUCT_IDS, BRANDED_PRODUCT_PHOTOS } from '../src/data/products';
 import { getProductImages } from '../src/data/productImages';
 import manifest from '../src/data/product-media.json';
 import { resolveProductMedia } from '../src/lib/productMedia';
@@ -11,7 +11,8 @@ for (const product of PRODUCTS) {
   const gallery = getProductImages(product);
   assert.deepEqual(resolveProductMedia(product).images, gallery, `Manifest differs from catalogue: ${product.id}`);
   if (NEW_PRODUCT_IDS.includes(product.id)) {
-    assert.deepEqual(gallery, [`/images/products/${product.id}-1.webp`], `One approved WebP cover required: ${product.id}`);
+    // One approved cover: the branded pack shot where the owner approved one (3-4 Dec 2026), else the WebP cover.
+    assert.deepEqual(gallery, [BRANDED_PRODUCT_PHOTOS[product.id] || `/images/products/${product.id}-1.webp`], `One approved WebP cover required: ${product.id}`);
     assert.ok(Object.hasOwn(manifest, product.id), `Missing media entry: ${product.id}`);
     assert.equal(existsSync(`public/images/products/${product.id}-secondary.svg`), false, `Retired view remains: ${product.id}`);
   }
@@ -24,7 +25,8 @@ for (const product of PRODUCTS) {
 }
 const svgs = readdirSync('public/images/products').filter(file => file.endsWith('.svg')).sort();
 assert.deepEqual(svgs, NEW_PRODUCT_IDS.map(id => `${id}.svg`).sort(), 'Only one SVG per placeholder product may remain');
-assert.equal(images, 115);
-assert.equal(unique.size, 111);
-assert.equal(LEGACY_PRODUCT_IDS.reduce((sum, id) => sum + getProductImages(PRODUCTS.find(product => product.id === id)!).length, 0), 50);
+// +11: fourteen branded pack shots, three of which replace a single-cover addition's photo.
+assert.equal(images, 115 + 11);
+assert.equal(unique.size, 111 + 11);
+assert.equal(LEGACY_PRODUCT_IDS.reduce((sum, id) => sum + getProductImages(PRODUCTS.find(product => product.id === id)!).length, 0), 50 + 11);
 console.log(`${PRODUCTS.length} products, ${images} image references (${unique.size} unique files); ${NEW_PRODUCT_IDS.length} single-image WebP selections; 0 missing files, 0 retired views.`);
