@@ -134,7 +134,15 @@ test('Phase 2A live HomePage renders 6 calm sections with zero marquees, zero au
   assert.match(html, /editorial-care/, 'Lahore House Standard rendered');
   assert.doesNotMatch(html, /data-testid="patron-voices-section"/, 'Patron Voices omitted when zero published order reviews exist');
   assert.doesNotMatch(html, /Usman Tariq|Zainab Malik|Dr\. Faisal|Store-published patron feedback/i, 'Hardcoded reviews & disclaimer absent without real data');
-  assert.doesNotMatch(html, /animate-scroll|marquee/i, 'No scrolling marquee on live homepage');
+  // 2026-12-04 owner-approved exception (Shahi Dastarkhwan plan): exactly one
+  // PromiseMarquee band carrying the 3 true promises; it goes static under
+  // prefers-reduced-motion. Any other scrolling marquee is still forbidden.
+  assert.doesNotMatch(html, /animate-scroll/i, 'No legacy scrolling marquee on live homepage');
+  assert.equal((html.match(/class="promise-marquee[ "]/g) || []).length, 1, 'Only the single approved promise band');
+  assert.equal((html.replace(/promise-marquee[\w-]*/g, '').match(/marquee/gi) || []).length, 0, 'No other marquee on live homepage');
+  assert.match(html, /Hand-graded in Lahore/, 'Promise band: hand-graded');
+  assert.match(html, /Packed fresh to order/, 'Promise band: packed fresh');
+  assert.doesNotMatch(html, /same-day dispatch/i, 'No same-day dispatch claim in promise band');
   assert.doesNotMatch(html, /Kashmiri saffron/i, 'No unverified Kashmiri saffron claim on homepage');
 
   // Verify Patron Voices, TracingReviews & DarkReviews render ONLY admin-published real-order reviews

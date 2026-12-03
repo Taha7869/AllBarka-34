@@ -301,7 +301,7 @@ export default function HeroFilm({ scenes, reducedMotion, labels, frameKey, rend
               onClick={() => goTo(index)}
               aria-label={labels.scene(index + 1, total, item.caption)}
               aria-current={current ? 'true' : undefined}
-              className="group relative flex h-11 w-7 sm:w-10 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E4C783] rounded-sm"
+              className="group relative flex h-11 w-10 sm:w-12 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E4C783] rounded-sm"
             >
               <span aria-hidden="true" className="relative block h-[2px] w-full overflow-hidden rounded-full bg-[#FDFBF7]/25 group-hover:bg-[#FDFBF7]/45 transition-colors">
                 {current && (

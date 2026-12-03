@@ -278,7 +278,7 @@
 
 /* ── Chapter headings (shared by the home sections) ───────── */
 .chapter-title {
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
   font-weight: 400;
   letter-spacing: -0.022em;
   line-height: 1.04;
@@ -469,4 +469,110 @@
 @media (max-width: 767px) {
   .story-journey-photos { grid-template-columns: 1fr; gap: 16px; }
   .story-journey-photos figure { border-radius: 999px 999px 16px 16px / 150px 150px 16px 16px; }
+}
+
+/* ── Shahi Dastarkhwan hero (4 Dec 2026): Cormorant display, italic gold accent, gilded CTAs ── */
+.hero-display {
+  font-weight: 300;
+  letter-spacing: -0.012em;
+}
+.hero-accent > span,
+span.hero-accent {
+  font-style: italic;
+  font-weight: 400;
+  color: #e9cf8a;
+}
+:is([lang="ur"], [lang="ar"]) span.hero-accent { font-style: normal; }
+
+/* Primary: warm ivory with a double gold hairline frame, a gold sheen pass and a travelling arrow. */
+.hero-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 30px;
+  border-radius: 999px;
+  background: #fdfbf7;
+  color: #042821;
+  font: 600 15px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 0 0 1px rgba(199, 152, 47, 0.95),
+    0 0 0 4px rgba(4, 40, 33, 0.28),
+    0 0 0 5px rgba(228, 199, 131, 0.55),
+    0 18px 38px -16px rgba(0, 0, 0, 0.6);
+  transition: background-color 400ms var(--easing-luxury, ease), box-shadow 400ms var(--easing-luxury, ease);
+}
+.hero-cta-primary:hover { background: #fff8e9; }
+.hero-cta-primary.ab-sheen::after {
+  background: linear-gradient(90deg, rgba(199, 152, 47, 0) 0%, rgba(199, 152, 47, 0.38) 50%, rgba(199, 152, 47, 0) 100%);
+}
+.hero-cta-primary:active::after { transform: skewX(-18deg) translate3d(420%, 0, 0); }
+.hero-cta-arrow { transition: transform 450ms var(--easing-luxury, ease); }
+.hero-cta-primary:hover .hero-cta-arrow,
+.hero-cta-primary:focus-visible .hero-cta-arrow { transform: translateX(4px); }
+[dir="rtl"] .hero-cta-primary:hover .hero-cta-arrow,
+[dir="rtl"] .hero-cta-primary:focus-visible .hero-cta-arrow { transform: translateX(-4px) scaleX(-1); }
+
+/* Secondary: frosted-glass pill. */
+.hero-cta-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.12);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 252, 247, 0.38);
+  color: #fdfbf7;
+  font: 500 15px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  transition: background-color 400ms var(--easing-luxury, ease), border-color 400ms var(--easing-luxury, ease);
+}
+.hero-cta-glass:hover { background: rgba(255, 252, 247, 0.2); border-color: rgba(228, 199, 131, 0.75); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One unhurried sheen pass once the headline has landed. */
+  .hero-entered .hero-cta-primary.ab-sheen::after { animation: hero-cta-sheen 1400ms var(--easing-luxury, ease) 1500ms 1 both; }
+}
+@keyframes hero-cta-sheen {
+  from { transform: skewX(-18deg) translate3d(0, 0, 0); }
+  to { transform: skewX(-18deg) translate3d(420%, 0, 0); }
+}
+
+@media (max-width: 639px) {
+  .hero-cta-primary,
+  .hero-cta-glass { width: 100%; }
+}
+
+/* Promise marquee under the hero: one hairline-ruled line of true house promises. */
+.promise-marquee {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid rgba(199, 152, 47, 0.28);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.promise-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: promise-marquee 46s linear infinite;
+}
+.promise-marquee:hover .promise-marquee-track { animation-play-state: paused; }
+[dir="rtl"] .promise-marquee-track { animation-direction: reverse; }
+.promise-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-inline-end: 28px;
+  white-space: nowrap;
+}
+@keyframes promise-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .promise-marquee { -webkit-mask-image: none; mask-image: none; }
+  .promise-marquee-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
+  .promise-marquee-track > [aria-hidden="true"] { display: none; }
 }

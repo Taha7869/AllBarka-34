@@ -159,7 +159,7 @@ const brandTagTexture = () => {
     ctx.fillStyle = '#1e3a2b';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = "600 200px 'Playfair Display', Georgia, 'Times New Roman', serif";
+    ctx.font = "600 210px 'Cormorant Garamond', Georgia, 'Times New Roman', serif";
     ctx.fillText('AllBarka', w / 2, 300);
     ctx.fillStyle = '#c7982f';
     ctx.fillRect(w / 2 - 230, 362, 170, 8);
@@ -173,7 +173,7 @@ const brandTagTexture = () => {
   };
   draw();
   const fonts = (document as any).fonts;
-  if (fonts?.load) fonts.load("600 200px 'Playfair Display'").then(draw).catch(() => {});
+  if (fonts?.load) fonts.load("600 210px 'Cormorant Garamond'").then(draw).catch(() => {});
   return texture;
 };
 
