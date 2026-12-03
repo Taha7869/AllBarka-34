@@ -1,5 +1,8 @@
 import type { Product } from '../types';
 import { resolveProductVariant } from './productVariants';
+import { DEFAULT_GIFT_GAME } from '../config/merchandising';
+import { PROMO_CONFIG } from '../server/promoConfig';
+import type { GiftGameSettings } from '../types';
 
 export class CatalogError extends Error {
   constructor(public code: string, public httpStatus = 400, message?: string) {
@@ -17,6 +20,8 @@ export interface CatalogVariant {
   available: boolean;
   weightGrams: number | null;
   moqOverride?: number | null;
+  /** Display-only "original price" shown struck through; checkout always charges `price`. */
+  compareAtPrice?: number | null;
 }
 export interface CatalogPricing {
   schemaVersion: 1; productId: string; revision: number; active: boolean; quoteOnly: boolean;
@@ -30,6 +35,7 @@ const integer = (value: unknown, minimum: number, maximum = 10_000_000): value i
 const positive = (value: unknown) => integer(value, 1);
 const positivePrice = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && (value as number) > 0 && (value as number) <= 10_000_000;
+export { compareAtSpread };
 export const catalogVariantId = (label: string) => `portion-${encodeURIComponent(label)}`;
 
 export function validateMoqOverride(value: unknown): number | null | undefined {
@@ -40,6 +46,17 @@ export function validateMoqOverride(value: unknown): number | null | undefined {
   }
   return value;
 }
+
+/** Optional struck-through price. Must be a whole PKR amount above the selling price. */
+export function validateCompareAtPrice(value: unknown, price: unknown): number | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || value === '' || value === 0) return null;
+  if (typeof value !== 'number' || !integer(value, 1) || typeof price !== 'number' || value <= price) {
+    throw new CatalogError('INVALID_COMPARE_AT_PRICE', 400);
+  }
+  return value;
+}
+const compareAtSpread = (value: unknown) => (typeof value === 'number' || value === null ? { compareAtPrice: value as number | null } : {});
 
 /** Canonical pricing has one editable variants array. Legacy prices are derived only. */
 export function validateCatalogPricing(value: unknown, seed: Product): CatalogPricing {
@@ -66,6 +83,7 @@ export function validateCatalogPricing(value: unknown, seed: Product): CatalogPr
     if (!supported || (/ml$/i.test(raw.label) && seed.category !== 'oils')) throw new CatalogError('INVALID_CATALOG_UNIT');
     const rawVarMoq = raw.moqOverride !== undefined ? raw.moqOverride : (raw as any).minOrderQuantity;
     const varMoq = validateMoqOverride(rawVarMoq);
+    const compareAt = validateCompareAtPrice(raw.compareAtPrice, raw.price);
     seen.add(raw.label);
     return {
       id: raw.id as string,
@@ -74,6 +92,7 @@ export function validateCatalogPricing(value: unknown, seed: Product): CatalogPr
       available: raw.available,
       weightGrams: raw.weightGrams as number | null,
       ...(varMoq !== undefined ? { moqOverride: varMoq } : {}),
+      ...compareAtSpread(compareAt),
     };
   });
   if (!value.quoteOnly && variants.length === 0) throw new CatalogError('INVALID_CATALOG_PRICING');
@@ -123,6 +142,7 @@ export function pricingFromLegacy(value: unknown, seed: Product): CatalogPricing
       available: existingVar?.available !== false,
       weightGrams,
       ...(varMoq !== undefined ? { moqOverride: varMoq } : {}),
+      ...(typeof existingVar?.compareAtPrice === 'number' && existingVar.compareAtPrice > Number(price) ? { compareAtPrice: existingVar.compareAtPrice } : {}),
     };
   });
   const rawProductMoq =
@@ -172,6 +192,7 @@ export function readCatalogPricing(value: unknown, seed: Product): CatalogPricin
               available: v.available !== false,
               weightGrams: Number.isSafeInteger(v.weightGrams) ? v.weightGrams : null,
               ...(varMoq !== undefined ? { moqOverride: varMoq } : {}),
+              ...compareAtSpread(v.compareAtPrice),
             };
           })
         : [],
@@ -205,6 +226,7 @@ export function productFromPricing(seed: Product, pricing: CatalogPricing, versi
       label: variant.label,
       price: variant.price,
       ...(typeof variant.moqOverride === 'number' ? { moqOverride: variant.moqOverride } : {}),
+      ...(typeof variant.compareAtPrice === 'number' ? { compareAtPrice: variant.compareAtPrice } : {}),
     })),
     wholesale: pricing.wholesale,
     pricePer100g: pricing.pricePer100g,
@@ -710,7 +732,7 @@ export function validateInternalDestination(path: unknown): string {
 }
 
 export function validateMerchandisingSettings(value: unknown): {
-  showcaseTabs: Array<{ id: string; label_en: string; label_ur: string; visible: boolean; productIds: string[] }>;
+  showcaseTabs: Array<{ id: string; label_en: string; label_ur: string; label_ar?: string; destination?: string; visible: boolean; productIds: string[] }>;
   featuredProductIds: string[];
   categoryOrder: string[];
   categoryVisibility: Record<string, boolean>;
@@ -719,6 +741,7 @@ export function validateMerchandisingSettings(value: unknown): {
   autoplayResumeDelayMs: number;
   collections: Array<{ collectionId: string; title_en: string; title_ur: string; slug: string; image?: string; badge?: string; visible: boolean }>;
   occasions: Array<{ tag: string; title_en: string; title_ur: string; slug: string; icon?: string; visible: boolean }>;
+  giftGame: GiftGameSettings;
   revision: number;
   updatedAt: string;
   updatedBy?: string;
@@ -783,6 +806,8 @@ export function validateMerchandisingSettings(value: unknown): {
           id: tab.id.trim(),
           label_en: typeof tab.label_en === 'string' ? tab.label_en.trim() : tab.id.trim(),
           label_ur: typeof tab.label_ur === 'string' ? tab.label_ur.trim() : (typeof tab.label_en === 'string' ? tab.label_en.trim() : tab.id.trim()),
+          ...(typeof tab.label_ar === 'string' && tab.label_ar.trim() ? { label_ar: tab.label_ar.trim().slice(0, 80) } : {}),
+          ...(typeof tab.destination === 'string' && tab.destination.trim() ? { destination: validateInternalDestination(tab.destination) } : {}),
           visible: tab.visible !== false,
           productIds: Array.isArray(tab.productIds) ? tab.productIds.filter((p: any) => typeof p === 'string' && p.trim()).map((p: any) => p.trim()) : [],
         };
@@ -852,8 +877,78 @@ export function validateMerchandisingSettings(value: unknown): {
     autoplayResumeDelayMs,
     collections,
     occasions,
+    giftGame: validateGiftGameSettings(value.giftGame),
     revision,
     updatedAt,
     updatedBy,
+  };
+}
+
+const boundedInt = (raw: unknown, min: number, max: number, fallback: number, code: string): number => {
+  if (raw === undefined || raw === null) return fallback;
+  if (typeof raw !== 'number' || !Number.isSafeInteger(raw) || raw < min || raw > max) throw new CatalogError(code, 400);
+  return raw;
+};
+
+const shortText = (raw: unknown): string => (typeof raw === 'string' ? raw.trim().slice(0, 80) : '');
+
+/** Promo codes the gift game may advertise: active, non-quote server definitions only. */
+export function giftGameVoucherOptions(): Array<{ code: string; type: string; value?: number; minOrder?: number }> {
+  return Object.values(PROMO_CONFIG)
+    .filter(promo => promo.active && promo.type !== 'quote' && !promo.firstOrderOnly)
+    .map(promo => ({ code: promo.code, type: promo.type, ...(promo.value === undefined ? {} : { value: promo.value }), ...(promo.minOrder === undefined ? {} : { minOrder: promo.minOrder }) }));
+}
+
+/**
+ * Gift box game settings. Missing documents (older drafts) fall back to defaults so the
+ * storefront keeps working; malformed admin input is rejected rather than silently rewritten.
+ */
+export function validateGiftGameSettings(value: unknown): GiftGameSettings {
+  if (value === undefined || value === null) return structuredClone(DEFAULT_GIFT_GAME);
+  if (!object(value)) throw new CatalogError('INVALID_GIFT_GAME', 400);
+  const raw = value as Record<string, any>;
+
+  let budgets = DEFAULT_GIFT_GAME.budgets;
+  if (raw.budgets !== undefined) {
+    if (!Array.isArray(raw.budgets) || raw.budgets.length < 1 || raw.budgets.length > 4) throw new CatalogError('INVALID_GIFT_GAME_BUDGETS', 400);
+    budgets = raw.budgets.map((budget: unknown) => boundedInt(budget, 100, 100000, 0, 'INVALID_GIFT_GAME_BUDGETS'));
+    if (new Set(budgets).size !== budgets.length) throw new CatalogError('INVALID_GIFT_GAME_BUDGETS', 400);
+    budgets = [...budgets].sort((a, b) => a - b);
+  }
+
+  const dealProductIds = Array.isArray(raw.dealProductIds)
+    ? [...new Set(raw.dealProductIds.filter((id: unknown) => typeof id === 'string' && id.trim()).map((id: string) => id.trim()))].slice(0, 60) as string[]
+    : [];
+
+  const rawDiscount = object(raw.boxDiscount) ? raw.boxDiscount as Record<string, unknown> : {};
+  const boxDiscount = {
+    enabled: rawDiscount.enabled === true,
+    percent: boundedInt(rawDiscount.percent, 1, 50, DEFAULT_GIFT_GAME.boxDiscount.percent, 'INVALID_GIFT_GAME_DISCOUNT'),
+    maxDiscount: boundedInt(rawDiscount.maxDiscount, 0, 100000, DEFAULT_GIFT_GAME.boxDiscount.maxDiscount, 'INVALID_GIFT_GAME_DISCOUNT'),
+    validHours: boundedInt(rawDiscount.validHours, 1, 168, DEFAULT_GIFT_GAME.boxDiscount.validHours, 'INVALID_GIFT_GAME_DISCOUNT'),
+  };
+
+  const rawUpsell = object(raw.upsell) ? raw.upsell as Record<string, unknown> : {};
+  let voucherCode: string | null = null;
+  if (typeof rawUpsell.voucherCode === 'string' && rawUpsell.voucherCode.trim()) {
+    const code = rawUpsell.voucherCode.trim().toUpperCase();
+    if (!giftGameVoucherOptions().some(option => option.code === code)) throw new CatalogError('INVALID_GIFT_GAME_VOUCHER', 400);
+    voucherCode = code;
+  }
+
+  return {
+    enabled: raw.enabled !== false,
+    title_en: shortText(raw.title_en),
+    title_ur: shortText(raw.title_ur),
+    title_ar: shortText(raw.title_ar),
+    budgets,
+    dealProductIds,
+    picksPerOpen: boundedInt(raw.picksPerOpen, 1, 3, DEFAULT_GIFT_GAME.picksPerOpen, 'INVALID_GIFT_GAME_PICKS'),
+    boxDiscount,
+    upsell: {
+      freeDeliveryNudge: rawUpsell.freeDeliveryNudge !== false,
+      bundleButton: rawUpsell.bundleButton !== false,
+      voucherCode,
+    },
   };
 }

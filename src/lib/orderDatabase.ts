@@ -1,4 +1,5 @@
 import { sanitizeFirestoreData } from './firestoreData';
+import { consumeGiftBoxPass, giftBoxPassRef, verifyGiftBoxPass } from './giftBoxPass';
 import { calculateDeliverySchedule } from './deliveryCalendar';
 import crypto from 'crypto';
 import type { Firestore } from 'firebase-admin/firestore';
@@ -130,6 +131,11 @@ export async function createDurableOrder({
     rewardRef = db.collection('users').doc(uid).collection('activeRewards').doc(rewardId);
   }
 
+  const giftBoxRef = giftBoxPassRef(db, payload.giftBoxPassId);
+  if (giftBoxRef && rewardId) {
+    throw new ValidationError('A gift box price cannot be combined with a patron reward. Remove one to continue.', 'GIFT_BOX_NOT_COMBINABLE');
+  }
+
   const result = await db.runTransaction(async (transaction: any) => {
     // --- STEP 1: READ PHASE (ALL READS MUST PRECEDE ALL WRITES) ---
     const intentSnap = await transaction.get(idempotencyRef);
@@ -183,6 +189,10 @@ export async function createDurableOrder({
     const storedCount = historySnap?.data()?.orderCount;
     const orderCount = Number.isSafeInteger(storedCount) && storedCount >= 0 ? storedCount : 0;
     const promoContext = await firstOrderPromoContext(db, uid, couponCode, reference => transaction.get(reference), orderCount);
+    // One-time gift box pass: read inside the transaction so two checkouts cannot both spend it.
+    const giftBoxPass = giftBoxRef
+      ? verifyGiftBoxPass((await transaction.get(giftBoxRef)).data(), Date.now(), uid)
+      : null;
     const validated = validateAndPriceOrder({
       items: payload.items,
       shippingMethodId: payload.shippingMethodId,
@@ -193,6 +203,7 @@ export async function createDurableOrder({
       promoContext,
       products: catalog.products,
       hamperBoxes: catalog.hamperBoxes,
+      giftBoxPass,
     });
     // Persist usage counters only. Firestore never overrides server promotion definitions.
     const couponSnap = couponRef ? await transaction.get(couponRef) : null;
@@ -275,6 +286,8 @@ export async function createDurableOrder({
       isQuoteRequest,
       rewardId: rewardId || null,
       rewardDiscount,
+      giftBoxPassId: validated.summary.giftBoxPassId ?? null,
+      giftBoxDiscount: validated.summary.giftBoxDiscount ?? 0,
       earnedPoints: calculateLoyaltyPoints(validated.summary.total, payload.isWholesale === true, validated.summary.isQuoteRequest === true),
       pointsAwarded: false,
     };
@@ -305,6 +318,11 @@ export async function createDurableOrder({
           lastRedeemedAt: nowMs,
         }), { merge: true });
       }
+    }
+
+    // Spend the gift box pass only when it actually discounted this order.
+    if (giftBoxRef && (validated.summary.giftBoxDiscount ?? 0) > 0) {
+      consumeGiftBoxPass(transaction, giftBoxRef, orderId, nowMs);
     }
 
     // Write Reward Redemption if applicable

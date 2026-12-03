@@ -8,7 +8,19 @@
  * Safe for both client and server bundling (zero Node.js or Firebase dependencies).
  */
 
-import type { MerchandisingSettings } from '../types';
+import type { GiftGameSettings, MerchandisingSettings } from '../types';
+
+export const DEFAULT_GIFT_GAME: GiftGameSettings = {
+  enabled: true,
+  title_en: '',
+  title_ur: '',
+  title_ar: '',
+  budgets: [1000, 2000, 3000],
+  dealProductIds: [],
+  picksPerOpen: 2,
+  boxDiscount: { enabled: false, percent: 10, maxDiscount: 300, validHours: 24 },
+  upsell: { freeDeliveryNudge: true, bundleButton: true, voucherCode: null },
+};
 
 export const DEFAULT_MERCHANDISING: MerchandisingSettings = {
   showcaseTabs: [
@@ -136,6 +148,7 @@ export const DEFAULT_MERCHANDISING: MerchandisingSettings = {
       visible: true,
     },
   ],
+  giftGame: DEFAULT_GIFT_GAME,
   revision: 1,
   updatedAt: new Date(0).toISOString(),
 };

@@ -1055,7 +1055,7 @@ export const POLICY_TEMPLATES: Record<string, Record<LanguageMode, string>> = {
   tabarruk_empty: {
     en: `• Tabarruk Packaging: ${TABARRUK_EMPTY_DEFAULT_NOTICE}`,
     roman_ur: `• Tabarruk Sets: Bottle khali di jati hai taake customer apna Zamzam khud bhar sakein (AllBarka Zamzam faraham nahi karta).`,
-    ur: `• تبرک سیٹ: بوتلیں خالی فراہم کی جاتی ہیں تاکہ گاہک زمزم خود بھر سکیں (البرکہ زمزم فراہم نہیں کرتا)۔`,
+    ur: `• تبرک سیٹ: بوتلیں خالی فراہم کی جاتی ہیں تاکہ گاہک زمزم خود بھر سکیں (آل برکہ زمزم فراہم نہیں کرتا)۔`,
     ar: `• أطقم التبرك: العبوات فارغة لماء زمزم المقدم من العميل (البركة لا توفر ماء زمزم).`,
   },
   non_catalog_fillings: {
@@ -1127,13 +1127,13 @@ export const OPENING_TEMPLATES: Record<ApprovedOpeningIntent, Record<LanguageMod
   greeting_celebration: {
     en: 'Warm celebration greetings from AllBarka! Here are our verified luxury packaging options and custom celebration details for your event:',
     roman_ur: 'AllBarka celebration concierge mein khush-amdeed! Aap ke event ke liye verified luxury packaging aur custom celebration tafseelat yeh hain:',
-    ur: 'البرکہ سیلیبریشن سروس میں خوش آمدید! آپ کی تقریب کے لیے تصدیق شدہ لگژری پیکجنگ اور کسٹم تفصیلات درج ذیل ہیں:',
+    ur: 'آل برکہ سیلیبریشن سروس میں خوش آمدید! آپ کی تقریب کے لیے تصدیق شدہ لگژری پیکجنگ اور کسٹم تفصیلات درج ذیل ہیں:',
     ar: 'أهلاً بكم في خدمة مناسبات البركة! إليكم خيارات التغليف الفاخر المعتمدة وتفاصيل مناسبتكم:',
   },
   greeting_gourmet: {
     en: 'Welcome to AllBarka! Here are our verified gourmet dates, dry fruits, and healthy essentials:',
     roman_ur: 'AllBarka mein khush-amdeed! Hamari verified dates, dry fruits aur healthy products ki tafseelat yeh hain:',
-    ur: 'البرکہ میں خوش آمدید! ہماری تصدیق شدہ کھجوروں، خشک میوہ جات اور پروڈکٹس کی تفصیلات درج ذیل ہیں:',
+    ur: 'آل برکہ میں خوش آمدید! ہماری تصدیق شدہ کھجوروں، خشک میوہ جات اور پروڈکٹس کی تفصیلات درج ذیل ہیں:',
     ar: 'مرحباً بكم في البركة! إليكم تفاصيل التمور الفاخرة والمكسرات والمنتجات المعتمدة لدينا:',
   },
   greeting_quote: {
@@ -1145,7 +1145,7 @@ export const OPENING_TEMPLATES: Record<ApprovedOpeningIntent, Record<LanguageMod
   greeting_general: {
     en: 'Welcome to AllBarka! Here is the verified commercial information from our catalog and store policies:',
     roman_ur: 'AllBarka mein khush-amdeed! Hamaray catalog aur store policies ki verified commercial maloomat yeh hain:',
-    ur: 'البرکہ میں خوش آمدید! ہمارے کیٹلاگ اور پالیسیوں کے مطابق تصدیق شدہ معلومات درج ذیل ہیں:',
+    ur: 'آل برکہ میں خوش آمدید! ہمارے کیٹلاگ اور پالیسیوں کے مطابق تصدیق شدہ معلومات درج ذیل ہیں:',
     ar: 'مرحباً بكم في البركة! إليكم المعلومات التجارية المعتمدة من الكتالوج وسياسات المتجر:',
   },
 };

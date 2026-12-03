@@ -732,3 +732,14 @@ html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6)[dir="auto"] { font-family:var(--localized
       top left / var(--tear-width) var(--tear) repeat-x,
     linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--tear) + 1px) no-repeat;
 }
+
+/* Gift box launcher: a gentle nudge every few seconds, never for reduced-motion users. */
+@media (prefers-reduced-motion: no-preference) {
+  .gift-luck-icon { animation: gift-luck-nudge 6s ease-in-out 3s infinite; }
+}
+@keyframes gift-luck-nudge {
+  0%, 88%, 100% { transform: rotate(0deg) scale(1); }
+  91% { transform: rotate(-12deg) scale(1.08); }
+  94% { transform: rotate(10deg) scale(1.08); }
+  97% { transform: rotate(-5deg) scale(1.03); }
+}

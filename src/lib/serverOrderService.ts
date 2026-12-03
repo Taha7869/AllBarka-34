@@ -71,6 +71,8 @@ export interface CanonicalOrder extends Partial<AppliedPromo> {
   couponDiscount?: number;
   rewardId?: string | null;
   rewardDiscount?: number;
+  giftBoxPassId?: string | null;
+  giftBoxDiscount?: number;
   earnedPoints: number;
   pointsAwarded?: boolean;
   trackingNumber?: string;
@@ -100,6 +102,7 @@ export interface SanitizedCustomerOrder extends Partial<AppliedPromo> {
   couponDiscount?: number;
   rewardId?: string | null;
   rewardDiscount?: number;
+  giftBoxDiscount?: number;
   earnedPoints: number;
   pointsAwarded?: boolean;
   claimedAt?: number | null;
@@ -193,6 +196,7 @@ export function sanitizeOrderForCustomer(order: CanonicalOrder, whatsappMessage?
     couponDiscount: order.couponDiscount || 0,
     rewardId: order.rewardId || null,
     rewardDiscount: order.rewardDiscount || 0,
+    giftBoxDiscount: order.giftBoxDiscount || 0,
     earnedPoints: order.earnedPoints || 0,
     pointsAwarded: Boolean(order.pointsAwarded),
     updatedAt: order.updatedAt,
@@ -288,6 +292,7 @@ function hashCheckoutPayload(payload: any, includeDeliveryPricingIntent: boolean
     ...(includeDeliveryPricingIntent ? { isWholesale: Boolean(payload.isWholesale) } : {}),
     discountCode: payload.discountCode ? String(payload.discountCode).trim().toUpperCase() : null,
     rewardId: payload.rewardId ? String(payload.rewardId).trim() : null,
+    ...(includeDeliveryPricingIntent && payload.giftBoxPassId ? { giftBoxPassId: String(payload.giftBoxPassId).trim() } : {}),
     giftWrapping: Boolean(payload.giftWrapping),
     giftMessage: payload.giftMessage?.trim() || '',
     instructions: payload.instructions?.trim() || '',

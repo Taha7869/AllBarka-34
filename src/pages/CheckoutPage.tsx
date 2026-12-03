@@ -1,4 +1,5 @@
 import { useCatalogProducts } from '../contexts/CatalogContext';
+import { clearGiftBoxPass, eligibleGiftBoxPassId, onGiftBoxPassChange, readGiftBoxPass } from '../lib/giftBoxClient';
 import { getLocalized } from '../utils/localize';
 import React, { useState, useEffect } from 'react';
 import { calculateOrderSummary, GIFT_WRAP_FEE, type PricingSummary } from '../lib/pricing';
@@ -137,7 +138,11 @@ export default function CheckoutPage({ isOpen, onClose: propsOnClose, onOpenAuth
   const [isQuoteRequestMode, setIsQuoteRequestMode] = useState(false);
   const [activeRewards, setActiveRewards] = useState<IssuedPatronReward[]>([]);
 
-  const quoteKey = checkoutQuoteKey({ items: cartItems, city: formData.city, shippingMethodId: activeShippingMethod, giftWrapping: formData.giftWrapping, discountCode: appliedCoupon, rewardId: selectedRewardId, isWholesale }, currentUser?.uid || null);
+  const [giftBoxPass, setGiftBoxPass] = useState(() => readGiftBoxPass());
+  useEffect(() => onGiftBoxPassChange(() => setGiftBoxPass(readGiftBoxPass())), []);
+  const giftBoxPassId = eligibleGiftBoxPassId(cartItems, { discountCode: appliedCoupon, rewardId: selectedRewardId, isWholesale }, giftBoxPass);
+  const giftBoxBlocked = !giftBoxPassId && Boolean(giftBoxPass) && eligibleGiftBoxPassId(cartItems, {}, giftBoxPass) !== null;
+  const quoteKey = checkoutQuoteKey({ items: cartItems, city: formData.city, shippingMethodId: activeShippingMethod, giftWrapping: formData.giftWrapping, discountCode: appliedCoupon, rewardId: selectedRewardId, isWholesale, giftBoxPassId }, currentUser?.uid || null);
   const pricingKeyRef = React.useRef(quoteKey);
   pricingKeyRef.current = quoteKey;
   const quoteStatusRef = React.useRef({ quote, loading: quoteLoading });
@@ -156,8 +161,10 @@ export default function CheckoutPage({ isOpen, onClose: propsOnClose, onOpenAuth
       try {
         const authToken = await getCheckoutAuthToken(currentUser, controller.signal);
         if (!active || controller.signal.aborted) return;
-        const result = await getOrderQuote({ items: cartItems, city: formData.city, shippingMethodId: activeShippingMethod, giftWrapping: formData.giftWrapping, discountCode: appliedCoupon, rewardId: selectedRewardId, isWholesale, authToken, signal: controller.signal });
+        const result = await getOrderQuote({ items: cartItems, city: formData.city, shippingMethodId: activeShippingMethod, giftWrapping: formData.giftWrapping, discountCode: appliedCoupon, rewardId: selectedRewardId, isWholesale, giftBoxPassId, authToken, signal: controller.signal });
         if (!active) return;
+        // A spent, expired or foreign gift box pass is dropped and the bag is re-priced normally.
+        if (!result.success && giftBoxPassId && String(result.code || '').startsWith('GIFT_BOX_')) { clearGiftBoxPass(); return; }
         if (result.success && result.totals) {
           setQuote({ key: quoteKey, totals: result.totals }); setIsQuoteRequestMode(result.totals.isQuoteRequest === true);
           if (appliedCoupon) setCouponErrorMsg(null);
@@ -172,7 +179,7 @@ export default function CheckoutPage({ isOpen, onClose: propsOnClose, onOpenAuth
       } finally { if (active) setQuoteLoading(false); }
     }, 250);
     return () => { active = false; clearTimeout(timer); controller.abort(); };
-  }, [quoteKey, quoteRefresh, online, authLoading, currentUser, activeShippingMethod, appliedCoupon, cartItems, formData.giftWrapping, formData.city, selectedRewardId, isWholesale, t, PRODUCTS]);
+  }, [quoteKey, quoteRefresh, online, authLoading, currentUser, activeShippingMethod, appliedCoupon, cartItems, formData.giftWrapping, formData.city, selectedRewardId, isWholesale, giftBoxPassId, t, PRODUCTS]);
   useEffect(() => {
     if (currentStep === 'success' || orderSuccessResult) return;
     if (!formData.name && !formData.phone && !formData.address && !formData.giftMessage && !formData.instructions) return;
@@ -462,6 +469,7 @@ const handleInputChange = (field: string, value: any) => {
         discountCode: appliedCoupon,
         rewardId: selectedRewardId,
         isWholesale,
+        giftBoxPassId,
         expectedFinalTotal: finalPayable,
         authToken
       };
@@ -484,8 +492,14 @@ const handleInputChange = (field: string, value: any) => {
           setQuoteRefresh(value => value + 1);
           setSubmissionError(t('checkout.quoteChanged'));
         }
+        if (String(orderResult.code || '').startsWith('GIFT_BOX_')) {
+          clearGiftBoxPass();
+          setQuote(null);
+          setSubmissionError(orderResult.error || t('giftGame.passGone'));
+        }
         return;
       }
+      if (giftBoxPassId) clearGiftBoxPass();
 
       try { sessionStorage.removeItem(CHECKOUT_DRAFT_KEY); } catch { /* storage unavailable */ }
       const orderId = orderResult.orderId!;
@@ -1252,9 +1266,12 @@ const handleInputChange = (field: string, value: any) => {
                           </div>
                         )}
 
+                        {giftBoxBlocked && (
+                          <p className="text-[11px] text-[var(--color-text-secondary)]">{t('giftGame.notCombinable')}</p>
+                        )}
                         {discountAmt > 0 && (
                           <div className="flex justify-between text-[11px] text-[var(--color-gold,#B8935F)] font-bold">
-                            <span>{t('checkout.discount')}</span>
+                            <span>{(summary as any).giftBoxDiscount > 0 ? t('giftGame.checkoutLine') : t('checkout.discount')}</span>
                             <span>- Rs. {discountAmt?.toLocaleString()}</span>
                           </div>
                         )}

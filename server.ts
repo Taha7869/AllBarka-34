@@ -44,6 +44,7 @@ import { claimWelcomeVoucher } from './src/lib/welcomeCouponService';
 import { authenticatePatronCredentials } from './src/lib/serverAuthentication';
 import { createProductMediaRouter } from './src/lib/productMediaRouter';
 import { createCatalogRouter } from './src/lib/catalogRouter';
+import { createGiftBoxRouter } from './src/lib/giftBoxRouter';
 import { loadAuthoritativeCatalog, mergeAuthoritativeCatalog } from './src/lib/catalogStore';
 import { buildWaProductRows, serializeWaProductsCsv } from './src/lib/waProductsExport';
 import { CatalogError, unavailableProduct } from './src/lib/catalogSchema';
@@ -335,6 +336,9 @@ const chatLimiter = rateLimit({ windowMs: 60 * 1000, max: 10, message: aiRateLim
 const patronChatLimiter = rateLimit({ windowMs: 60 * 1000, max: 10, skip: req => !(req as any).user?.uid, keyGenerator: req => (req as any).user?.uid || 'guest', message: aiRateLimitResponse, standardHeaders: true, legacyHeaders: false });
 const contactLimiter = rateLimit({ windowMs: 60 * 1000, max: 5, message: apiRateLimitResponse, standardHeaders: true, legacyHeaders: false });
 const ordersLimiter = rateLimit({ windowMs: 60 * 1000, max: 10, message: apiRateLimitResponse, standardHeaders: true, legacyHeaders: false });
+// Gift box openings issue one-time passes; keep bursts small per client.
+const giftBoxLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 20, message: apiRateLimitResponse, standardHeaders: true, legacyHeaders: false });
+app.use(createGiftBoxRouter({ getDb: () => db, authenticateOptionalUser, limiter: giftBoxLimiter }));
 
 app.use('/api/chat', chatLimiter);
 app.use('/api/concierge', chatLimiter);

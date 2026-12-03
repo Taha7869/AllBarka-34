@@ -17,6 +17,8 @@ export interface OrderPayload {
   discountCode?: string | null;
   rewardId?: string | null;
   isWholesale?: boolean;
+  /** One-time gift box pass (game option 2); only sent when eligible. */
+  giftBoxPassId?: string | null;
   expectedFinalTotal?: number;
   authToken?: string | null;
   idempotencyKey?: string | null;
@@ -77,7 +79,8 @@ export async function placeOrder(payload: OrderPayload, options: { signal?: Abor
           city: payload.city, deliverySlot: payload.deliverySlot || 'Fastest Dispatch', instructions: payload.instructions || '',
           giftWrapping: !!payload.giftWrapping, giftMessage: payload.giftMessage || '', paymentMethod: payload.paymentMethod,
           items: requestItems(payload.items), shippingMethodId: payload.shippingMethodId, discountCode: payload.discountCode || null,
-          rewardId: payload.rewardId || null, isWholesale: !!payload.isWholesale, expectedFinalTotal: payload.expectedFinalTotal }),
+          rewardId: payload.rewardId || null, isWholesale: !!payload.isWholesale, expectedFinalTotal: payload.expectedFinalTotal,
+          ...(payload.giftBoxPassId ? { giftBoxPassId: payload.giftBoxPassId } : {}) }),
       });
       if (!response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
         return { success: false, code: 'INVALID_RESPONSE', error: 'The order service returned an unexpected response. Your bag is preserved; retry or contact concierge.' };
@@ -117,7 +120,7 @@ export async function placeOrder(payload: OrderPayload, options: { signal?: Abor
 /** An authoritative price check never creates an order or consumes a coupon. */
 export async function getOrderQuote(params: {
   items: CartItem[]; city: string; shippingMethodId: string; discountCode?: string | null; rewardId?: string | null;
-  giftWrapping?: boolean; isWholesale?: boolean; authToken?: string | null; signal?: AbortSignal;
+  giftWrapping?: boolean; isWholesale?: boolean; authToken?: string | null; signal?: AbortSignal; giftBoxPassId?: string | null;
 }): Promise<{ success: boolean; totals?: any; items?: any[]; earnedPoints?: number; error?: string; code?: string }> {
   try {
     return await withApiDeadline(async signal => {
@@ -125,7 +128,8 @@ export async function getOrderQuote(params: {
         method: 'POST', signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(params.authToken ? { Authorization: `Bearer ${params.authToken}` } : {}) },
         body: JSON.stringify({ items: requestItems(params.items), city: params.city, shippingMethodId: params.shippingMethodId,
-          discountCode: params.discountCode || null, rewardId: params.rewardId || null, giftWrapping: !!params.giftWrapping, isWholesale: !!params.isWholesale }),
+          discountCode: params.discountCode || null, rewardId: params.rewardId || null, giftWrapping: !!params.giftWrapping, isWholesale: !!params.isWholesale,
+          ...(params.giftBoxPassId ? { giftBoxPassId: params.giftBoxPassId } : {}) }),
       });
       const data = await response.json();
       if (!data || typeof data !== 'object' || Array.isArray(data)) return { success: false, code: 'INVALID_QUOTE', error: 'The price check returned an invalid response. Please retry.' };

@@ -3,10 +3,10 @@ import type { LanguageCode } from './LanguageContext';
 const entries: readonly (readonly [string, string, string, string])[] = [
   ['visual.home', 'Home', 'ہوم', 'الرئيسية'],
   ['visual.lahore', 'Premium Dry Fruits', 'اعلیٰ خشک میوہ جات', 'فواكه مجففة فاخرة'],
-  ['visual.loopLabel', 'Explore AllBarka collections', 'آلبرکہ کے مجموعے دریافت کریں', 'اكتشف مجموعات ألبركة'],
+  ['visual.loopLabel', 'Explore AllBarka collections', 'آل برکہ کے مجموعے دریافت کریں', 'اكتشف مجموعات ألبركة'],
   ['visual.pause', 'Pause collection ribbon', 'مجموعوں کی حرکت روکیں', 'إيقاف شريط المجموعات'],
   ['visual.play', 'Play collection ribbon', 'مجموعوں کی حرکت چلائیں', 'تشغيل شريط المجموعات'],
-  ['visual.collections', 'The AllBarka Collection', 'آلبرکہ کے مجموعے', 'مجموعة ألبركة'],
+  ['visual.collections', 'The AllBarka Collection', 'آل برکہ کے مجموعے', 'مجموعة ألبركة'],
   ['visual.nuts', 'Nuts & Kernels', 'گریاں اور مغز', 'المكسرات واللب'],
   ['visual.deals', 'Pairings & Bundles', 'جوڑے اور مجموعے', 'ثنائيات وحزم'],
   ['visual.snacks', 'Snacks & Seeds', 'اسنیکس اور بیج', 'الوجبات الخفيفة والبذور'],

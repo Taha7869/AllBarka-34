@@ -60,8 +60,30 @@ export interface MerchandisingShowcaseTab {
   id: string; // e.g. 'dry-fruits', 'pantry', 'gifts', 'celebration-boxes', 'deals'
   label_en: string;
   label_ur: string;
+  label_ar?: string;
+  /** Internal "View all" link for the tab; defaults to a built-in route for known tab IDs. */
+  destination?: string;
   visible: boolean;
   productIds: string[]; // exactly 3 admin-selected products per tab
+}
+
+/** Admin-controlled "Try your luck" gift box game (side widget). */
+export interface GiftGameSettings {
+  enabled: boolean;
+  /** Optional seasonal headline, e.g. "Eid luck box". Empty uses the default copy. */
+  title_en: string;
+  title_ur: string;
+  title_ar: string;
+  /** 1–4 budget choices in PKR, ascending. */
+  budgets: number[];
+  /** Deal pool. Empty falls back to the deals collection and bundles. */
+  dealProductIds: string[];
+  /** How many deals one opening reveals (1–3). */
+  picksPerOpen: number;
+  /** Option 2: extra discount only for the customer who opened the box (one-time pass). */
+  boxDiscount: { enabled: boolean; percent: number; maxDiscount: number; validHours: number };
+  /** Option 3: upselling inside the opened box. */
+  upsell: { freeDeliveryNudge: boolean; bundleButton: boolean; voucherCode: string | null };
 }
 
 export interface MerchandisingCollectionEntry {
@@ -99,6 +121,7 @@ export interface MerchandisingSettings {
   autoplayResumeDelayMs: number;
   collections: MerchandisingCollectionEntry[];
   occasions: MerchandisingOccasionEntry[];
+  giftGame?: GiftGameSettings;
   revision: number;
   updatedAt: string;
   updatedBy?: string;

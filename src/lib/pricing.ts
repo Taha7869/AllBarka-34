@@ -27,6 +27,9 @@ export interface PricingSummary extends Partial<AppliedPromo> {
   total: number;
   shippingWeightGrams?: number | null;
   shippingRegion?: 'lahore' | 'nationwide';
+  /** One-time gift box (game option 2) saving already included in `discount`. */
+  giftBoxDiscount?: number;
+  giftBoxPassId?: string | null;
 }
 
 /**

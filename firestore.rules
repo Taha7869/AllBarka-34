@@ -67,6 +67,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Gift box one-time passes are issued and spent only by the server (Admin SDK).
+    match /giftBoxPasses/{passId} {
+      allow read, write: if false;
+    }
+
     // Products collection contains sensitive supplier costs, reference prices,
     // draft/archived status, and internal margin notes. Public storefront consumes
     // the sanitized, active-only /api/catalog and /api/catalog/products/:id endpoints.

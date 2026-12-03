@@ -1,10 +1,15 @@
 import { useEffect, useState, useCallback } from 'react';
-import { X, CheckCircle2, AlertCircle, Loader2, Sparkles, Send, RefreshCw, Layers } from 'lucide-react';
+import { X, CheckCircle2, AlertCircle, Loader2, Sparkles, Send, RefreshCw, Layers, Gift, ArrowUp, ArrowDown, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { adminRequest } from '../lib/adminClient';
-import type { MerchandisingSettings } from '../types';
+import type { GiftGameSettings, MerchandisingSettings, MerchandisingShowcaseTab } from '../types';
 import { useCatalogProducts } from '../contexts/CatalogContext';
-import { DEFAULT_MERCHANDISING } from '../config/merchandising';
+import { DEFAULT_GIFT_GAME, DEFAULT_MERCHANDISING } from '../config/merchandising';
+import { giftGameVoucherOptions } from '../lib/catalogSchema';
+import AdminProductPicker from './AdminProductPicker';
+
+const inputClass = 'w-full min-h-9 rounded-lg border border-[var(--color-border)] bg-[var(--color-base)] px-2.5 py-1.5 text-xs focus-ring';
+const slugify = (text: string) => text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 interface AdminMerchandisingPanelProps {
   isOpen: boolean;
@@ -26,14 +31,16 @@ export default function AdminMerchandisingPanel({ isOpen, onClose }: AdminMercha
   const [featuredIdsInput, setFeaturedIdsInput] = useState('');
   const [liveRevision, setLiveRevision] = useState<number>(0);
   const [lastSavedSnapshot, setLastSavedSnapshot] = useState<string>('');
+  const [newTabName, setNewTabName] = useState('');
 
   const computeSnapshot = (s: MerchandisingSettings, featuredText: string) => {
     return JSON.stringify({
       featured: featuredText.split(',').map(s => s.trim()).filter(Boolean).join(','),
       categoryVisibility: s.categoryVisibility || {},
-      showcaseTabs: (s.showcaseTabs || []).map(t => ({ id: t.id, productIds: (t.productIds || []).join(',') })),
+      showcaseTabs: s.showcaseTabs || [],
       autoplay: s.autoplay,
       categoryOrder: s.categoryOrder || [],
+      giftGame: s.giftGame || DEFAULT_GIFT_GAME,
     });
   };
 
@@ -92,15 +99,47 @@ export default function AdminMerchandisingPanel({ isOpen, onClose }: AdminMercha
     }));
   };
 
-  const handleTabProductChange = (tabId: string, value: string) => {
-    const ids = value.split(',').map(s => s.trim()).filter(Boolean);
+  const updateTab = (tabId: string, patch: Partial<MerchandisingShowcaseTab>) => {
     setSettings(prev => ({
       ...prev,
-      showcaseTabs: (prev.showcaseTabs || []).map(tab =>
-        tab.id === tabId ? { ...tab, productIds: ids } : tab
-      ),
+      showcaseTabs: (prev.showcaseTabs || []).map(tab => (tab.id === tabId ? { ...tab, ...patch } : tab)),
     }));
   };
+
+  const moveTab = (index: number, delta: number) => {
+    setSettings(prev => {
+      const tabs = [...(prev.showcaseTabs || [])];
+      const target = index + delta;
+      if (target < 0 || target >= tabs.length) return prev;
+      [tabs[index], tabs[target]] = [tabs[target], tabs[index]];
+      return { ...prev, showcaseTabs: tabs };
+    });
+  };
+
+  const removeTab = (tabId: string) => {
+    setSettings(prev => ({ ...prev, showcaseTabs: (prev.showcaseTabs || []).filter(tab => tab.id !== tabId) }));
+  };
+
+  const addTab = () => {
+    const name = newTabName.trim();
+    const id = slugify(name);
+    if (!id || (settings.showcaseTabs || []).some(tab => tab.id === id)) {
+      setError(id ? `A tab with ID "${id}" already exists.` : 'Enter a tab name first.');
+      return;
+    }
+    setError(null);
+    setSettings(prev => ({
+      ...prev,
+      showcaseTabs: [...(prev.showcaseTabs || []), { id, label_en: name, label_ur: '', label_ar: '', destination: '/shop', visible: true, productIds: [] }],
+    }));
+    setNewTabName('');
+  };
+
+  const giftGame: GiftGameSettings = settings.giftGame || DEFAULT_GIFT_GAME;
+  const updateGiftGame = (patch: Partial<GiftGameSettings>) => {
+    setSettings(prev => ({ ...prev, giftGame: { ...(prev.giftGame || DEFAULT_GIFT_GAME), ...patch } }));
+  };
+  const voucherOptions = giftGameVoucherOptions();
 
   const handleSaveDraft = async () => {
     if (!currentUser) return;
@@ -256,50 +295,149 @@ export default function AdminMerchandisingPanel({ isOpen, onClose }: AdminMercha
           </div>
         ) : (
           <div className="mt-5 space-y-5 max-h-[70vh] overflow-y-auto pr-1">
-            {/* Showcase Tabs (3 admin-selected items per tab) */}
+            {/* Featured reserve: homepage showcase tabs (max 3 products each) */}
             <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-base)]/50 p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <Layers size={16} className="text-[#c7982f]" />
                 <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
-                  Showcase Tabs (Homepage Curations)
+                  Featured Reserve (Homepage Showcase Tabs)
                 </span>
               </div>
-              <div className="space-y-2">
-                {(settings.showcaseTabs || []).map(tab => (
-                  <div key={tab.id} className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center bg-[var(--color-surface)] p-2.5 rounded-lg border border-[var(--color-border)] text-xs">
-                    <div>
-                      <span className="font-semibold block">{tab.label_en}</span>
-                      <span className="text-[10px] text-[var(--color-text-secondary)] font-mono">{tab.id}</span>
+              <p className="text-[11px] text-[var(--color-text-secondary)]">
+                Change these with the season. Each tab shows up to 3 products in this order; hidden, inactive or out-of-stock products are skipped and empty tabs are hidden automatically. Save a draft, preview, then publish.
+              </p>
+              <div className="space-y-3">
+                {(settings.showcaseTabs || []).map((tab, index) => (
+                  <div key={tab.id} className="space-y-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{tab.label_en || tab.id}</span>
+                      <span className="font-mono text-[10px] text-[var(--color-text-secondary)]">{tab.id}</span>
+                      <label className="ml-auto flex min-h-9 items-center gap-1.5 font-semibold">
+                        <input type="checkbox" checked={tab.visible !== false} onChange={e => updateTab(tab.id, { visible: e.target.checked })} className="accent-[#1e3a2b] dark:accent-[#c7982f]" />
+                        Visible
+                      </label>
+                      <button type="button" onClick={() => moveTab(index, -1)} disabled={index === 0} aria-label={`Move ${tab.label_en} tab up`} className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-[var(--color-base)] disabled:opacity-30"><ArrowUp size={14} /></button>
+                      <button type="button" onClick={() => moveTab(index, 1)} disabled={index === (settings.showcaseTabs || []).length - 1} aria-label={`Move ${tab.label_en} tab down`} className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-[var(--color-base)] disabled:opacity-30"><ArrowDown size={14} /></button>
+                      <button type="button" onClick={() => { if (window.confirm(`Remove the "${tab.label_en || tab.id}" tab from the draft?`)) removeTab(tab.id); }} aria-label={`Remove ${tab.label_en} tab`} className="flex h-9 w-9 items-center justify-center rounded-md text-red-700 hover:bg-red-500/10 dark:text-red-400"><Trash2 size={14} /></button>
                     </div>
-                    <div className="sm:col-span-2">
-                      <input
-                        type="text"
-                        value={tab.productIds.join(', ')}
-                        onChange={e => handleTabProductChange(tab.id, e.target.value)}
-                        placeholder="Comma-separated product IDs (e.g. chilgoza, pista, badam)"
-                        className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-base)] px-2.5 py-1.5 font-mono text-[11px] focus-ring"
-                      />
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Tab name (English)</span>
+                        <input className={inputClass} value={tab.label_en} onChange={e => updateTab(tab.id, { label_en: e.target.value })} /></label>
+                      <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Tab name (Urdu)</span>
+                        <input dir="rtl" className={inputClass} value={tab.label_ur || ''} onChange={e => updateTab(tab.id, { label_ur: e.target.value })} /></label>
+                      <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Tab name (Arabic)</span>
+                        <input dir="rtl" className={inputClass} value={tab.label_ar || ''} onChange={e => updateTab(tab.id, { label_ar: e.target.value })} /></label>
+                      <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">"View all" link (blank = default)</span>
+                        <input className={`${inputClass} font-mono`} value={tab.destination || ''} placeholder="/shop/dry-fruits" onChange={e => updateTab(tab.id, { destination: e.target.value })} /></label>
                     </div>
+                    <AdminProductPicker
+                      products={products}
+                      value={tab.productIds || []}
+                      onChange={ids => updateTab(tab.id, { productIds: ids })}
+                      max={3}
+                      label="Products in this tab"
+                    />
                   </div>
                 ))}
               </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input className={`${inputClass} max-w-xs`} value={newTabName} placeholder="New tab name, e.g. Winter Warmers" onChange={e => setNewTabName(e.target.value)} />
+                <button type="button" onClick={addTab} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold hover:bg-[var(--color-base)]"><Plus size={14} /> Add tab</button>
+              </div>
             </div>
 
-            {/* Featured Product IDs */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-text)] mb-1">
-                Featured Product IDs (Comma-separated)
-              </label>
-              <textarea
-                rows={2}
-                value={featuredIdsInput}
-                onChange={e => setFeaturedIdsInput(e.target.value)}
-                placeholder="e.g. badam, pista, chilgoza, khajoor, deal-1, deal-2"
-                className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-base)] p-3 text-xs font-mono focus-ring"
+            {/* Featured products (used by other featured placements) */}
+            <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-base)]/50 p-4">
+              <AdminProductPicker
+                products={products}
+                value={featuredIdsInput.split(',').map(id => id.trim()).filter(Boolean)}
+                onChange={ids => setFeaturedIdsInput(ids.join(', '))}
+                label="Featured products (other featured placements)"
+                hint={`Products loaded in store: ${products.length}.`}
               />
-              <p className="text-[11px] text-[var(--color-text-secondary)] mt-1">
-                Currently loaded products in store: {products.length} available.
+            </div>
+
+            {/* Gift box game (side widget) */}
+            <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-base)]/50 p-4 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Gift size={16} className="text-[#c7982f]" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">Gift Box Game ("Try your luck")</span>
+                <label className="ml-auto flex min-h-9 items-center gap-1.5 text-xs font-semibold">
+                  <input type="checkbox" checked={giftGame.enabled} onChange={e => updateGiftGame({ enabled: e.target.checked })} className="accent-[#1e3a2b] dark:accent-[#c7982f]" />
+                  Show on store
+                </label>
+              </div>
+              <p className="text-[11px] text-[var(--color-text-secondary)]">
+                A small gift box sits at the side of the homepage. The customer picks a budget, opens the box and gets deals that fit it, plus your upsell offers.
               </p>
+
+              <div className="grid gap-2 sm:grid-cols-3">
+                <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Seasonal title (English, optional)</span>
+                  <input className={inputClass} value={giftGame.title_en} placeholder="e.g. Eid luck box" onChange={e => updateGiftGame({ title_en: e.target.value })} /></label>
+                <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Title (Urdu)</span>
+                  <input dir="rtl" className={inputClass} value={giftGame.title_ur} onChange={e => updateGiftGame({ title_ur: e.target.value })} /></label>
+                <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Title (Arabic)</span>
+                  <input dir="rtl" className={inputClass} value={giftGame.title_ar} onChange={e => updateGiftGame({ title_ar: e.target.value })} /></label>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Budgets in Rs. (1–4, comma-separated)</span>
+                  <input className={`${inputClass} font-mono`} defaultValue={giftGame.budgets.join(', ')} key={giftGame.budgets.join(',')}
+                    onBlur={e => {
+                      const budgets = [...new Set(e.target.value.split(',').map(v => Math.round(Number(v.trim()))).filter(v => Number.isFinite(v) && v >= 100 && v <= 100000))].sort((a, b) => a - b).slice(0, 4);
+                      if (budgets.length) updateGiftGame({ budgets });
+                    }} /></label>
+                <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Deals revealed per opening</span>
+                  <select className={inputClass} value={giftGame.picksPerOpen} onChange={e => updateGiftGame({ picksPerOpen: Number(e.target.value) })}>
+                    {[1, 2, 3].map(n => <option key={n} value={n}>{n}</option>)}
+                  </select></label>
+              </div>
+
+              <AdminProductPicker
+                products={products}
+                value={giftGame.dealProductIds}
+                onChange={ids => updateGiftGame({ dealProductIds: ids })}
+                label="Option 1: deal products in the box"
+                preferCategory="deals"
+                hint="Set each deal's lower price (and its 'Original price') in the product's Prices & availability editor. The box only reveals products whose cheapest available size fits the chosen budget. Leave empty to use the Deals collection and bundles automatically."
+              />
+
+              <div className="space-y-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
+                <label className="flex min-h-9 items-center gap-2 text-xs font-semibold">
+                  <input type="checkbox" checked={giftGame.boxDiscount.enabled} onChange={e => updateGiftGame({ boxDiscount: { ...giftGame.boxDiscount, enabled: e.target.checked } })} className="accent-[#1e3a2b] dark:accent-[#c7982f]" />
+                  Option 2: extra discount only for the customer who opened the box
+                </label>
+                <p className="text-[11px] text-[var(--color-text-secondary)]">The server issues a one-time pass when the box opens. It applies once, to one unit of each revealed deal, and cannot be combined with a promo code or patron reward. Needs the order database (Firestore) to be live.</p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Discount %</span>
+                    <input type="number" min={1} max={50} className={inputClass} value={giftGame.boxDiscount.percent} onChange={e => updateGiftGame({ boxDiscount: { ...giftGame.boxDiscount, percent: Number(e.target.value) } })} /></label>
+                  <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Max discount per order (Rs., 0 = no cap)</span>
+                    <input type="number" min={0} max={100000} className={inputClass} value={giftGame.boxDiscount.maxDiscount} onChange={e => updateGiftGame({ boxDiscount: { ...giftGame.boxDiscount, maxDiscount: Number(e.target.value) } })} /></label>
+                  <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Pass valid for (hours)</span>
+                    <input type="number" min={1} max={168} className={inputClass} value={giftGame.boxDiscount.validHours} onChange={e => updateGiftGame({ boxDiscount: { ...giftGame.boxDiscount, validHours: Number(e.target.value) } })} /></label>
+                </div>
+              </div>
+
+              <div className="space-y-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
+                <span className="block text-xs font-semibold">Option 3: upselling inside the box</span>
+                <label className="flex min-h-9 items-center gap-2 text-xs">
+                  <input type="checkbox" checked={giftGame.upsell.freeDeliveryNudge} onChange={e => updateGiftGame({ upsell: { ...giftGame.upsell, freeDeliveryNudge: e.target.checked } })} className="accent-[#1e3a2b] dark:accent-[#c7982f]" />
+                  Show "add Rs. X more for free Lahore delivery" (uses the Rs. 3,000 rule)
+                </label>
+                <label className="flex min-h-9 items-center gap-2 text-xs">
+                  <input type="checkbox" checked={giftGame.upsell.bundleButton} onChange={e => updateGiftGame({ upsell: { ...giftGame.upsell, bundleButton: e.target.checked } })} className="accent-[#1e3a2b] dark:accent-[#c7982f]" />
+                  Show an "Add all to bag" button
+                </label>
+                <label className="block"><span className="mb-1 block text-[10px] font-semibold text-[var(--color-text-secondary)]">Voucher to reveal (existing active codes only)</span>
+                  <select className={inputClass} value={giftGame.upsell.voucherCode || ''} onChange={e => updateGiftGame({ upsell: { ...giftGame.upsell, voucherCode: e.target.value || null } })}>
+                    <option value="">No voucher</option>
+                    {voucherOptions.map(option => (
+                      <option key={option.code} value={option.code}>
+                        {option.code} · {option.type}{option.value ? ` ${option.value}${option.type === 'percent' ? '%' : ''}` : ''}{option.minOrder ? ` · min Rs. ${option.minOrder}` : ''}
+                      </option>
+                    ))}
+                  </select></label>
+              </div>
             </div>
 
             {/* Category Visibility */}

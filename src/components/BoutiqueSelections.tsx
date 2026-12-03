@@ -79,10 +79,10 @@ export default function BoutiqueSelections({
           language === 'ur'
             ? tab.label_ur || tab.label_en
             : language === 'ar'
-            ? (tab as any).label_ar || tab.label_en
+            ? tab.label_ar || tab.label_en
             : tab.label_en;
 
-        const destination = TAB_DESTINATIONS[tab.id] || `/shop/${tab.id}`;
+        const destination = tab.destination || TAB_DESTINATIONS[tab.id] || `/shop/${tab.id}`;
 
         return {
           id: tab.id,

@@ -13,6 +13,7 @@ import {
   dynamicProductFromDocument,
   validateDynamicProduct,
   validateMerchandisingSettings,
+  compareAtSpread,
   catalogVariantId,
   VALID_PACKAGING_SUBCATEGORIES,
   type CatalogRecord,
@@ -62,6 +63,7 @@ export function storedCatalogRecord(productId: string, value: unknown): CatalogR
               available: v.available !== false,
               weightGrams: Number.isSafeInteger(v.weightGrams) ? v.weightGrams : null,
               ...(varMoq !== undefined ? { moqOverride: varMoq } : {}),
+              ...compareAtSpread(v.compareAtPrice),
             };
           }),
           wholesale: Number.isSafeInteger(raw.wholesale) ? raw.wholesale : (prod.wholesale || 0),
@@ -87,6 +89,7 @@ export function storedCatalogRecord(productId: string, value: unknown): CatalogR
               available: v.available !== false,
               weightGrams: v.weightGrams ?? null,
               ...(typeof validatedVarMoq === 'number' ? { moqOverride: validatedVarMoq } : {}),
+              ...(typeof v.compareAtPrice === 'number' && v.compareAtPrice > Number(v.price) ? { compareAtPrice: v.compareAtPrice } : {}),
             };
           })
         : Object.entries(prod.prices).map(([label, price]) => ({
@@ -378,6 +381,15 @@ export async function updateCatalogPricing(input: { db: Firestore | null; produc
             : typeof existingVar?.moqOverride === 'number'
               ? existingVar.moqOverride
               : undefined;
+      // null clears; omitted keeps the stored value while it is still above the new price.
+      const resolvedCompareAt =
+        v.compareAtPrice === null
+          ? undefined
+          : typeof v.compareAtPrice === 'number'
+            ? v.compareAtPrice
+            : typeof existingVar?.compareAtPrice === 'number' && existingVar.compareAtPrice > v.price
+              ? existingVar.compareAtPrice
+              : undefined;
       return {
         id: v.id,
         label: v.label,
@@ -385,6 +397,7 @@ export async function updateCatalogPricing(input: { db: Firestore | null; produc
         available: v.available,
         weightGrams: v.weightGrams,
         ...(typeof resolvedVarMoq === 'number' ? { moqOverride: resolvedVarMoq } : {}),
+        ...(typeof resolvedCompareAt === 'number' ? { compareAtPrice: resolvedCompareAt } : {}),
       };
     });
 

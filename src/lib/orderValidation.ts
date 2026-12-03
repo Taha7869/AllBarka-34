@@ -1,4 +1,5 @@
 import { PRODUCTS } from '../data/products';
+import { giftBoxDiscountFor, type VerifiedGiftBoxPass } from './giftBox';
 import { calculateOrderSummary, PricingSummary } from './pricing';
 import { ShippingMethodId } from '../types.ts';
 import { isLahoreCity, validateShippingCity } from './shippingPolicy';
@@ -152,6 +153,7 @@ export function validateAndPriceOrder({
   promoContext,
   products = PRODUCTS,
   hamperBoxes,
+  giftBoxPass = null,
 }: {
   items: any[];
   shippingMethodId: string;
@@ -162,6 +164,8 @@ export function validateAndPriceOrder({
   promoContext?: { hasPastOrders?: boolean; identityVerified?: boolean; now?: number };
   products?: Product[];
   hamperBoxes?: HamperBox[];
+  /** Already loaded and verified by the caller (exists, ACTIVE, unexpired). */
+  giftBoxPass?: VerifiedGiftBoxPass | null;
 }): ValidatedOrder {
   if (!Array.isArray(items) || items.length === 0) {
     throw new ValidationError('Order must contain at least one item.', 'EMPTY_CART');
@@ -327,17 +331,25 @@ export function validateAndPriceOrder({
 
   const subtotal = validatedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const promo = getPromo(discountCode);
+  if (giftBoxPass && (promo || isWholesale)) {
+    throw new ValidationError('A gift box price cannot be combined with a promo code or wholesale pricing. Remove one to continue.', 'GIFT_BOX_NOT_COMBINABLE');
+  }
   const applied = promo ? evaluatePromo(promo, subtotal, promoContext) : { ...NO_PROMO };
+  const giftBoxDiscount = giftBoxDiscountFor(validatedItems, giftBoxPass);
   const discounted = calculateOrderSummary({
     items: validatedItems.map(item => ({ unitPrice: item.price, quantity: item.quantity, productId: item.productId,
       selectedWeight: item.selectedWeight, hamperConfiguration: item.hamperConfiguration })),
-    shippingMethodId: resolvedShipping, city: applied.isQuoteRequest ? 'Lahore' : destination, manualDiscount: applied.discountAmount,
+    shippingMethodId: resolvedShipping, city: applied.isQuoteRequest ? 'Lahore' : destination, manualDiscount: applied.discountAmount + giftBoxDiscount,
     giftWrapping: applied.freeGiftWrap ? false : giftWrapping,
     products,
   });
   if (applied.freeShipping) discounted.shipping = 0;
   discounted.total = discounted.discountedSubtotal + discounted.shipping + discounted.giftWrapFee;
   Object.assign(discounted, applied);
+  if (giftBoxDiscount > 0 && giftBoxPass) {
+    discounted.giftBoxDiscount = giftBoxDiscount;
+    discounted.giftBoxPassId = giftBoxPass.passId;
+  }
   if (applied.isQuoteRequest) {
     Object.assign(discounted, { subtotal: 0, discount: 0, discountedSubtotal: 0, shipping: 0,
       giftWrapFee: 0, total: 0, shippingWeightGrams: 0, shippingRegion: isLahoreCity(destination) ? 'lahore' : 'nationwide' });

@@ -3,7 +3,7 @@ import type { LanguageCode } from './LanguageContext';
 // Each entry includes all three languages so administration never falls back
 // to an untranslated label when the storefront language changes.
 const entries: readonly (readonly [string, string, string, string])[] = [
-  ['admin.workspace', 'AllBarka workspace', 'البرکہ انتظامی مرکز', 'مساحة عمل البركة'],
+  ['admin.workspace', 'AllBarka workspace', 'آل برکہ انتظامی مرکز', 'مساحة عمل البركة'],
   ['admin.status.QUOTE_REQUESTED', 'Quote requested', 'قیمت کی درخواست', 'تم طلب عرض السعر'],
   ['admin.payment.NOT_REQUIRED', 'No payment required', 'ادائیگی درکار نہیں', 'لا يلزم الدفع'],
   ['admin.method.quote', 'Personalized quote', 'مخصوص قیمت کی درخواست', 'عرض سعر مخصص'],
@@ -171,7 +171,7 @@ const entries: readonly (readonly [string, string, string, string])[] = [
   ['admin.scanLimited', 'Only the newest 5,000 stored orders are scanned. These counts and this export may exclude older orders.', 'صرف تازہ ترین 5,000 محفوظ آرڈرز کی جانچ کی جاتی ہے۔ ان اعداد اور اس فائل میں پرانے آرڈرز شامل نہ بھی ہوں۔', 'يُفحص أحدث 5,000 طلب محفوظ فقط. قد لا تشمل هذه الأعداد وهذا التصدير الطلبات الأقدم.'],
   ['admin.returnStore', 'Return to store', 'اسٹور پر واپس جائیں', 'العودة إلى المتجر'],
   ['admin.refreshAccess', 'Check access again', 'اجازت دوبارہ چیک کریں', 'إعادة التحقق من الوصول'],
-  ['admin.signInHint', 'Use the account approved for AllBarka administration.', 'البرکہ کے انتظام کے لیے منظور شدہ اکاؤنٹ استعمال کریں۔', 'استخدم الحساب المعتمد لإدارة البركة.'],
+  ['admin.signInHint', 'Use the account approved for AllBarka administration.', 'آل برکہ کے انتظام کے لیے منظور شدہ اکاؤنٹ استعمال کریں۔', 'استخدم الحساب المعتمد لإدارة البركة.'],
   ['admin.noDataYet', 'No order records in this view.', 'اس جائزے میں آرڈرز کا ریکارڈ نہیں۔', 'لا توجد سجلات طلبات في هذا العرض.'],
   ['admin.showing', 'Showing {count} orders', '{count} آرڈرز دکھائے گئے ہیں', 'عرض {count} طلبات'],
   ['admin.selectionHint', 'Select orders to prepare their packing slips.', 'پیکنگ کی پرچیاں تیار کرنے کے لیے آرڈرز منتخب کریں۔', 'حدّد الطلبات لإعداد قسائم التعبئة.'],
@@ -198,7 +198,7 @@ const entries: readonly (readonly [string, string, string, string])[] = [
   ['admin.detail.pending', 'Pending', 'زیرِ انتظار', 'معلّق'],
   ['admin.bookkeepingHint', 'Payment changes update the order record only; verify the actual payment separately.', 'ادائیگی کی تبدیلی صرف آرڈر کا ریکارڈ بدلتی ہے؛ اصل ادائیگی الگ تصدیق کریں۔', 'تحدّث تغييرات الدفع سجل الطلب فقط؛ تحقّق من الدفع الفعلي بشكل منفصل.'],
   ['admin.printHint', 'Review the selected slips before printing. Each includes the customer delivery details.', 'پرنٹ سے پہلے منتخب پرچیوں کا جائزہ لیں۔ ہر پرچی میں کسٹمر کی ڈیلیوری کی تفصیل ہے۔', 'راجع القسائم المحددة قبل الطباعة. تتضمن كل قسيمة بيانات توصيل العميل.'],
-  ['admin.packingTitle', 'AllBarka packing slip', 'البرکہ پیکنگ پرچی', 'قسيمة تعبئة البركة'],
+  ['admin.packingTitle', 'AllBarka packing slip', 'آل برکہ پیکنگ پرچی', 'قسيمة تعبئة البركة'],
   ['admin.packingDate', 'Order date', 'آرڈر کی تاریخ', 'تاريخ الطلب'],
   ['admin.metricsHint', 'Stored order value excludes cancelled orders; payment totals follow the recorded payment status.', 'محفوظ آرڈرز کی مجموعی مالیت میں منسوخ آرڈرز شامل نہیں؛ ادائیگی کی کل رقم درج شدہ ادائیگی کی حیثیت کے مطابق ہے۔', 'لا تشمل قيمة الطلبات المحفوظة الطلبات الملغاة؛ وتتبع إجماليات المدفوعات حالة الدفع المسجلة.'],
   ['admin.pipeline', 'Fulfilment queue', 'آرڈرز کی تیاری کا سلسلہ', 'قائمة تنفيذ الطلبات'],
