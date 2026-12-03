@@ -62,8 +62,6 @@ export default function GiftLuckWidget() {
         className={`gift-luck-launcher fixed left-1 z-30 h-28 w-28 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F] sm:left-3 lg:h-32 lg:w-32 ${bottom}`}
       >
         <span className="gift-luck-float pointer-events-none absolute inset-0 block text-[#C7982F]">
-          {/* Soft ivory plate keeps the emerald box readable over photos and dark sections. */}
-          <span aria-hidden="true" className="absolute inset-[18%] rounded-full border border-[#C7982F]/45 bg-[var(--color-surface,#FFFCF7)]/85 shadow-[0_12px_28px_-12px_rgba(4,40,33,0.55)] backdrop-blur-sm" />
           <Suspense fallback={<LauncherFallback />}>
             <GiftBox theme={isDark ? 'dark' : 'light'} size={150} grow={1} boxColor={EMERALD} ribbonColor={GOLD} openOnClick={false}>
               {/* Shown only if WebGL is unavailable. */}
