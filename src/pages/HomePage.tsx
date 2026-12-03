@@ -5,6 +5,7 @@ import Hero from '../components/Hero';
 import CategoryCarousel from '../components/CategoryCarousel';
 import BoutiqueSelections from '../components/BoutiqueSelections';
 import FindGiftOccasionSection from '../components/FindGiftOccasionSection';
+import GiftRevealSection from '../components/GiftRevealSection';
 import CollectionLogoLoop from '../components/CollectionLogoLoop';
 import AllBarkaMovingReviews from '../components/AllBarkaMovingReviews';
 import FAQSection from '../components/FAQSection';
@@ -112,6 +113,9 @@ export default function HomePage() {
       <ScrollReveal className="w-full" index={0}>
         <FindGiftOccasionSection settings={merchandisingSettings} />
       </ScrollReveal>
+
+      {/* ── 4b. Gift reveal: 3D box opens into swipeable gifting collections ─ */}
+      <GiftRevealSection />
 
       {/* ── 5. Compact genuine feedback & essential service information/FAQ ─ */}
       <section dir="ltr" className="editorial-care w-full overflow-hidden bg-[#042821] py-16 text-[#FFFCF7] sm:py-20">

@@ -38,6 +38,10 @@ This document is auto-generated and lists every component, page, context, hook, 
 | `components/ErrorBoundary.tsx` | **ErrorBoundary** | Component | Has Props Interface | App.tsx, RootLayout.tsx |
 | `components/FAQSection.tsx` | **FAQSection** | Component | - | FAQPage.tsx, HomePage.tsx |
 | `components/Footer.tsx` | **Footer** | Component | - | AllBarkaDarkReviews.tsx, AllBarkaLogo.tsx, AnimatedModalDemo.tsx, CheckoutAuthChoiceModal.tsx, CustomHamperBuilderModal.tsx, FAQSection.tsx, InfoPagesModal.tsx, PolicyPagesModal.tsx, animated-modal.tsx, demo.tsx, footer-7.tsx, infinite-moving-cards.tsx, RootLayout.tsx, AdminOrdersPage.tsx, InfoPage.tsx, PoliciesPage.tsx |
+| `components/GiftRevealSection.tsx` | **GiftRevealSection** | Component (homepage section) | - | HomePage.tsx |
+| `components/gift-box/GiftBox.tsx` | **GiftBox** (React Bits, three.js, lazy-loaded) | Component | Has Props Interface + ref handle (open/reset) | GiftRevealSection.tsx |
+| `components/AnimatedContent.tsx` | **AnimatedContent** (React Bits, GSAP scroll reveal) | Component | Has Props Interface | GiftRevealSection.tsx |
+| `components/CardSwipe.tsx` | **CardSwipe** (swipeable 3D card carousel) | Component | Has Props Interface | GiftRevealSection.tsx |
 | `components/GradientText.tsx` | **GradientText** | Component | Has Props Interface | *Unused* |
 | `components/Hero.tsx` | **Hero** | Component | Has Props Interface | AllBarkaHero.tsx, AllBarkaLogo.tsx, HeroOrbit.tsx, HeroStampBadge.tsx, TheatricalSpotlight.tsx, HomePage.tsx, JournalPage.tsx |
 | `components/HeroOrbit.tsx` | **HeroOrbit** | Component | Has Props Interface | *Unused* |
@@ -221,3 +225,7 @@ Existing ProductImageGallery uses a single numeric photo counter and retains arr
 - `lib/hamperCatalog.ts` is the shared packaging/contents registry and configuration resolver. The existing CustomHamperBuilderModal emits this configuration; CartContext, server validation, admin packing and WhatsApp checkout preserve it.
 - `contexts/shippingTranslations.ts` supplies destination, tariff and payment-confirmation copy in all three languages.
 - `styles/luminous.css` adds non-interactive gold light and borders to existing surfaces, with a finite crest ripple and reduced-motion fallback. It is imported last in main.tsx.
+
+
+## CSS mask utilities
+`src/index.css` defines Tailwind v4 utilities: `mask-hex`, `mask-fade`, `mask-inner-round`, `mask-squircle`, `mask-asterisk`, `mask-torn`, `mask-torn-top`. CardSwipe icon tiles use `mask-squircle`.

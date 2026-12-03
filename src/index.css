@@ -643,3 +643,92 @@ html[dir="rtl"] [dir="auto"]:dir(ltr) { --localized-body-font:var(--font-sans); 
 html[lang="ur"] [dir="auto"]:dir(rtl) { --localized-body-font:var(--font-urdu),var(--font-sans); --localized-heading-font:var(--font-urdu),var(--font-serif); font-family:var(--localized-body-font); }
 html[lang="ar"] [dir="auto"]:dir(rtl) { --localized-body-font:var(--font-arabic),var(--font-sans); --localized-heading-font:var(--font-arabic),var(--font-serif); font-family:var(--localized-body-font); }
 html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6)[dir="auto"] { font-family:var(--localized-heading-font,var(--font-serif)); }
+
+/* Shape mask utilities (React Bits). Usage: class="mask-squircle", "mask-torn", etc. */
+@utility mask-hex {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-43.3 -46.39 86.6 92.78'%3E%3Cpath d='M-11.69 -43.25C-4.44 -47.44 4.44 -47.44 11.69 -43.25L31.61 -31.75C38.86 -27.57 43.3 -19.87 43.3 -11.5L43.3 11.5C43.3 19.87 38.86 27.56 31.61 31.75L11.69 43.25C4.44 47.44 -4.44 47.44 -11.69 43.25L-31.61 31.75C-38.86 27.57 -43.3 19.87 -43.3 11.5L-43.3 -11.5C-43.3 -19.87 -38.86 -27.57 -31.61 -31.75Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+@utility mask-fade {
+  --fade-direction: to bottom;
+  --fade-start: 40%;
+  --fade-end: 100%;
+  mask-image: linear-gradient(
+    var(--fade-direction),
+    #000 var(--fade-start),
+    rgb(0 0 0 / 0.991) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.1),
+    rgb(0 0 0 / 0.942) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.2),
+    rgb(0 0 0 / 0.837) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.3),
+    rgb(0 0 0 / 0.683) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.4),
+    rgb(0 0 0 / 0.5) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.5),
+    rgb(0 0 0 / 0.317) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.6),
+    rgb(0 0 0 / 0.163) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.7),
+    rgb(0 0 0 / 0.058) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.8),
+    rgb(0 0 0 / 0.009) calc(var(--fade-start) + (var(--fade-end) - var(--fade-start)) * 0.9),
+    #0000 var(--fade-end)
+  );
+}
+
+@utility mask-inner-round {
+  --notch-width: 72px;
+  --notch-height: 72px;
+  --radius: 20px;
+  border-radius: var(--radius);
+  mask:
+    radial-gradient(
+      circle at calc(100% - var(--radius)) calc(var(--notch-height) + var(--radius)),
+      #000 calc(var(--radius) - 0.5px),
+      #0000 calc(var(--radius) + 0.5px)
+    ),
+    radial-gradient(
+      circle at calc(100% - var(--notch-width) - var(--radius)) var(--radius),
+      #000 calc(var(--radius) - 0.5px),
+      #0000 calc(var(--radius) + 0.5px)
+    ),
+    conic-gradient(at calc(100% - var(--radius)) calc(var(--notch-height) + var(--radius)), #0000 90deg, #000 0),
+    conic-gradient(at calc(100% - var(--notch-width) - var(--radius)) var(--radius), #0000 90deg, #000 0),
+    radial-gradient(
+      circle at calc(100% - var(--notch-width) + var(--radius)) calc(var(--notch-height) - var(--radius)),
+      #0000 calc(var(--radius) - 0.5px),
+      #000 calc(var(--radius) + 0.5px)
+    ),
+    conic-gradient(at calc(100% - var(--notch-width) + var(--radius)) var(--notch-height), #0000 90deg, #000 0),
+    conic-gradient(at calc(100% - var(--notch-width)) calc(var(--notch-height) - var(--radius)), #0000 90deg, #000 0);
+  mask-composite: add, add, intersect, intersect, intersect, intersect, add;
+}
+
+@utility mask-squircle {
+  --corner: 50%;
+  --squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M200 100L199.9 133.6L199.7 144.3L199.2 152L198.6 158.2L197.8 163.5L196.9 168.1L195.7 172.2L194.4 175.8L192.9 179.1L191.2 182L189.2 184.7L187.1 187.1L184.7 189.2L182 191.2L179.1 192.9L175.8 194.4L172.2 195.7L168.1 196.9L163.5 197.8L158.2 198.6L152 199.2L144.3 199.7L133.6 199.9L100 200L66.4 199.9L55.7 199.7L48 199.2L41.8 198.6L36.5 197.8L31.9 196.9L27.8 195.7L24.2 194.4L20.9 192.9L18 191.2L15.3 189.2L12.9 187.1L10.8 184.7L8.8 182L7.1 179.1L5.6 175.8L4.3 172.2L3.1 168.1L2.2 163.5L1.4 158.2L0.8 152L0.3 144.3L0.1 133.6L0 100L0.1 66.4L0.3 55.7L0.8 48L1.4 41.8L2.2 36.5L3.1 31.9L4.3 27.8L5.6 24.2L7.1 20.9L8.8 18L10.8 15.3L12.9 12.9L15.3 10.8L18 8.8L20.9 7.1L24.2 5.6L27.8 4.3L31.9 3.1L36.5 2.2L41.8 1.4L48 0.8L55.7 0.3L66.4 0.1L100 0L133.6 0.1L144.3 0.3L152 0.8L158.2 1.4L163.5 2.2L168.1 3.1L172.2 4.3L175.8 5.6L179.1 7.1L182 8.8L184.7 10.8L187.1 12.9L189.2 15.3L191.2 18L192.9 20.9L194.4 24.2L195.7 27.8L196.9 31.9L197.8 36.5L198.6 41.8L199.2 48L199.7 55.7L199.9 66.4Z'/%3E%3C/svg%3E");
+  mask:
+    var(--squircle) top left / calc(var(--corner) * 2) calc(var(--corner) * 2) no-repeat,
+    var(--squircle) top right / calc(var(--corner) * 2) calc(var(--corner) * 2) no-repeat,
+    var(--squircle) bottom left / calc(var(--corner) * 2) calc(var(--corner) * 2) no-repeat,
+    var(--squircle) bottom right / calc(var(--corner) * 2) calc(var(--corner) * 2) no-repeat,
+    linear-gradient(#000 0 0) center / calc(100% - var(--corner) * 2) 100% no-repeat,
+    linear-gradient(#000 0 0) center / 100% calc(100% - var(--corner) * 2) no-repeat;
+}
+
+@utility mask-asterisk {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.55 0 101.1 100'%3E%3Cpath d='M35.5 100L64.5 100L64.5 0L35.5 0ZM86.05 87.56L100.55 62.44L13.95 12.44L-0.55 37.56ZM-0.55 62.44L13.95 87.56L100.55 37.56L86.05 12.44Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+@utility mask-torn {
+  --tear: 18px;
+  --tear-width: 360px;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H480V14.8L472.4 14.0L468.3 15.5L462.7 11.9L455.9 13.9L450.2 13.6L444.0 14.8L439.8 12.4L433.3 14.4L430.0 14.0L424.7 14.5L417.6 7.8L412.1 10.8L405.6 7.3L399.7 8.0L392.2 5.1L387.5 9.0L382.9 6.5L378.4 10.1L373.9 15.1L368.1 16.3L360.7 14.5L356.3 18.2L350.8 17.5L346.8 20.1L343.6 16.4L338.8 17.4L331.2 15.4L327.4 14.5L323.0 14.2L317.9 14.4L312.2 16.9L308.0 19.3L302.7 19.6L296.6 18.3L291.0 16.8L284.5 17.6L279.6 14.2L275.3 11.6L270.6 8.0L265.6 8.9L258.2 3.2L251.1 3.0L246.1 4.3L242.7 10.3L238.6 9.4L234.9 9.7L228.9 9.6L221.3 15.6L213.8 16.0L206.3 14.8L201.9 10.0L197.7 10.2L194.7 13.5L190.5 14.5L185.1 15.1L180.9 17.3L176.7 15.5L169.2 16.3L163.8 16.9L156.2 21.3L148.6 16.5L141.1 14.8L133.3 13.6L126.9 9.2L122.8 7.5L116.9 5.5L110.1 9.3L103.5 8.8L100.4 7.0L92.8 8.3L86.3 13.4L83.1 13.3L75.8 13.3L68.1 10.8L63.0 7.1L56.3 10.8L51.3 7.5L46.3 12.8L40.5 11.7L34.4 16.7L29.7 18.7L24.6 17.4L20.1 23.2L12.1 21.4L4.7 21.7L0 14.8Z'/%3E%3C/svg%3E")
+      bottom left / var(--tear-width) var(--tear) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear) + 1px) no-repeat;
+}
+
+@utility mask-torn-top {
+  --tear: 18px;
+  --tear-width: 360px;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 24' preserveAspectRatio='none'%3E%3Cpath transform='matrix(1 0 0 -1 0 24)' d='M0 0H480V14.8L472.4 14.0L468.3 15.5L462.7 11.9L455.9 13.9L450.2 13.6L444.0 14.8L439.8 12.4L433.3 14.4L430.0 14.0L424.7 14.5L417.6 7.8L412.1 10.8L405.6 7.3L399.7 8.0L392.2 5.1L387.5 9.0L382.9 6.5L378.4 10.1L373.9 15.1L368.1 16.3L360.7 14.5L356.3 18.2L350.8 17.5L346.8 20.1L343.6 16.4L338.8 17.4L331.2 15.4L327.4 14.5L323.0 14.2L317.9 14.4L312.2 16.9L308.0 19.3L302.7 19.6L296.6 18.3L291.0 16.8L284.5 17.6L279.6 14.2L275.3 11.6L270.6 8.0L265.6 8.9L258.2 3.2L251.1 3.0L246.1 4.3L242.7 10.3L238.6 9.4L234.9 9.7L228.9 9.6L221.3 15.6L213.8 16.0L206.3 14.8L201.9 10.0L197.7 10.2L194.7 13.5L190.5 14.5L185.1 15.1L180.9 17.3L176.7 15.5L169.2 16.3L163.8 16.9L156.2 21.3L148.6 16.5L141.1 14.8L133.3 13.6L126.9 9.2L122.8 7.5L116.9 5.5L110.1 9.3L103.5 8.8L100.4 7.0L92.8 8.3L86.3 13.4L83.1 13.3L75.8 13.3L68.1 10.8L63.0 7.1L56.3 10.8L51.3 7.5L46.3 12.8L40.5 11.7L34.4 16.7L29.7 18.7L24.6 17.4L20.1 23.2L12.1 21.4L4.7 21.7L0 14.8Z'/%3E%3C/svg%3E")
+      top left / var(--tear-width) var(--tear) repeat-x,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--tear) + 1px) no-repeat;
+}
