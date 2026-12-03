@@ -8,6 +8,7 @@ import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
 import { useRevealOnce } from '../lib/motion';
 import { AllBarkaCrestVector } from '../components/AllBarkaLogo';
 import StorefrontBanner from '../components/StorefrontBanner';
+import GiftLuckWidget from '../components/GiftLuckWidget';
 import PremiumHeroPrototype from '../components/PremiumHeroPrototype';
 import HomeConciergeSection from '../components/HomeConciergeSection';
 import SignatureCollectionsSection from '../components/SignatureCollectionsSection';
@@ -278,6 +279,8 @@ export default function HomePage() {
   return (
     <div className="editorial-home flex w-full flex-col items-center bg-[var(--color-base,#FDFBF7)] text-[var(--color-text-primary,#29231D)]">
       <StorefrontBanner />
+      {/* Small levitating "Try your luck" gift box at the side (portal; does not affect layout). */}
+      <GiftLuckWidget />
 
       {/* Section 1 — Sticky Editorial Scroll Hero */}
       <PremiumHeroPrototype />

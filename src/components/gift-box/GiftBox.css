@@ -1,0 +1,47 @@
+.gift-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.gift-box-content {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform-origin: 50% 50%;
+}
+
+.gift-box--closed .gift-box-content,
+.gift-box--opening .gift-box-content {
+  pointer-events: none;
+}
+
+.gift-box-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gift-box-hit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  border-radius: 28%;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.gift-box-hit:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

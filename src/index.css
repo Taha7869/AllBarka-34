@@ -651,3 +651,11 @@ html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6)[dir="auto"] { font-family:var(--localized
 @media (prefers-reduced-motion: reduce) { .almond-loader-spin { animation: none; } }
 /* On touch screens our almond replaces the browser's own pull-to-refresh circle, so the two never show together. */
 @media (pointer: coarse) { html, body { overscroll-behavior-y: contain; } }
+
+/* "Try your luck" side gift box: slow levitation. */
+@media (prefers-reduced-motion: no-preference) {
+  .gift-luck-launcher { animation: gift-luck-arrive 0.6s ease-out both; }
+  .gift-luck-float { animation: gift-luck-levitate 3.6s ease-in-out infinite; }
+}
+@keyframes gift-luck-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes gift-luck-levitate { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
