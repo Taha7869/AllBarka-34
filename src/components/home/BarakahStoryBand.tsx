@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import MehrabFrame from './MehrabFrame';
 import { BRANDED_IMAGERY, brandedAlt } from '../../config/brandedImagery';
 import { Link } from 'react-router-dom';
 import { useLanguage, type LanguageCode } from '../../contexts/LanguageContext';
@@ -74,27 +76,54 @@ export default function BarakahStoryBand() {
   const inkRef = useRef<SVGSVGElement | null>(null);
   const [drawn, setDrawn] = useState(false);
 
+  // Scroll-drawn: the word's outline follows the reader's scroll (GSAP core sets
+  // per-stroke progress), then fills with gilt and locks once fully drawn.
+  const [scrubbing, setScrubbing] = useState(false);
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || typeof window === 'undefined') {
       setDrawn(true);
       return;
     }
     const ink = inkRef.current;
-    if (!ink || typeof IntersectionObserver === 'undefined') {
+    if (!ink) {
       setDrawn(true);
       return;
     }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setDrawn(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(ink);
-    return () => observer.disconnect();
+    const paths = Array.from(ink.querySelectorAll<SVGPathElement>('path'));
+    const count = Math.max(1, paths.length);
+    const clamp = gsap.utils.clamp(0, 1);
+    let frame = 0;
+    let done = false;
+    setScrubbing(true);
+    const update = () => {
+      const rect = ink.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      // 0 when the word's top enters at 92% of the viewport, 1 when it reaches 38%.
+      const progress = clamp((vh * 0.92 - rect.top) / (vh * 0.54));
+      const fill = clamp((progress - 0.72) / 0.28);
+      paths.forEach((path, index) => {
+        const local = clamp((progress - (index / count) * 0.32) / 0.62);
+        gsap.set(path, { strokeDashoffset: 1 - local, fillOpacity: fill, strokeOpacity: 1 - fill * 0.7 });
+      });
+      if (progress >= 1 && !done) {
+        done = true;
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+        setDrawn(true);
+      }
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [reducedMotion]);
 
   const headingClass =
@@ -125,7 +154,7 @@ export default function BarakahStoryBand() {
             viewBox={BARKAT_VIEWBOX}
             role="img"
             aria-label={copy.wordLabel}
-            className={`barakah-ink w-[min(62vw,240px)] sm:w-[280px] lg:w-[380px] ${drawn ? 'is-drawn' : ''}`}
+            className={`barakah-ink w-[min(62vw,240px)] sm:w-[280px] lg:w-[380px] ${drawn ? 'is-drawn' : ''} ${scrubbing ? 'is-scrub' : ''}`}
           >
             <defs>
               <linearGradient id="barakah-gilt" x1="0" y1="0" x2="1" y2="1">
@@ -162,10 +191,12 @@ export default function BarakahStoryBand() {
               </li>
             ))}
           </ol>
-          <figure className="barakah-band-photo mt-10 overflow-hidden rounded-[18px] border border-[#C7982F]/35 [border-top-left-radius:50%_34%] [border-top-right-radius:50%_34%]">
-            <img src={BRANDED_IMAGERY.handGrading.src800} srcSet={BRANDED_IMAGERY.handGrading.srcSet} sizes="(max-width: 1023px) 92vw, 50vw"
-              width={1600} height={900} alt={brandedAlt(BRANDED_IMAGERY.handGrading, language)} loading="lazy" decoding="async"
-              className="aspect-[16/9] w-full object-cover" />
+          <figure className="barakah-band-photo mt-10">
+            <MehrabFrame width={16} height={9} lineInset={0.035}>
+              <img src={BRANDED_IMAGERY.handGrading.src800} srcSet={BRANDED_IMAGERY.handGrading.srcSet} sizes="(max-width: 1023px) 92vw, 50vw"
+                width={1600} height={900} alt={brandedAlt(BRANDED_IMAGERY.handGrading, language)} loading="lazy" decoding="async"
+                className="absolute inset-0 h-full w-full object-cover" />
+            </MehrabFrame>
           </figure>
           <Link
             to="/story"

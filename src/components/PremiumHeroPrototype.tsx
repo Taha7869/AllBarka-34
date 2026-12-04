@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
@@ -9,6 +9,7 @@ import { getSeasonalTheme, pickLocalizedSeasonal } from '../lib/seasonalHomepage
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { AllBarkaCrestVector } from './AllBarkaLogo';
 import HeroFilm, { type HeroFilmLabels, type HeroFilmScene } from './home/HeroFilm';
+import { armHeroLid, playHeroLid, resetHeroLid } from './home/heroMotion';
 
 export const PREMIUM_HERO_IMAGE = '/images/drafts-premium-20261122/01-hero-gift-box-dates.webp';
 export const PREMIUM_HERO_MOBILE_IMAGE = '/images/film-20261130/01-hero-gift-box-dates-mobile.webp';
@@ -278,6 +279,31 @@ export default function PremiumHeroPrototype({
     };
   }, [reducedMotion]);
 
+  // Lid-lift entrance (GSAP): armed before first paint so the plate never flashes,
+  // played once the curtain lifts. Skipped entirely for reduced motion.
+  const lidLineRef = useRef<HTMLDivElement | null>(null);
+  const lidPlayedRef = useRef(false);
+  const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+  useIsoLayoutEffect(() => {
+    if (reducedMotion || lidPlayedRef.current) return;
+    const art = artRef.current;
+    armHeroLid(art, art?.querySelector<HTMLElement>('.hero-film') ?? null, lidLineRef.current);
+  }, [reducedMotion]);
+  useEffect(() => {
+    const art = artRef.current;
+    const film = art?.querySelector<HTMLElement>('.hero-film') ?? null;
+    if (reducedMotion) {
+      resetHeroLid(art, film, lidLineRef.current);
+      return;
+    }
+    if (!entered || lidPlayedRef.current) return;
+    lidPlayedRef.current = true;
+    const tl = playHeroLid(art, film, lidLineRef.current);
+    return () => {
+      tl.progress(1).kill();
+    };
+  }, [entered, reducedMotion]);
+
   // Depth on scroll: the film sinks slower than the page and the copy dissolves upward.
   useEffect(() => {
     const art = artRef.current;
@@ -436,7 +462,7 @@ export default function PremiumHeroPrototype({
         data-testid="premium-hero-prototype"
         data-reveal-phase="open"
         data-season={seasonal?.id || 'default'}
-        className={`heritage-hero premium-hero-stage relative w-full overflow-hidden bg-[#031D18] text-[#FDFBF7] h-[calc(100svh-88px-4.5rem-env(safe-area-inset-bottom))] min-h-[520px] max-h-[980px] md:h-[calc(100svh-143px-4.5rem-env(safe-area-inset-bottom))] lg:h-[calc(100svh-129px)] xl:h-[calc(100svh-185px)] xl:min-h-[600px] ${
+        className={`heritage-hero premium-hero-stage relative w-full overflow-hidden bg-[#031D18] text-[#FDFBF7] h-[calc(100svh-88px-6.5rem-env(safe-area-inset-bottom))] min-h-[488px] max-h-[980px] md:h-[calc(100svh-143px-6.5rem-env(safe-area-inset-bottom))] md:min-h-[520px] lg:h-[calc(100svh-129px)] xl:h-[calc(100svh-185px)] xl:min-h-[600px] ${
           entered ? 'hero-entered' : ''
         }`}
       >
@@ -460,12 +486,13 @@ export default function PremiumHeroPrototype({
           className="pointer-events-none absolute inset-0 z-[4] ltr:bg-[linear-gradient(90deg,rgba(2,22,18,0.62)_0%,rgba(2,22,18,0.16)_46%,rgba(2,22,18,0)_70%)] rtl:bg-[linear-gradient(270deg,rgba(2,22,18,0.8)_0%,rgba(2,22,18,0.44)_38%,rgba(2,22,18,0.08)_62%,rgba(2,22,18,0)_74%)]"
         />
         <div aria-hidden="true" className="hero-grain pointer-events-none absolute inset-0 z-[5] opacity-[0.07] mix-blend-overlay" />
+        <div ref={lidLineRef} aria-hidden="true" className="hero-lid-line pointer-events-none absolute inset-x-0 z-[6] h-px opacity-0" />
 
         {/* Copy */}
         <div className="pointer-events-none relative z-10 flex h-full flex-col justify-end">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
             <div ref={copyRef} className="heritage-hero-content pointer-events-auto max-w-[44rem] pb-[84px] sm:pb-[104px]">
-              <div className="hero-fade mb-4 flex items-center gap-3" style={{ ['--fade-delay' as string]: '80ms' }}>
+              <div className="hero-eyebrow hero-fade mb-4 flex items-center gap-3" style={{ ['--fade-delay' as string]: '80ms' }}>
                 <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E4C783]/45 bg-[#042821]/55 p-1.5 backdrop-blur-[2px]">
                   <AllBarkaCrestVector />
                 </span>

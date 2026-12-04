@@ -562,7 +562,7 @@ span.hero-accent {
   animation: promise-marquee 46s linear infinite;
 }
 .promise-marquee:hover .promise-marquee-track { animation-play-state: paused; }
-[dir="rtl"] .promise-marquee-track { animation-direction: reverse; }
+[dir="rtl"] .promise-marquee-track { animation-name: promise-marquee-rtl; }
 .promise-marquee-item {
   display: inline-flex;
   align-items: center;
@@ -571,8 +571,68 @@ span.hero-accent {
   white-space: nowrap;
 }
 @keyframes promise-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes promise-marquee-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
 @media (prefers-reduced-motion: reduce) {
   .promise-marquee { -webkit-mask-image: none; mask-image: none; }
   .promise-marquee-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
   .promise-marquee-track > [aria-hidden="true"] { display: none; }
+}
+
+/* Short phones (e.g. 375x667): keep the hero copy inside the frame so the
+   promise band can still sit above the tab bar. */
+@media (max-width: 639px) and (max-height: 720px) {
+  .heritage-hero .hero-eyebrow { display: none; }
+  .heritage-hero .hero-display { font-size: 2.45rem; }
+  .heritage-hero .heritage-hero-description { -webkit-line-clamp: 2; margin-top: 0.75rem; }
+  .heritage-hero .hero-cta-primary, .heritage-hero .hero-cta-glass { min-height: 48px; }
+}
+
+/* Lid-lift hairline: 1px brushed gold riding the opening edge (GSAP drives top/opacity). */
+.hero-lid-line {
+  top: 0;
+  background: linear-gradient(90deg, rgba(228, 199, 131, 0) 0%, rgba(228, 199, 131, 0.85) 18%, #f3dea6 50%, rgba(228, 199, 131, 0.85) 82%, rgba(228, 199, 131, 0) 100%);
+  box-shadow: 0 0 14px rgba(228, 199, 131, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-lid-line { display: none; }
+}
+
+/* While scroll-scrubbing, GSAP owns the stroke values; no CSS easing lag. */
+.barakah-ink.is-scrub path { transition: none; }
+
+/* Mehrab frame: arch mask + ratio come from MehrabFrame's CSS variables. */
+.mehrab-frame {
+  aspect-ratio: var(--mehrab-ratio-compact);
+  -webkit-mask: var(--mehrab-mask-compact) center / 100% 100% no-repeat;
+  mask: var(--mehrab-mask-compact) center / 100% 100% no-repeat;
+}
+@media (min-width: 1024px) {
+  .mehrab-frame {
+    aspect-ratio: var(--mehrab-ratio);
+    -webkit-mask: var(--mehrab-mask) center / 100% 100% no-repeat;
+    mask: var(--mehrab-mask) center / 100% 100% no-repeat;
+  }
+}
+
+/* Occasions: tap pills under the pinned arch photo (phones/tablets). */
+.occasion-pills { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.occasion-pills::-webkit-scrollbar { display: none; }
+.occasion-pill {
+  min-height: 44px;
+  border-color: var(--color-border, #e5ded3);
+  color: var(--color-text-secondary, #635b52);
+  background: transparent;
+}
+.occasion-pill[aria-pressed="true"] {
+  border-color: #042821;
+  background: #042821;
+  color: #fdfbf7;
+}
+.dark .occasion-pill[aria-pressed="true"] {
+  border-color: #c7982f;
+  background: #c7982f;
+  color: #1a150b;
+}
+@media (max-width: 1023px) {
+  .occasion-pin { box-shadow: 0 1px 0 rgba(199, 152, 47, 0.18); }
 }

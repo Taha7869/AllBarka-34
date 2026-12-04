@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { GiftLuckInline } from './GiftLuckWidget';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useMerchandisingSettings } from '../contexts/MerchandisingContext';
 import { DEFAULT_MERCHANDISING } from '../config/merchandising';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { MerchandisingSettings } from '../types';
+import MehrabFrame from './home/MehrabFrame';
 
 const OCCASION_IMAGES = '/images/occasions-20261130';
 
@@ -101,6 +102,7 @@ const ATELIER_COPY: Record<
     imageAlt: string;
     plannerCta: string;
     occasionsCta: string;
+    pillsLabel: string;
   }
 > = {
   en: {
@@ -110,6 +112,7 @@ const ATELIER_COPY: Record<
     imageAlt: 'Closed deep-emerald AllBarka gift box embossed with gold crest, tied in a champagne-gold satin ribbon with an Eid Mubarak cotton card on travertine stone',
     plannerCta: 'Open Gift Finder & Hamper Builder',
     occasionsCta: 'Explore Occasions Hub',
+    pillsLabel: 'Choose an occasion',
   },
   ur: {
     eyebrow: 'گفٹنگ ایٹیلیئر',
@@ -118,6 +121,7 @@ const ATELIER_COPY: Record<
     imageAlt: 'البرکہ کا سنہری مہر اور ربن والا عید مبارک گفٹ باکس کارڈ کے ساتھ',
     plannerCta: 'گفٹ فائنڈر اور ہیمپر بلڈر کھولیں',
     occasionsCta: 'مناسبات کا صفحہ دیکھیں',
+    pillsLabel: 'موقع منتخب کریں',
   },
   ar: {
     eyebrow: 'دار الإهداء والمناسبات',
@@ -126,6 +130,7 @@ const ATELIER_COPY: Record<
     imageAlt: 'صندوق هدايا البركة الزمردي المغلق بشعار ذهبي وشريط ساتان وبطاقة عيد مبارك على الترافرتين',
     plannerCta: 'افتح باحث الهدايا ومصمم السلال',
     occasionsCta: 'تصفح جميع المناسبات',
+    pillsLabel: 'اختر المناسبة',
   },
 };
 
@@ -182,6 +187,26 @@ export default function GiftingAtelierSection({
   const activeKey = occasions[current]?.photo.key || photos[0]?.key;
   const activeTitle = occasions[current]?.title || '';
 
+  // Phones/tablets: the arch photo stays pinned while the rows scroll beneath it,
+  // and follows whichever row is crossing the middle of the screen.
+  const listRef = useRef<HTMLUListElement | null>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    const narrow = window.matchMedia?.('(max-width: 1023px)');
+    if (!narrow?.matches) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((entry) => entry.isIntersecting);
+        const index = Number((hit?.target as HTMLElement | undefined)?.dataset.occasionIndex);
+        if (Number.isFinite(index)) setActive(index);
+      },
+      { rootMargin: '-58% 0px -36% 0px', threshold: 0 },
+    );
+    list.querySelectorAll('[data-occasion-index]').forEach((row) => observer.observe(row));
+    return () => observer.disconnect();
+  }, [occasions.length]);
+
   const headingClass =
     language === 'ur'
       ? 'font-urdu text-[1.7rem] sm:text-[2.2rem] lg:text-[2.6rem] leading-[1.9]'
@@ -206,8 +231,8 @@ export default function GiftingAtelierSection({
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="table-gift-editorial atelier-editorial-split grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-14">
           {/* The stage: one photograph per occasion, changed by hovering or focusing a row. */}
-          <div className="lg:col-span-5 lg:sticky lg:top-[140px]">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[4px] bg-[#0A2A23] max-lg:aspect-[4/3]">
+          <div className="occasion-pin sticky top-[56px] z-[3] -mx-5 bg-[var(--color-base,#FDFBF7)] px-5 pt-2 pb-3 lg:pt-0 sm:-mx-8 sm:px-8 lg:z-auto lg:col-span-5 lg:top-[140px] lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-0">
+            <MehrabFrame width={4} height={5} compact={{ width: 16, height: 10 }} lineInset={0.035} className="w-full bg-[#0A2A23]">
               {photos.map((photo) => {
                 const shown = photo.key === activeKey;
                 return (
@@ -229,10 +254,22 @@ export default function GiftingAtelierSection({
                 );
               })}
               <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(2,22,18,0.72)_0%,rgba(2,22,18,0.08)_42%,rgba(2,22,18,0)_60%)]" />
-              <span aria-hidden="true" className="absolute inset-3 rounded-[2px] border border-[#E4C783]/30" />
               <p aria-hidden="true" dir="auto" key={activeKey} className="occasion-caption absolute inset-x-0 bottom-0 px-6 pb-6 text-[13px] font-medium text-[#F2ECE2]/90 sm:px-7 sm:pb-7">
                 {activeTitle}
               </p>
+            </MehrabFrame>
+            <div role="group" aria-label={copy.pillsLabel} className="occasion-pills -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:hidden">
+              {occasions.map((occ, index) => (
+                <button
+                  key={occ.id}
+                  type="button"
+                  aria-pressed={index === current}
+                  onClick={() => setActive(index)}
+                  className="occasion-pill shrink-0 rounded-full border px-4 text-[13px] font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F]"
+                >
+                  <span dir="auto">{occ.title}</span>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -249,11 +286,11 @@ export default function GiftingAtelierSection({
               {copy.lead}
             </p>
 
-            <ul className="mt-8 border-t border-[var(--color-border,#E5DED3)]">
+            <ul ref={listRef} className="mt-8 border-t border-[var(--color-border,#E5DED3)]">
               {occasions.map((occ, index) => {
                 const isActive = index === current;
                 return (
-                  <li key={occ.id} className="border-b border-[var(--color-border,#E5DED3)]">
+                  <li key={occ.id} data-occasion-index={index} className="border-b border-[var(--color-border,#E5DED3)]">
                     <Link
                       to={occ.path}
                       data-active={isActive ? 'true' : 'false'}
@@ -261,15 +298,6 @@ export default function GiftingAtelierSection({
                       onFocus={() => setActive(index)}
                       className="occasion-row group relative flex min-h-[72px] items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C7982F] sm:min-h-[84px]"
                     >
-                      <img
-                        src={occ.photo.thumb}
-                        alt=""
-                        width={56}
-                        height={56}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-14 w-14 shrink-0 rounded-[3px] object-cover lg:hidden"
-                      />
                       <span className="min-w-0 flex-1">
                         <span
                           lang={language}
