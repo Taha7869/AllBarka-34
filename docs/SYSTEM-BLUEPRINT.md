@@ -1,10 +1,10 @@
-# AllBarka System Blueprint — the 6-floor constitution
+# AllBarka System Blueprint — the 7-floor constitution (Floors 0–6)
 
-> Status: adopted 4 December 2026 (owner request). Applies to every PR by Claude, Antigravity or a human.
+> Status: adopted 4 December 2026 (owner request); Floor 6 added the same day. Applies to every PR by Claude, Antigravity or a human.
 > Repo: `Taha7869/AllBarka-34`. Deploy branch: `claude/celebrations-foundation-20261112` (Railway → allbarka.com on every push).
 > This file describes **what the code actually does today**. Where the owner's intent and the code differ, the difference is listed under "Current gaps", not silently "fixed".
 
-AllBarka is built as a gifting and luxury-commerce operating system, not just a storefront. Code lives on six floors. **A floor may call the floor directly below it through a named contract. It may never reach around that contract.**
+AllBarka is built as a gifting and luxury-commerce operating system, not just a storefront. Code lives on seven floors. **A floor may call the floor directly below it through a named contract. It may never reach around that contract.**
 
 | Floor | Name | Owns | Must never |
 |---|---|---|---|
@@ -14,6 +14,7 @@ AllBarka is built as a gifting and luxury-commerce operating system, not just a 
 | 3 | Operations | catalog admin, orders, prep queue, fulfilment, staff roles | trust browser-sent prices, totals or roles |
 | 4 | AI concierge & voice | grounded answers, voice-to-text | invent prices, stock, weights or delivery promises |
 | 5 | Event connectors | n8n, WhatsApp, Sheets, team alerts | block or fail a customer checkout |
+| 6 | Social, content & growth | Instagram/Facebook/WhatsApp broadcasts, Reels, Meta Ads, campaigns, attribution | track anyone without consent, or make claims the website cannot back |
 
 ---
 
@@ -65,6 +66,56 @@ AllBarka is built as a gifting and luxury-commerce operating system, not just a 
 - n8n workflows (`n8n/`) write to the existing **Order_Control** Google Sheet (`n8n/OrderControl.gs`) and team alerts. Status changes come back through the authenticated n8n commerce router.
 - WhatsApp Cloud API: signed webhook in, template messages out through n8n. Website and WhatsApp order channels stay separate until an explicit integration change.
 
+## Floor 6 — Social media, content and brand growth
+
+- **Channels:** Instagram `@allbarka.pk` (`STORE_CONFIG.social.instagramUrl`), Facebook, WhatsApp broadcasts (through the Floor 5 Cloud API and approved templates only), short-form Reels (harvest, Lahore hand-grading and packing craft) and a Meta Ads funnel.
+- **One asset source:** the website set under `public/images/branded-<date>/` and the owner's high-res JPG master set (kept off the repo, e.g. `highres-jpg/` from the 4 Dec master ZIP) are the only sources for posts, grid and ads, so every channel shares one emerald, gold and ivory identity. A photo may only show a product whose pack label matches it (same rule as Floor 0).
+- **Attribution (today):** first-party, anonymous demand counts (`src/lib/demandTracking.ts` → `/api/events`: `product_view`, `add_to_cart`, `checkout_start`; the server adds `order_placed`, `quote_request`, `ai_chat`). They are gated by the consent banner (`src/lib/consent.ts`, with `necessary` / `analytics` / `marketing` categories), Do-Not-Track and Global Privacy Control.
+- **Attribution (next):** one central helper that maps the store's events to `view_item`, `add_to_cart`, `whatsapp_order_click`, `begin_checkout`, `purchase`. It sends a Meta Pixel / CAPI event **only** when `marketing` consent is given, and keeps the `utm_source` / `utm_medium` / `utm_campaign` of the landing visit for the order record. There is no Pixel and no UTM capture in the code yet (gap G12).
+- **UTM rule:** every link in a post, story, ad or broadcast carries `utm_source` (instagram, facebook, whatsapp, meta_ads), `utm_medium` (social, story, reel, paid, broadcast) and `utm_campaign` (`<yyyymm>-<playbook>`, e.g. `202612-shaadi-bid-boxes`).
+- **Seasonal playbooks:** see `docs/growth/CAMPAIGN-PLAYBOOK.md`: Shaadi bid boxes (Dec–Feb), Ramadan pre-order (from Jan 2027), corporate gifting, and a tasting-box offer for cold traffic. `/journal` guides are repurposed as carousels and Reels.
+- **Compliance:** no Qur'anic verses or sacred names on disposable packaging or promo items; no health or medical claims that are not proven (oils, shilajit, honey, seeds); no fake reviews, badges or "Save %"; prices and delivery promises in posts must match the website. Leads from DMs and comments go to Floor 5 (WhatsApp → n8n → Order_Control), never into a private spreadsheet.
+
+## Floor contracts: owner, input → output, and what happens when it fails
+
+| Floor | Owner | Input → output | If it fails |
+|---|---|---|---|
+| 0 Foundation | Claude (code), owner (Railway, Firebase billing) | push to deploy branch → Railway build → allbarka.com | Build fails → previous deploy stays live; Firestore down → catalogue falls back to seed data and `/api/commerce/readiness` reports not ready; an order is confirmed only after it is durably saved |
+| 1 Security | Claude | request → auth / limits / validation → allowed or 4xx | Any doubt → deny (default-deny rules, 404 for others' orders) |
+| 2 Storefront | Antigravity (AG tasks), Claude (home, review) | `/api/*` data → pages EN/UR/AR | API error → must show a retry state, never invented prices (check on each AG task) |
+| 3 Operations | Owner + staff in Admin | confirmed order → PREPARING → DISPATCHED → DELIVERED | Staff read-only; status changes only by admin or authenticated n8n |
+| 4 AI & voice | Claude | question / voice → grounded answer from the visible catalogue | Catalogue or provider down → "no exact prices" mode + WhatsApp handoff |
+| 5 Connectors | Owner (n8n, WhatsApp, Sheets), Claude (outbox code) | saved order → outbox → n8n → Order_Control + team alert | Connector down → order stays saved; outbox retries (max 5); checkout never waits |
+| 6 Growth | Owner (content), Claude (tracking code) | post / ad with UTM → landing page → order | No consent → no tracking; ads link only to live pages and real prices |
+
+## Traceability: one reference end to end
+
+`AB-YYYYMMDD-XXXX` (website order) or `AB-WA-XXXXXX` (one-tap WhatsApp order) is the single key:
+checkout response → Firestore `orders/{id}` → outbox job → n8n → Order_Control row → WhatsApp confirmation → Admin order page (packing note lists add-ons such as the green glass bottle) → customer `/track`. Never create a second ID for the same order in a new tool; carry this one.
+
+## Automated guardrails (rules enforced by code, not only by docs)
+
+- `npm run build` → `scripts/audit-release.mjs`: privacy audit of the browser bundle (no private keys, no server secrets).
+- `tests/brand-guardrails.test.ts`: no "certified/organic" origin or fake discount tag in product data; no sacred text in printed design-collection names; no private keys or provider tokens (OpenAI, Groq, OpenRouter, Meta) in source, scripts, n8n or agent files; the home promise band never promises same-day.
+- `tests/origin-alignment.test.ts`, `tests/green-glass-bottle.test.ts`, `tests/branded-draft-photos.test.ts`: origins, add-on pricing (incl. free-delivery threshold) and photo truth.
+- CI (`.github/workflows/offline-verification.yml`): typecheck, hooks lint, build and the full offline suite on every push.
+
+## Lean stack: what we use, and what we deliberately do not (yet)
+
+| Layer (generic diagrams) | AllBarka uses | Not adding until there is a real need |
+|---|---|---|
+| Frontend | React 19, Vite 6, TypeScript, Tailwind 4, GSAP core | Next.js (no SSR need yet) |
+| Backend & APIs | Express (`server.ts`) on Node | GraphQL, Go/FastAPI services |
+| Data & cache | Firestore + in-process caches | Postgres, Redis, Kafka (traffic does not need them) |
+| LLMs | server-side provider via n8n consultant; Groq Whisper for voice | self-hosted models in production |
+| Agents & orchestration | n8n workflows; Claude + Antigravity for building | LangChain/CrewAI inside the store |
+| RAG | catalogue-filtered context (`aiBuddyResolution.ts`), deterministic product cards | vector DB (the catalogue is small enough to filter) |
+| Testing & CI | node:test + Playwright, GitHub Actions | extra test frameworks |
+| Deploy | Railway (one service) | Kubernetes, Terraform |
+| Observability | `/api/health`, `/api/commerce/readiness`, outbox diagnostics, Railway logs | Grafana/Prometheus; error tracking is gap G16 |
+
+Rule: a new tool joins only when a gap in this file names the problem it solves, and AGENTS.md requires explaining any new dependency first.
+
 ---
 
 ## Current gaps and boundary audit (4 Dec 2026)
@@ -78,10 +129,18 @@ Found by reading the code on the deploy branch. **No critical (exploitable today
 | G3 | 1 | `content/**` is public-read in Firestore rules. Today it holds only bank/wallet details, which are public by design. | Low now; high if someone stores private data there later | Rule: never store private data under `content/`; consider narrowing to `content/paymentDetails`. |
 | G4 | 4 | The model's **free text** is not checked after the answer. Prices, cards and links are deterministic, but a sentence like "only Rs 900" or "arrives today" from the model is not stripped. | Medium (brand trust) | Add a post-answer guard: remove or replace any `Rs`/PKR amount or delivery-time promise not present in the rendered catalog facts. |
 | G5 | 0/3 | Dispatch cutoff: code says **18:00 PKT**; the owner's brief says **~15:00** for same-day Lahore. | Wrong promise to customers if the brief is right | **Owner decision.** Then change only `deliveryCalendar.ts` and its tests. |
-| G6 | 0 | Asset naming: the brief mentions `branded-20261201`; the real folder is `branded-20261203`. | None (docs drift) | Use the real path; keep this file as the reference. |
+| G6 | 0 | Asset naming drift (brief said `branded-20261201`). | None | **Closed:** real sets are `branded-20261203` and `branded-20261204`. |
 | G7 | 1 | Brand rule on sacred text exists only as policy. Customer gift messages are free text and get printed. | Medium (religious respect, disposal) | Packing Desk checklist: if a message contains a verse or sacred name, print it on a keepsake card, not on disposable inserts. Optional soft warning at checkout. |
 | G8 | 3 | Only Admin and Staff (read-only) roles exist. Department roles are not modelled yet. | Low now; blocks team growth | Capability map (`orders.read`, `orders.prep`, `dispatch.update`, `payments.verify`, `corporate.quotes`) enforced in `staffAccess.ts`. |
-| G9 | 2 | Some older docs (AGENTS.md "Preserve Playfair Display") predate the Cormorant lock. | Confusion for agents | Updated in AGENTS.md (this change). |
+| G9 | 2 | Some older docs (AGENTS.md "Preserve Playfair Display") predate the Cormorant lock. | Confusion for agents | **Closed** in AGENTS.md. |
+| G10 | 0/2 | `ajwa-dates` is titled "Ajwa Dates Madina", but its description says "Irani Muzafati dates" and its origin says "Irani Muzafati · Packed in Pakistan". | High (product truth) | **Owner decision:** which product is it really? Then fix title, description and photo together. |
+| G11 | 2 | Some product names still carry unproven claims: "Organic Chia Seeds", "Wild Organic Honey", "Organic Hair Growth Oil", "Cold-Pressed Mustard Oil", and the oils category "Cold-Pressed … Single First Extraction" banner. | Medium (trust, ads policy) | Owner confirms, or rename (e.g. "Pure Chia Seeds", "Wild Forest Honey" to match its jar label). |
+| G12 | 6 | No UTM capture or Meta Pixel/CAPI yet; demand events are anonymous counts only. | Low now; blocks ad measurement | Central event helper + UTM-on-order (marketing consent only), as described in Floor 6. |
+| G13 | 1/0 | ORIGINS-1201: seeds are clean, but live Firestore copies may still hold old origins (Firestore overrides seeds). | Medium (shown on live cards) | Owner runs `scripts/align-origins-20261204.ts --dry-run` on the PC, reads the count, then `--execute` with confirmation. |
+| G14 | 3 | Green glass bottle Phase 1 is a cart-level add-on (all oils in the bag). The one-tap PDP WhatsApp order (AB-WA-…) cannot carry it yet. | Low (add-on is OFF) | Phase 2 after AG-1: a per-product bottle selector on PDP and Quick-Add, carried in the cart line, server price and AB-WA message. |
+| G15 | 2 | Home page shows a small layout shift (CLS ≈ 0.03) from the content container while scrolling. | Low (under 0.1 "good") | Find the late-sizing element above the pantry section and reserve its height. |
+| G16 | 0 | No client/server error tracking beyond Railway logs; a broken page for one customer is invisible until reported. | Medium | Add a free-tier error tracker (e.g. Sentry) with PII scrubbing, consent-neutral (no tracking cookies), after AG-1..3. |
+| G17 | 2 | The `pista` seed carries a "Bestseller" tag with no sales data behind it. | Low (AG-1 removes badges from cards) | Drop the tag in data, or back it with real order counts. |
 
 ## How to use this on every PR
 

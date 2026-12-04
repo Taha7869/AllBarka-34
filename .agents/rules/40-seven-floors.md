@@ -1,7 +1,7 @@
 ---
 trigger: always_on
 ---
-# Six floors (system constitution)
+# Seven floors, 0–6 (system constitution)
 
 Full text and the live gap list: `docs/SYSTEM-BLUEPRINT.md`. Read it before any change that crosses a floor.
 
@@ -11,6 +11,7 @@ Full text and the live gap list: `docs/SYSTEM-BLUEPRINT.md`. Read it before any 
 3. Operations — Order_Control statuses only, made-to-order prep, Lahore vs courier fulfilment, roles enforced on the server.
 4. AI & voice — answers grounded in the customer-visible catalog; prices/cards rendered from data, never invented; voice 45 s capture / 60 s limit, editable transcript.
 5. Connectors — durable outbox; n8n, WhatsApp, Sheets and alerts can never block or fail checkout.
+6. Social & growth — one branded asset source, UTM on every link, tracking only with consent (Pixel/CAPI only with `marketing` consent), no sacred text on disposable items, no unproven health claims, DM leads handed to Floor 5.
 
 Every PR must:
 - Name the floor(s) it touches in the description or handoff note.

@@ -26,7 +26,8 @@ test('multi-photo cards keep browsing controls and a single count, without dot b
 });
 
 test('single photographs stay clear and quick-view galleries do not navigate away', () => {
-  const single = render(<ProductImageGallery product={PRODUCTS.find(product => product.id === 'org-honey')!} />);
+  // org-honey gained a branded pack shot (4 Dec 2026); coconut oil still has exactly one photograph.
+  const single = render(<ProductImageGallery product={PRODUCTS.find(product => product.id === 'oil-coconut')!} />);
   assert.doesNotMatch(single, /product-gallery-counter|<button /);
   const quickView = render(<ProductImageGallery product={PRODUCTS.find(product => product.id === 'pista')!} linkToDetails={false} />);
   assert.doesNotMatch(quickView, /href=/);
