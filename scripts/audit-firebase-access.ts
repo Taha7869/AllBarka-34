@@ -70,7 +70,8 @@ async function main() {
     console.log('Lines live has that the repo does not (first 40):');
     live.filter(line => !repo.has(line)).slice(0, 40).forEach(line => console.log('  + ' + line));
   }
-  if (/allow\s+(read|write|read,\s*write)\s*:\s*if\s+true/i.test(liveText)) console.log('WARNING: live Firestore rules contain an "if true" allow.');
+  // Public READ of content/** is intended; only flag rules that let anyone WRITE.
+  if (/allow\s+(?:[a-z, ]*\b)?(write|create|update|delete)\b[a-z, ]*:\s*if\s+true/i.test(liveText)) console.log('WARNING: live Firestore rules let anyone WRITE somewhere (if true).');
   }
   const bucket = process.env.VITE_FIREBASE_STORAGE_BUCKET || process.env.FIREBASE_STORAGE_BUCKET;
   if (bucket) {
