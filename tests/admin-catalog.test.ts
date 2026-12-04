@@ -7,12 +7,13 @@ test('admin catalogue counts unique photographs rather than shared bundle refere
   const snapshot = getAdminCatalogSnapshot(PRODUCTS);
   assert.equal(snapshot.productCount, 97);
   const newImages = PRODUCTS.filter(product => product.image?.startsWith('/images/products/')).length;
-  // 14 branded pack shots (3-4 Dec 2026) add photos; the 3 single-cover additions swap theirs instead (+11).
+  // 11 branded pack shots add photos (3-4 Dec 2026; the 3 dark-bottle oil shots were withdrawn 4 Dec so
+  // /shop/oils stays one photo family); the 3 single-cover additions swap theirs instead (+8).
   const brandedAdded = Object.keys(BRANDED_PRODUCT_PHOTOS).length - NEW_PRODUCT_IDS.filter(id => BRANDED_PRODUCT_PHOTOS[id]).length;
-  assert.equal(brandedAdded, 11);
+  assert.equal(brandedAdded, 8);
   assert.equal(snapshot.imageCount, 46 + newImages + brandedAdded);
   // Five products that had one photo (three oils, ghee, saffron) now have a branded + original gallery.
-  assert.equal(snapshot.galleryCount, 14 + 5);
+  assert.equal(snapshot.galleryCount, 14 + 2); // branded galleries, minus the 3 withdrawn oil shots
   assert.equal(snapshot.issueCount, 0);
   assert.equal(snapshot.rows.reduce((count, row) => count + row.images.length, 0), 50 + newImages + brandedAdded);
 });

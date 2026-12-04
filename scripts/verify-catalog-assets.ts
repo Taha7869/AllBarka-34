@@ -25,8 +25,9 @@ for (const product of PRODUCTS) {
 }
 const svgs = readdirSync('public/images/products').filter(file => file.endsWith('.svg')).sort();
 assert.deepEqual(svgs, NEW_PRODUCT_IDS.map(id => `${id}.svg`).sort(), 'Only one SVG per placeholder product may remain');
-// +11: fourteen branded pack shots, three of which replace a single-cover addition's photo.
-assert.equal(images, 115 + 11);
-assert.equal(unique.size, 111 + 11);
-assert.equal(LEGACY_PRODUCT_IDS.reduce((sum, id) => sum + getProductImages(PRODUCTS.find(product => product.id === id)!).length, 0), 50 + 11);
+// +8: eleven branded pack shots, three of which replace a single-cover addition's photo
+// (oil pack shots withdrawn 4 Dec 2026; files kept in public/images/branded-20261203/products/).
+assert.equal(images, 115 + 8);
+assert.equal(unique.size, 111 + 8);
+assert.equal(LEGACY_PRODUCT_IDS.reduce((sum, id) => sum + getProductImages(PRODUCTS.find(product => product.id === id)!).length, 0), 50 + 8);
 console.log(`${PRODUCTS.length} products, ${images} image references (${unique.size} unique files); ${NEW_PRODUCT_IDS.length} single-image WebP selections; 0 missing files, 0 retired views.`);

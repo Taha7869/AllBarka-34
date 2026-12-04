@@ -123,7 +123,6 @@
   },
   "oil-almond": {
     "images": [
-      "/images/branded-20261203/products/oil-sweet-almond.webp",
       "/images/generated/oil-almond-catalog-v1.webp"
     ],
     "videoUrl": "",
@@ -131,7 +130,6 @@
   },
   "oil-blackseed": {
     "images": [
-      "/images/branded-20261203/products/oil-black-seed.webp",
       "/images/generated/oil-blackseed-catalog-v1.webp"
     ],
     "videoUrl": "",
@@ -181,7 +179,6 @@
   },
   "oil-olive": {
     "images": [
-      "/images/branded-20261203/products/oil-olive.webp",
       "/images/generated/oil-olive-catalog-v1.webp"
     ],
     "videoUrl": "",

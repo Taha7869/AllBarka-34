@@ -44,7 +44,7 @@ export const FOOD_CATEGORIES: Record<string, CategoryMeta> = {
     shortName: 'Oils',
     description: 'Single-press cold-extracted oils preserving maximum nutrients, antioxidants, and natural aroma — for cooking, hair, and skin wellness.',
     bannerTitle: 'Cold-Pressed Oils — Single First Extraction',
-    provenance: 'Certified Organic Cold-Press Facilities',
+    provenance: 'Hand-Packed in Pakistan',
   },
   essentials: {
     id: 'essentials',
