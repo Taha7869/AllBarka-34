@@ -9,6 +9,7 @@ import { useRevealOnce } from '../lib/motion';
 import { AllBarkaCrestVector } from '../components/AllBarkaLogo';
 import StorefrontBanner from '../components/StorefrontBanner';
 import GiftLuckWidget from '../components/GiftLuckWidget';
+import PromiseMarquee from '../components/home/PromiseMarquee';
 import PremiumHeroPrototype from '../components/PremiumHeroPrototype';
 import HomeConciergeSection from '../components/HomeConciergeSection';
 import SignatureCollectionsSection from '../components/SignatureCollectionsSection';
@@ -287,6 +288,7 @@ export default function HomePage() {
 
       {/* Sections 2+ slide seamlessly over the sticky editorial hero */}
       <div className="relative z-10 -mt-4 lg:mt-0 flex w-full flex-col items-center rounded-t-[24px] sm:rounded-t-[28px] bg-[var(--color-base,#FDFBF7)] shadow-[0_-18px_48px_-20px_rgba(4,40,33,0.4)] overflow-x-clip">
+        <PromiseMarquee />
         <HomeConciergeSection />
         {orderedBelowFold.map((entry, index) => (
           <React.Fragment key={entry.id}>

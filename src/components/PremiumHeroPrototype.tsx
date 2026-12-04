@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
 import { useStorefrontContent } from '../contexts/StorefrontContentContext';
 import { contentText } from '../lib/storefrontContent';
@@ -8,6 +9,7 @@ import { getSeasonalTheme, pickLocalizedSeasonal } from '../lib/seasonalHomepage
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { AllBarkaCrestVector } from './AllBarkaLogo';
 import HeroFilm, { type HeroFilmLabels, type HeroFilmScene } from './home/HeroFilm';
+import { armHeroLid, playHeroLid, resetHeroLid } from './home/heroMotion';
 
 export const PREMIUM_HERO_IMAGE = '/images/drafts-premium-20261122/01-hero-gift-box-dates.webp';
 export const PREMIUM_HERO_MOBILE_IMAGE = '/images/film-20261130/01-hero-gift-box-dates-mobile.webp';
@@ -15,6 +17,8 @@ export const PREMIUM_HERO_MOBILE_IMAGE = '/images/film-20261130/01-hero-gift-box
 interface HeroCopy {
   eyebrow: string;
   headline: string;
+  /** Trailing words of the headline set in italic gold (Latin) or gold (Urdu/Arabic). */
+  headlineAccent: string;
   description: string;
   primaryCta: string;
   secondaryCta: string;
@@ -27,6 +31,7 @@ export const PREMIUM_HERO_COPY: Record<LanguageCode, HeroCopy> = {
   en: {
     eyebrow: 'Barakah, to your table',
     headline: 'Heirloom dry fruits and signature gift boxes.',
+    headlineAccent: 'signature gift boxes.',
     description:
       'Selected dates, mountain nuts, Grade-A Sargol saffron and hand-ribboned hampers — graded and packed fresh to order in Lahore.',
     primaryCta: 'Explore Dry Fruits',
@@ -39,6 +44,7 @@ export const PREMIUM_HERO_COPY: Record<LanguageCode, HeroCopy> = {
   ur: {
     eyebrow: 'برکت، دسترخوان تک',
     headline: 'خالص خشک میوہ جات اور نفیس گفٹ باکسز۔',
+    headlineAccent: 'نفیس گفٹ باکسز۔',
     description:
       'منتخب کھجوریں، پہاڑی میوے، گریڈ اے سرگول زعفران اور ربن سے سجے ہیمپرز — لاہور میں تازہ چن کر پیک کیے جاتے ہیں۔',
     primaryCta: 'خشک میوہ جات دیکھیں',
@@ -51,6 +57,7 @@ export const PREMIUM_HERO_COPY: Record<LanguageCode, HeroCopy> = {
   ar: {
     eyebrow: 'البركة، إلى مائدتك',
     headline: 'فواكه مجففة فاخرة وصناديق هدايا مميزة.',
+    headlineAccent: 'وصناديق هدايا مميزة.',
     description:
       'تمور مختارة ومكسرات جبلية وزعفران سرغول درجة أولى وسلال هدايا مزينة بالشرائط — تُفرز وتُعبأ طازجة عند الطلب في لاهور.',
     primaryCta: 'تسوق الفواكه المجففة',
@@ -272,6 +279,31 @@ export default function PremiumHeroPrototype({
     };
   }, [reducedMotion]);
 
+  // Lid-lift entrance (GSAP): armed before first paint so the plate never flashes,
+  // played once the curtain lifts. Skipped entirely for reduced motion.
+  const lidLineRef = useRef<HTMLDivElement | null>(null);
+  const lidPlayedRef = useRef(false);
+  const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+  useIsoLayoutEffect(() => {
+    if (reducedMotion || lidPlayedRef.current) return;
+    const art = artRef.current;
+    armHeroLid(art, art?.querySelector<HTMLElement>('.hero-film') ?? null, lidLineRef.current);
+  }, [reducedMotion]);
+  useEffect(() => {
+    const art = artRef.current;
+    const film = art?.querySelector<HTMLElement>('.hero-film') ?? null;
+    if (reducedMotion) {
+      resetHeroLid(art, film, lidLineRef.current);
+      return;
+    }
+    if (!entered || lidPlayedRef.current) return;
+    lidPlayedRef.current = true;
+    const tl = playHeroLid(art, film, lidLineRef.current);
+    return () => {
+      tl.progress(1).kill();
+    };
+  }, [entered, reducedMotion]);
+
   // Depth on scroll: the film sinks slower than the page and the copy dissolves upward.
   useEffect(() => {
     const art = artRef.current;
@@ -356,7 +388,7 @@ export default function PremiumHeroPrototype({
       ? 'font-urdu text-[1.85rem] sm:text-[2.6rem] lg:text-[3.2rem] leading-[1.8]'
       : language === 'ar'
         ? 'font-arabic text-[2.05rem] sm:text-[2.9rem] lg:text-[3.6rem] leading-[1.38]'
-        : 'chapter-title text-[2.45rem] sm:text-[3.5rem] lg:text-[4.35rem] xl:text-[4.9rem] leading-[1.02]';
+        : 'chapter-title hero-display text-[2.9rem] sm:text-[4rem] lg:text-[4.9rem] xl:text-[5.5rem] leading-[0.98]';
 
   const bodyFontClass =
     language === 'ur'
@@ -409,8 +441,17 @@ export default function PremiumHeroPrototype({
       ? pickLocalizedSeasonal(seasonal.secondaryCtaLabel, language)
       : copy.secondaryCta;
 
+  const accentSource = customHero.enabled
+    ? contentText(customHero.accent, language)
+    : isForcedSeason && seasonal
+      ? pickLocalizedSeasonal(seasonal.headlineAccent, language)
+      : copy.headlineAccent;
+  const accentText = accentSource && headlineText.endsWith(accentSource) ? accentSource : '';
+  const headlineMain = accentText ? headlineText.slice(0, headlineText.length - accentText.length).trimEnd() : headlineText;
+
   // Word masks read beautifully in Latin type; Nastaliq and Naskh rise as a whole line instead.
   const words = language === 'en' ? headlineText.split(/\s+/).filter(Boolean) : null;
+  const accentWordCount = accentText ? accentText.split(/\s+/).filter(Boolean).length : 0;
 
   return (
     <div data-editorial-scroll-hero="true" className="relative w-full bg-[#031D18]">
@@ -421,7 +462,7 @@ export default function PremiumHeroPrototype({
         data-testid="premium-hero-prototype"
         data-reveal-phase="open"
         data-season={seasonal?.id || 'default'}
-        className={`heritage-hero premium-hero-stage relative w-full overflow-hidden bg-[#031D18] text-[#FDFBF7] h-[calc(100svh-88px-4.5rem-env(safe-area-inset-bottom))] min-h-[520px] max-h-[980px] md:h-[calc(100svh-143px-4.5rem-env(safe-area-inset-bottom))] lg:h-[calc(100svh-129px)] xl:h-[calc(100svh-185px)] xl:min-h-[600px] ${
+        className={`heritage-hero premium-hero-stage relative w-full overflow-hidden bg-[#031D18] text-[#FDFBF7] h-[calc(100svh-88px-6.5rem-env(safe-area-inset-bottom))] min-h-[488px] max-h-[980px] md:h-[calc(100svh-143px-6.5rem-env(safe-area-inset-bottom))] md:min-h-[520px] lg:h-[calc(100svh-129px)] xl:h-[calc(100svh-185px)] xl:min-h-[600px] ${
           entered ? 'hero-entered' : ''
         }`}
       >
@@ -445,16 +486,17 @@ export default function PremiumHeroPrototype({
           className="pointer-events-none absolute inset-0 z-[4] ltr:bg-[linear-gradient(90deg,rgba(2,22,18,0.62)_0%,rgba(2,22,18,0.16)_46%,rgba(2,22,18,0)_70%)] rtl:bg-[linear-gradient(270deg,rgba(2,22,18,0.8)_0%,rgba(2,22,18,0.44)_38%,rgba(2,22,18,0.08)_62%,rgba(2,22,18,0)_74%)]"
         />
         <div aria-hidden="true" className="hero-grain pointer-events-none absolute inset-0 z-[5] opacity-[0.07] mix-blend-overlay" />
+        <div ref={lidLineRef} aria-hidden="true" className="hero-lid-line pointer-events-none absolute inset-x-0 z-[6] h-px opacity-0" />
 
         {/* Copy */}
         <div className="pointer-events-none relative z-10 flex h-full flex-col justify-end">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
             <div ref={copyRef} className="heritage-hero-content pointer-events-auto max-w-[44rem] pb-[84px] sm:pb-[104px]">
-              <div className="hero-fade mb-4 flex items-center gap-3" style={{ ['--fade-delay' as string]: '80ms' }}>
+              <div className="hero-eyebrow hero-fade mb-4 flex items-center gap-3" style={{ ['--fade-delay' as string]: '80ms' }}>
                 <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E4C783]/45 bg-[#042821]/55 p-1.5 backdrop-blur-[2px]">
                   <AllBarkaCrestVector />
                 </span>
-                <p dir="auto" className="text-[13px] font-medium tracking-[0.01em] text-[#E4C783]">
+                <p dir="auto" className={`text-[#E4C783] ${language === 'en' ? 'text-[11px] font-semibold uppercase tracking-[0.2em]' : 'text-[13px] font-medium'}`}>
                   {eyebrowText}
                 </p>
               </div>
@@ -469,19 +511,21 @@ export default function PremiumHeroPrototype({
                 {words
                   ? words.map((word, index) => (
                       <React.Fragment key={`${word}-${index}`}>
-                        <span className="hero-word">
+                        <span className={`hero-word${index >= words.length - accentWordCount ? ' hero-accent' : ''}`}>
                           <span style={{ ['--word-delay' as string]: `${140 + index * 70}ms` }}>{word}</span>
                         </span>
                         {index < words.length - 1 ? ' ' : null}
                       </React.Fragment>
                     ))
-                  : headlineText}
+                  : accentText
+                    ? <>{headlineMain} <span className="hero-accent">{accentText}</span></>
+                    : headlineText}
               </h1>
 
               {descriptionText && (
                 <p
                   dir="auto"
-                  className={`heritage-hero-description hero-fade mt-4 sm:mt-6 max-w-[34rem] text-[#F2ECE2]/88 ${bodyFontClass}`}
+                  className={`heritage-hero-description hero-fade mt-4 sm:mt-6 max-w-[34rem] text-[#F2ECE2]/88 max-sm:line-clamp-3 ${bodyFontClass}`}
                   style={{ ['--fade-delay' as string]: '520ms' }}
                 >
                   {descriptionText}
@@ -489,26 +533,21 @@ export default function PremiumHeroPrototype({
               )}
 
               <div
-                className="hero-fade mt-6 sm:mt-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6"
+                className="hero-fade mt-6 sm:mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4"
                 style={{ ['--fade-delay' as string]: '680ms' }}
               >
                 <Link
                   to={primaryPath}
-                  className="table-hero-primary ab-sheen inline-flex min-h-[52px] items-center justify-center rounded-[3px] bg-[#C7982F] px-8 text-[15px] font-semibold tracking-[0.01em] text-[#1A150B] shadow-[0_10px_30px_-12px_rgba(199,152,47,0.65)] transition-colors duration-300 hover:bg-[#D6AC48] motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#FDFBF7]"
+                  className="table-hero-primary hero-cta-primary ab-sheen group focus-visible:outline-2 focus-visible:outline-offset-[5px] focus-visible:outline-[#FDFBF7]"
                 >
                   <span dir="auto">{primaryLabel}</span>
+                  <ArrowRight size={17} strokeWidth={1.6} aria-hidden="true" className="hero-cta-arrow rtl:-scale-x-100" />
                 </Link>
                 <Link
                   to={secondaryPath}
-                  className="table-hero-secondary group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[3px] border border-[#FDFBF7]/30 px-7 text-[15px] font-medium text-[#FDFBF7] transition-colors duration-300 hover:border-[#E4C783] hover:bg-[#FDFBF7]/[0.06] sm:border-transparent sm:px-1 sm:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#E4C783]"
+                  className="table-hero-secondary hero-cta-glass focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#E4C783]"
                 >
-                  <span dir="auto" className="relative">
-                    {secondaryLabel}
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-1 hidden h-px origin-left bg-[#E4C783] transition-transform duration-500 sm:block sm:scale-x-100 group-hover:scale-x-[0.35] rtl:origin-right"
-                    />
-                  </span>
+                  <span dir="auto">{secondaryLabel}</span>
                 </Link>
               </div>
             </div>

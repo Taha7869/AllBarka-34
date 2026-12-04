@@ -1,5 +1,7 @@
 # AllBarka — repository entry for AI agents
 
+> **System constitution, 4 December 2026 (binding on every PR).** AllBarka is built in six floors: 0 Foundation, 1 Security & governance, 2 Storefront, 3 Operations, 4 AI & voice, 5 Connectors. Read [docs/SYSTEM-BLUEPRINT.md](docs/SYSTEM-BLUEPRINT.md) and the always-on rule `.agents/rules/40-six-floors.md`. Name the floors you touch in each PR or handoff, keep every rule on its own floor, and add newly found gaps to the blueprint's gap table. Typography is now locked to **Cormorant Garamond (Light + Italic) + Inter** (owner, 4 Dec 2026) (it replaces Playfair Display).
+
 > **Current state, 16 November 2026 (read this first; everything dated earlier below is history).**
 > - Deploy branch: `claude/celebrations-foundation-20261112`. Railway service `allbarka-fullstack` deploys it to **allbarka.com on every push**. Claude works there; **Antigravity works on `ag/<date>-<task>` branches and never pushes to it** (rule `30-two-agents`). Start every task with `/start`, end with `/handoff`. Owner setup: `docs/ANTIGRAVITY_SETUP.md`.
 > - Always-on rules: `.agents/rules/` (truth first, token economy, security baseline, two agents). Skills: `.agents/skills/` (verification, security hardening, anti-clone, catalogue intake, catalogue pricing, design and i18n, inquiries and AI buddy). Workflows: `/start`, `/handoff`, `/census`, `/verify`, `/security-audit`, `/catalog-count`, `/retro`. MCP servers: `.agents/mcp_config.json` (firebase, context7). Lessons learned: `docs/LESSONS.md` (read the matching ones first, add one when something surprises you).
@@ -46,7 +48,7 @@ The older repository verification helper defaults to feat/renovation-v2 unless e
 
 Existing customer routes include /, /shop, /shop/:category, /category/:category, /wholesale, /gifting, /product/:id, /cart, /checkout, /success, /pages/:slug, /story, /contact, /policies, /policies/:slug, /journal and /faq. Verify route additions in actual routing source rather than treating this overview as exhaustive.
 
-[design.md](design.md) defines accepted Signature Table / Gift Atelier direction. Actual token values live in src/index.css: use semantic variables, existing logo/fonts and restrained gold detail. Preserve Playfair Display, Inter, Amiri; light/dark, EN/UR/AR RTL, readable body contrast, 44px controls, mobile/desktop and reduced motion. Keep one homepage showcase and published section controls; do not invent an exact four-section or 50/50 rule.
+[design.md](design.md) defines accepted Signature Table / Gift Atelier direction. Actual token values live in src/index.css: use semantic variables, existing logo/fonts and restrained gold detail. Preserve Cormorant Garamond (display, owner lock 4 Dec 2026; replaced Playfair Display), Inter, Amiri; light/dark, EN/UR/AR RTL, readable body contrast, 44px controls, mobile/desktop and reduced motion. Keep one homepage showcase and published section controls; do not invent an exact four-section or 50/50 rule.
 
 ## Non-negotiable working boundaries
 
