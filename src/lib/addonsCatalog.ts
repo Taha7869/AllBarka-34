@@ -171,9 +171,37 @@ export const STARTER_ADDONS: AddonDefinition[] = [
   },
 ];
 
+/**
+ * System add-ons the code relies on. If the saved catalogue (Firestore catalogSettings/addons) does not
+ * hold one yet, it is appended INACTIVE so the owner can switch it on in Admin -> Add-ons. Saving the
+ * admin list persists it; an inactive add-on is refused by the server at checkout.
+ */
+export const PREMIUM_GLASS_BOTTLE_ADDON_ID = 'premium-green-glass-bottle';
+export const SYSTEM_ADDONS: AddonDefinition[] = [
+  {
+    id: PREMIUM_GLASS_BOTTLE_ADDON_ID,
+    name_en: 'Premium Green Glass Bottle',
+    name_ur: 'پریمیم سبز شیشے کی بوتل',
+    name_ar: 'زجاجة خضراء فاخرة',
+    description_en: 'Each oil in your bag comes in a premium green glass bottle instead of the standard food-grade bottle (included). Rs. 1,000 per bottle.',
+    description_ur: 'آپ کے بیگ کا ہر تیل معیاری بوتل (شامل) کے بجائے پریمیم سبز شیشے کی بوتل میں۔ فی بوتل 1,000 روپے۔',
+    description_ar: 'كل زيت في حقيبتك في زجاجة خضراء فاخرة بدل الزجاجة الغذائية القياسية (مشمولة). 1,000 روبية لكل زجاجة.',
+    price: 1000,
+    pricingMode: 'per_item',
+    productPriceOverrides: {},
+    categories: ['oils'],
+    productIds: [],
+    occasions: [],
+    minOrderValue: 0,
+    maxOrderValue: null,
+    active: false,
+    sortOrder: 0,
+  },
+];
+
 export const DEFAULT_ADDONS_CATALOG: AddonsCatalogDocument = {
   revision: 0,
-  addons: STARTER_ADDONS,
+  addons: [...STARTER_ADDONS, ...SYSTEM_ADDONS],
 };
 
 const cleanStringList = (input: unknown, maxItems = 50, maxLen = 80): string[] => {
@@ -283,6 +311,9 @@ export function validateAddonsCatalog(raw: unknown): AddonsCatalogDocument {
     }
     seen.add(validated.id);
     addons.push(validated);
+  }
+  for (const system of SYSTEM_ADDONS) {
+    if (!seen.has(system.id) && addons.length < 100) addons.push(structuredClone(system));
   }
   return {
     revision,

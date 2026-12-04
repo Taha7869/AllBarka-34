@@ -7,13 +7,17 @@ test('admin catalogue counts unique photographs rather than shared bundle refere
   const snapshot = getAdminCatalogSnapshot(PRODUCTS);
   assert.equal(snapshot.productCount, 97);
   const newImages = PRODUCTS.filter(product => product.image?.startsWith('/images/products/')).length;
-  // 11 branded pack shots add photos (3-4 Dec 2026; the 3 dark-bottle oil shots were withdrawn 4 Dec so
-  // /shop/oils stays one photo family); the 3 single-cover additions swap theirs instead (+8).
-  const brandedAdded = Object.keys(BRANDED_PRODUCT_PHOTOS).length - NEW_PRODUCT_IDS.filter(id => BRANDED_PRODUCT_PHOTOS[id]).length;
-  assert.equal(brandedAdded, 8);
+  // Branded pack shots (3-4 Dec 2026) add a photo to seed products; the single-cover additions swap
+  // theirs instead. The 3 dark-bottle oil shots were withdrawn 4 Dec (one /shop/oils photo family), and
+  // the 4 Dec master set added 5 legacy + 3 single-cover products. Map ids for Firestore-only products
+  // (draft oils, honeys, murabba, gur) are not seed rows and are not counted here.
+  const seedIds = new Set(PRODUCTS.map(product => product.id));
+  const brandedSeedIds = Object.keys(BRANDED_PRODUCT_PHOTOS).filter(id => seedIds.has(id));
+  const brandedAdded = brandedSeedIds.length - NEW_PRODUCT_IDS.filter(id => BRANDED_PRODUCT_PHOTOS[id]).length;
+  assert.equal(brandedAdded, 13);
   assert.equal(snapshot.imageCount, 46 + newImages + brandedAdded);
   // Five products that had one photo (three oils, ghee, saffron) now have a branded + original gallery.
-  assert.equal(snapshot.galleryCount, 14 + 2); // branded galleries, minus the 3 withdrawn oil shots
+  assert.equal(snapshot.galleryCount, 14 + 3); // + ghee, saffron and wild honey (branded + original)
   assert.equal(snapshot.issueCount, 0);
   assert.equal(snapshot.rows.reduce((count, row) => count + row.images.length, 0), 50 + newImages + brandedAdded);
 });

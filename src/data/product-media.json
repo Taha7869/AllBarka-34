@@ -57,6 +57,7 @@
   },
   "khubani": {
     "images": [
+      "/images/branded-20261204/products/khubani-apricots.webp",
       "/images/generated/dried-apricots-catalog-v1.webp",
       "/images/generated/khubani-secondary-v1.webp"
     ],
@@ -74,6 +75,7 @@
   },
   "kishmish": {
     "images": [
+      "/images/branded-20261204/products/kishmish-green.webp",
       "/images/generated/green-raisins-catalog-v1.webp",
       "/images/generated/kishmish-secondary-v1.webp"
     ],
@@ -90,6 +92,7 @@
   },
   "pumpkin_seeds": {
     "images": [
+      "/images/branded-20261204/products/seeds-pumpkin-raw.webp",
       "/images/generated/pumpkin-seeds-catalog-v1.webp",
       "/images/generated/pumpkin_seeds-secondary-v1.webp"
     ],
@@ -98,6 +101,7 @@
   },
   "chia_seeds": {
     "images": [
+      "/images/branded-20261204/products/seeds-chia.webp",
       "/images/generated/chia-seeds-catalog-v1.webp",
       "/images/generated/chia_seeds-secondary-v1.webp"
     ],
@@ -222,6 +226,7 @@
   },
   "org-honey": {
     "images": [
+      "/images/branded-20261204/essentials/honey-wild-forest.webp",
       "/images/generated/org-honey-catalog-v1.webp"
     ],
     "videoUrl": "",
@@ -258,7 +263,7 @@
   },
   "green-cardamom": {
     "images": [
-      "/images/products/green-cardamom-1.webp"
+      "/images/branded-20261204/products/elaichi-cardamom.webp"
     ],
     "videoUrl": "",
     "videoPoster": ""
@@ -398,7 +403,7 @@
   },
   "medjool-dates": {
     "images": [
-      "/images/products/medjool-dates-1.webp"
+      "/images/branded-20261204/products/dates-medjool.webp"
     ],
     "videoUrl": "",
     "videoPoster": ""
@@ -412,7 +417,7 @@
   },
   "afghan-figs": {
     "images": [
-      "/images/products/afghan-figs-1.webp"
+      "/images/branded-20261204/products/dried-figs-pure.webp"
     ],
     "videoUrl": "",
     "videoPoster": ""

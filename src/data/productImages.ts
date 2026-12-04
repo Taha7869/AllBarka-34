@@ -15,10 +15,10 @@ export function isSingleImageCatalogProduct(product: Product): boolean {
 }
 
 export function getProductImages(product: Product): string[] {
-  if (product.image === null) return [];
+  if (product.image === null && !BRANDED_PRODUCT_PHOTOS[product.id]) return [];
   const images = [getProductImage(product)];
   // The product's own photograph follows a branded pack shot (single-cover additions keep one photo).
-  if (BRANDED_PRODUCT_PHOTOS[product.id] && product.image && !singleCoverIds.has(product.id)) images.push(product.image);
+  if (BRANDED_PRODUCT_PHOTOS[product.id] && product.image && !product.image.includes('placeholder') && !singleCoverIds.has(product.id)) images.push(product.image);
   if (secondPhotoIds.has(product.id)) images.push(`/images/generated/${product.id}-secondary-v1.webp`);
   images.push(...(bundleContents[product.id] || []));
   return [...new Set(images)];

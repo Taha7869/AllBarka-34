@@ -249,7 +249,7 @@ test('createAddonsRouter: admin can price and activate starter add-ons and publi
     const adm1 = await fetch(`http://127.0.0.1:${port}/api/admin/catalog/addons`).then(r => r.json());
     assert.equal(adm1.ok, true);
     assert.equal(adm1.catalog.revision, 0);
-    assert.equal(adm1.catalog.addons.length, 5);
+    assert.equal(adm1.catalog.addons.length, 6); // 5 starters + the inactive system green-glass bottle (4 Dec 2026)
 
     // 3. Admin prices and activates printed-card (Rs. 150) and eidi-lifafa (Rs. 100)
     const updatedAddons = adm1.catalog.addons.map((a: AddonDefinition) =>
