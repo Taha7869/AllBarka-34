@@ -2,7 +2,7 @@ name: AllBarka offline verification
 
 on:
   push:
-    branches: [main, launch, codex/admin-catalog-foundation-20261023]
+    branches: [main, launch, codex/admin-catalog-foundation-20261023, claude/celebrations-foundation-20261112]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 

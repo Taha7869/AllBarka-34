@@ -1,0 +1,26 @@
+# AllBarka — current state (handoff standard)
+
+> One screen. Every agent updates "Last changes" at the end of a session. Longer history: `docs/handoffs/`, `docs/PENDING_WORK.md`.
+
+## Live
+
+- **Site:** https://allbarka.com (Railway service `allbarka-fullstack`, region asia-southeast1, 1 replica, healthcheck `/api/health`).
+- **Deploy branch:** `claude/celebrations-foundation-20261112`. Every push deploys. Only Claude merges into it.
+- **Data:** Firebase project `allbarka-live` (Firestore `(default)`, Auth). 3 website admins, 0 staff order-readers (5 Dec 2026).
+- **CI:** `.github/workflows/offline-verification.yml` (typecheck, hooks lint, build + privacy audit, full offline suite). Runs on the deploy branch and on PRs. Railway "Wait for CI": **to be switched on by the owner**.
+
+## Open branches
+
+| Branch | Agent | What | State |
+|---|---|---|---|
+| `ag/20261204-shop-cards` | Antigravity | AG-1 shop page + product cards | In progress; Claude reviews before merge |
+
+## Waiting on the owner
+
+- Security checklist in `docs/AGENT-OPERATIONS.md` §5 (2FA, Storage rules, service-account keys, staged Railway voice variables, Wait for CI).
+- Product truth: G5 dispatch cutoff, G10 Ajwa text, G11 "Organic"/"Cold-Pressed" names (`docs/SYSTEM-BLUEPRINT.md`).
+
+## Last changes (newest first)
+
+- 5 Dec 2026, Claude: `docs/AGENT-OPERATIONS.md` + this file; CI now also runs on the deploy branch.
+- 4 Dec 2026, Claude: Shahi Dastarkhwan home redesign, 4 Dec master photos, origins aligned (seeds + live Firestore), green glass bottle add-on (OFF), 7-floor blueprint, security patch updates, admin grant and access-audit scripts.
