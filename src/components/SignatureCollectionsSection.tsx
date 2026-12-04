@@ -10,6 +10,7 @@ import { SECTION_COVERS } from '../config/sectionCovers';
 import { getSeasonalTheme } from '../lib/seasonalHomepage';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { AllBarkaCrestVector } from './AllBarkaLogo';
+import PhotoTapHint from './home/PhotoTapHint';
 import type { MerchandisingSettings } from '../types';
 
 interface CuratedTile {
@@ -717,6 +718,7 @@ export default function SignatureCollectionsSection({
                         {tile.badge}
                       </span>
                     )}
+                    {index < 3 && <PhotoTapHint />}
                     <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                       <h3 lang={language} dir="auto" className={`text-[#FDFBF7] ${titleClass}`}>
                         {tile.title}

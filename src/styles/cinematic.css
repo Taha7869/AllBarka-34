@@ -636,3 +636,74 @@ span.hero-accent {
 @media (max-width: 1023px) {
   .occasion-pin { box-shadow: 0 1px 0 rgba(199, 152, 47, 0.18); }
 }
+
+/* One-time photo tap hint (PhotoTapHint): absolute overlay, zero layout shift. */
+.photo-tap-hint-stage {
+  position: absolute;
+  inset-inline: 0;
+  top: 36%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  opacity: 0;
+  animation: photo-hint-in 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.photo-tap-hint[data-photo-hint="leaving"] .photo-tap-hint-stage {
+  animation: photo-hint-out 600ms ease forwards;
+}
+.photo-tap-hint-dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #f3dea6;
+  box-shadow: 0 0 0 4px rgba(4, 40, 33, 0.35), 0 0 18px rgba(243, 222, 166, 0.65);
+  animation: photo-hint-press 1500ms cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+.photo-tap-hint-ring {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 222, 166, 0.9);
+  opacity: 0;
+  animation: photo-hint-ripple 1500ms cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+.photo-tap-hint-ring--late { animation-delay: 260ms; }
+.photo-tap-hint-pill {
+  border-radius: 999px;
+  border: 1px solid rgba(228, 199, 131, 0.55);
+  background: rgba(4, 40, 33, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  padding: 7px 14px;
+  color: #fdfbf7;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+}
+[lang="ur"] .photo-tap-hint-pill, .photo-tap-hint[dir="rtl"] .photo-tap-hint-pill { letter-spacing: 0; font-size: 13px; }
+@keyframes photo-hint-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes photo-hint-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes photo-hint-ripple {
+  0% { opacity: 0.95; transform: scale(0.35); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+@keyframes photo-hint-press {
+  0%, 100% { transform: scale(1); }
+  22% { transform: scale(0.78); }
+  48% { transform: scale(1.06); }
+}
+.photo-tap-hint.is-still .photo-tap-hint-stage { animation-duration: 1ms; }
+.photo-tap-hint.is-still .photo-tap-hint-ring { display: none; }
+.photo-tap-hint.is-still .photo-tap-hint-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .photo-tap-hint-ring { display: none; }
+  .photo-tap-hint-dot, .photo-tap-hint-stage { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}
