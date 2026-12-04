@@ -52,9 +52,13 @@ createRoot(document.getElementById('root')).render(<BrowserRouter><ThemeProvider
     await page.goto(origin+'/shop/nuts');await page.locator('.table-catalog-card').first().waitFor();
     const card=page.locator('[data-product-id="pista"]');await card.waitFor();
     const option=Object.keys(PRODUCTS.find(p=>p.id==='pista')!.prices)[1];
-    await card.locator('select').selectOption(option);
-    assert.match(await card.innerText(),new RegExp(PRODUCTS.find(p=>p.id==='pista')!.prices[option].toLocaleString()));
-    await card.locator('[data-confirmed]').click();
+    await card.locator('[data-shop-quick-add]').click();
+    const quickAdd=page.locator('[data-shop-quickadd]');await quickAdd.waitFor();
+    assert.ok((await quickAdd.locator('[data-shop-origin]').innerText()).trim().length>0,'quick-add retains origin');
+    await quickAdd.locator(`[data-shop-size-chip="${option}"]`).click();
+    assert.match(await quickAdd.innerText(),new RegExp(PRODUCTS.find(p=>p.id==='pista')!.prices[option].toLocaleString()));
+    assert.ok((await quickAdd.locator('[data-shop-unit-rate]').innerText()).includes('per 100g'));
+    await quickAdd.locator('[data-confirmed]').click();
     await page.waitForFunction(option=>(window as any).fixture.cart.some((item:any)=>item.productId==='pista'&&item.selectedWeight===option),option);
     await page.evaluate(()=>{(window as any).fixture.close();(window as any).fixture.clear();});
     await page.getByRole('button',{name:/Discover more/}).click();
@@ -253,6 +257,15 @@ createRoot(document.getElementById('root')).render(<BrowserRouter><ThemeProvider
     await touch.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.fulfill({status:200,body:''}));
     const mobile=await touch.newPage();mobile.on('pageerror',e=>errors.push(e.message));
     await mobile.goto(origin+'/shop/nuts');await mobile.locator('.table-catalog-card').first().waitFor();
+    // Mobile quick-add bottom sheet: size chips, origin, unit rate, Escape close & focus restore
+    const mobileQuickBtn=mobile.locator('[data-product-id="pista"] [data-shop-quick-add]');
+    await mobileQuickBtn.tap();
+    const mobileQuickSheet=mobile.locator('[data-shop-quickadd="sheet"]');await mobileQuickSheet.waitFor();
+    assert.ok((await mobileQuickSheet.locator('[data-shop-origin]').innerText()).trim().length>0);
+    assert.ok(await mobileQuickSheet.locator('[data-shop-size-chip]').count()>=2);
+    assert.ok((await mobileQuickSheet.locator('[data-shop-unit-rate]').innerText()).includes('per kg'));
+    await mobile.keyboard.press('Escape');await mobileQuickSheet.waitFor({state:'hidden'});
+    assert.equal(await mobileQuickBtn.evaluate(e=>e===document.activeElement),true,'Escape restores focus to + quick-add button');
     await mobile.locator('.catalog-quick-controls [data-catalog-filter-trigger]').tap();
     const mobileSheet=mobile.getByRole('dialog');await mobileSheet.waitFor();
     assert.notEqual(await mobileSheet.evaluate(e=>getComputedStyle(e).animationName),'none');

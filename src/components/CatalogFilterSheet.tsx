@@ -102,6 +102,7 @@ export default function CatalogFilterSheet({
 
   return createPortal(<div className="catalog-filter-backdrop" dir="ltr" onClick={event => { if (event.target === event.currentTarget) onCancel(); }}>
     <div ref={panel} id={id} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={hintId} className="catalog-filter-sheet">
+      <div className="shop-filter-handle" aria-hidden="true" />
       <header className="catalog-filter-heading">
         <div><p className="catalog-filter-eyebrow"><SlidersHorizontal size={14} aria-hidden="true" /><span dir="auto">{t('filters.collection')}: {categoryLabel}</span></p><h2 id={titleId} dir="auto">{t('filters.title')}</h2></div>
         <button ref={close} type="button" className="catalog-filter-icon" onClick={onCancel} aria-label={t('filters.close')}><X size={20} aria-hidden="true" /></button>
@@ -217,7 +218,7 @@ export default function CatalogFilterSheet({
       </div>
       <footer className="catalog-filter-actions">
         <p role="status" aria-live="polite" aria-atomic="true" dir="auto" className={results ? '' : 'catalog-filter-no-results'}>{t(results ? 'filters.previewCount' : 'filters.zero').replace('{count}', String(results))}</p>
-        <div><button type="button" className="catalog-filter-cancel" onClick={onCancel}><span dir="auto">{t('filters.cancel')}</span></button><button type="button" className="catalog-filter-apply" onClick={onApply}><span dir="auto">{t('filters.showResults').replace('{count}', String(results))}</span></button></div>
+        <div><button type="button" className="catalog-filter-cancel" onClick={onCancel}><span dir="auto">{t('filters.cancel')}</span></button><button type="button" className="catalog-filter-apply" onClick={onApply}><span dir="auto">{t('shop.showProducts', t('filters.showResults')).replace('{count}', String(results))}</span></button></div>
       </footer>
     </div>
   </div>, document.body);

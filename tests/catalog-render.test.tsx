@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { CartProvider } from '../src/contexts/CartContext';
 import { LanguageProvider, type LanguageCode } from '../src/contexts/LanguageContext';
 import CategoryPLP from '../src/components/CategoryPLP';
-import ProductCard from '../src/components/ProductCard';
+import ProductCard, { QuickAddPicker, formatCategoryUnitRate } from '../src/components/ProductCard';
 import QuickViewModal from '../src/components/QuickViewModal';
 import { BRANDED_PRODUCT_PHOTOS, PRODUCTS, NEW_PRODUCT_IDS } from '../src/data/products';
 import { getLocalized } from '../src/utils/localize';
@@ -31,21 +31,93 @@ function render(url: string, category = 'all') {
   return renderToString(<MemoryRouter initialEntries={[url]}><LanguageProvider><CartProvider><CategoryPLP initialCategory={category} /></CartProvider></LanguageProvider></MemoryRouter>);
 }
 
-test('all new boutique cards retain localized origin rows and exactly one image without carousel controls', () => {
+test('all new boutique cards retain localized origin rows in quick-add sheet/quick-view and exactly one image without carousel controls', () => {
   for (const id of NEW_PRODUCT_IDS) {
     const product = PRODUCTS.find(product => product.id === id)!;
+    const weights = Object.keys(product.prices || {}).filter(w => Number.isFinite(product.prices[w]) && product.prices[w] > 0);
     for (const language of ['en', 'ur', 'ar'] as const) {
       const html = renderInLanguage(<ProductCard product={product} isWholesale={false} />, language);
       const origin = getLocalized(product, 'origin', language).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      assert.ok(html.includes(origin), `${id}:${language}`);
       assert.doesNotMatch(html, /product-gallery-counter|product-gallery-arrow|-secondary\.svg/);
+      assert.doesNotMatch(html, /Bestseller|Save \d+%/i);
       assert.equal((html.match(/<img\b/g) || []).length, 1, `${id}:${language}`);
       // Approved branded pack shots replace the single cover of their product (3-4 Dec 2026).
       assert.ok(html.includes(BRANDED_PRODUCT_PHOTOS[id] || `/images/products/${id}-1.webp`), `${id}:${language}`);
       assert.match(html, /product-gallery-track" dir="ltr"/);
-      assert.match(html, /aria-pressed="false"/);
+
+      // Origin row and interactive pressed states live inside QuickAddPicker sheet and QuickViewModal (AG-1 rule).
+      const sheetHtml = renderInLanguage(
+        <QuickAddPicker
+          product={product}
+          weights={weights}
+          initialWeight={weights[0] || ''}
+          isWholesale={false}
+          isOpen
+          anchorEl={null}
+          onClose={() => {}}
+          renderInline
+        />,
+        language,
+      );
+      assert.ok(sheetHtml.includes(origin), `quick-add origin ${id}:${language}`);
+      assert.match(sheetHtml, /aria-pressed="false"/);
+      const quickHtml = renderInLanguage(<QuickViewModal isOpen product={product} onClose={() => {}} />, language);
+      assert.ok(quickHtml.includes(origin), `quickview origin ${id}:${language}`);
     }
   }
+});
+
+test('category-aware unit rates parse strictly, saffron uses per g only, and oils expose an empty packaging slot', () => {
+  const identityT = (_k: string, fallback?: string) => fallback || _k;
+  const pista = PRODUCTS.find(p => p.id === 'pista')!;
+  const oil = PRODUCTS.find(p => p.id === 'oil-almond')!;
+  const saffron = PRODUCTS.find(p => p.id === 'org-saffron')!;
+
+  const nutRate = formatCategoryUnitRate(pista, 1250, '250g', identityT);
+  assert.ok(nutRate && nutRate.text.includes('per 100g') && nutRate.text.includes('per kg'));
+
+  const oilRate = formatCategoryUnitRate(oil, 900, '100ml', identityT);
+  assert.ok(oilRate && oilRate.text.includes('per 100ml') && oilRate.text.includes('per L'));
+
+  const saffronRate = formatCategoryUnitRate(saffron, 1000, '1g', identityT);
+  assert.ok(saffronRate && saffronRate.text.includes('per g'));
+  assert.doesNotMatch(saffronRate.text, /per mg/i);
+  const saffronMgRate = formatCategoryUnitRate(saffron, 800, '500mg', identityT);
+  assert.ok(saffronMgRate && saffronMgRate.text.includes('Rs. 1,600 per g'));
+  assert.doesNotMatch(saffronMgRate.text, /per mg/i);
+
+  assert.equal(formatCategoryUnitRate(pista, 1500, '1 box', identityT), null);
+  assert.equal(formatCategoryUnitRate(pista, 1500, 'pack of 6', identityT), null);
+  assert.equal(formatCategoryUnitRate(pista, 1500, 'Bundle', identityT), null);
+
+  const oilWeights = Object.keys(oil.prices);
+  const oilSheetHtml = renderInLanguage(
+    <QuickAddPicker
+      product={oil}
+      weights={oilWeights}
+      initialWeight={oilWeights[0]}
+      isWholesale={false}
+      isOpen
+      anchorEl={null}
+      onClose={() => {}}
+      renderInline
+    />,
+    'en',
+  );
+  assert.ok(oilSheetHtml.includes('<div data-packaging-slot="oils"></div>'));
+  assert.ok(!renderInLanguage(
+    <QuickAddPicker
+      product={pista}
+      weights={Object.keys(pista.prices)}
+      initialWeight={Object.keys(pista.prices)[0]}
+      isWholesale={false}
+      isOpen
+      anchorEl={null}
+      onClose={() => {}}
+      renderInline
+    />,
+    'en',
+  ).includes('data-packaging-slot="oils"'));
 });
 test('shop renders URL search results with a visible search field', () => {
   const html = render('/shop?search=badaam');
