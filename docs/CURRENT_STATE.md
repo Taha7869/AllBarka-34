@@ -23,6 +23,7 @@
 
 ## Last changes (newest first)
 
+- 5 Dec 2026, Claude: home voice button fixed — stop square + live level bars while recording, the mic never goes dead or restarts by itself, outside tap / Escape / ✕ close it (not while recording), 8 s permission hint, Try again after an error. Full suite 1061/1061.
 - 5 Dec 2026, Claude: AI concierge shows the model's own (guarded) words instead of fixed templates; AG-1 shop cards reviewed and merged.
 
 - 5 Dec 2026, Claude: `docs/AGENT-OPERATIONS.md` + this file; CI now also runs on the deploy branch.

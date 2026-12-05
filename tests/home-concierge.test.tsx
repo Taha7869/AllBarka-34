@@ -424,6 +424,30 @@ test('Home Concierge browser flow: window event open+prefill, chips autoSend, vo
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
 
+    // 5b. Voice UX (5 Dec 2026): after an error the mic closes the panel instead of starting a new recording,
+    //     a tap outside never throws away a recording in progress, and a tap outside closes the review panel
+    //     without inserting the transcript.
+    const heading = section.locator('#home-concierge-heading');
+    const voicePanel = section.getByRole('region', { name: 'Voice input' });
+    voiceUnavailable = true;
+    await section.getByRole('button', { name: 'Speak your request', exact: true }).click();
+    await section.getByRole('button', { name: 'Stop recording', exact: true }).click();
+    await section.getByRole('alert').waitFor({ state: 'visible' });
+    assert.equal(await section.getByRole('button', { name: 'Try again', exact: true }).count(), 1, 'error offers a retry');
+    await section.getByRole('button', { name: 'Close voice input', exact: true }).click();
+    await voicePanel.waitFor({ state: 'hidden' });
+    assert.equal(await section.getByRole('button', { name: 'Speak your request', exact: true }).count(), 1, 'closing after an error must not start a new recording');
+    voiceUnavailable = false;
+    await section.getByRole('button', { name: 'Speak your request', exact: true }).click();
+    await section.getByRole('button', { name: 'Stop recording', exact: true }).waitFor({ state: 'visible' });
+    await heading.click();
+    assert.equal(await section.getByRole('button', { name: 'Stop recording', exact: true }).count(), 1, 'a stray tap must not discard a recording');
+    await section.getByRole('button', { name: 'Done speaking', exact: true }).click();
+    await section.getByRole('textbox', { name: 'Edit transcript', exact: true }).waitFor({ state: 'visible' });
+    await heading.click();
+    await voicePanel.waitFor({ state: 'hidden' });
+    assert.equal(await homeInput.inputValue(), '', 'closing the review must not insert the transcript');
+
     // 6. The assistant entry still opens the concierge dialog cleanly: on phones it is the Barkat tab in the
     //    bottom bar (1 Dec 2026); on wider screens it is the floating launcher.
     const barkatTab = page.locator('[data-tab="barkat"]');

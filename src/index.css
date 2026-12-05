@@ -659,3 +659,16 @@ html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6)[dir="auto"] { font-family:var(--localized
 }
 @keyframes gift-luck-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes gift-luck-levitate { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+/* Voice input (VoiceInputButton): recording pulse + live level bars. 5 Dec 2026. */
+.voice-trigger-pulse { animation: voice-pulse 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes voice-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(199, 152, 47, 0.55); }
+  70% { box-shadow: 0 0 0 12px rgba(199, 152, 47, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(199, 152, 47, 0); }
+}
+.voice-meter-bar { height: calc(5px + var(--voice-level, 0) * 22px * var(--k, 1)); transition: height 90ms linear; }
+@media (prefers-reduced-motion: reduce) {
+  .voice-trigger-pulse { animation: none; box-shadow: 0 0 0 3px rgba(199, 152, 47, 0.45); }
+  .voice-meter-bar { transition: none; }
+}
