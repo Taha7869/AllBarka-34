@@ -13,14 +13,17 @@
 
 | Branch | Agent | What | State |
 |---|---|---|---|
-| `ag/20261204-shop-cards` | Antigravity | AG-1 shop page + product cards | In progress; Claude reviews before merge |
+| `ag/20261204-shop-cards` | Antigravity | AG-1 shop page + product cards | **Merged 5 Dec** after Claude review (Linux full suite 1061/0) |
 
 ## Waiting on the owner
 
 - Security checklist in `docs/AGENT-OPERATIONS.md` §5 (2FA, Storage rules, service-account keys, staged Railway voice variables, Wait for CI).
-- Product truth: G5 dispatch cutoff, G10 Ajwa text, G11 "Organic"/"Cold-Pressed" names (`docs/SYSTEM-BLUEPRINT.md`).
+- Product truth: G5 dispatch cutoff, G10 Ajwa text, G11 "Organic"/"Cold-Pressed" names, and origin words in product **names** ("Iranian" pistachios, "Chilean" walnuts, "California/Mountain" almonds …) (`docs/SYSTEM-BLUEPRINT.md`).
+- Railway: deploy the 2 staged voice variables; switch on "Wait for CI".
 
 ## Last changes (newest first)
+
+- 5 Dec 2026, Claude: AI concierge shows the model's own (guarded) words instead of fixed templates; AG-1 shop cards reviewed and merged.
 
 - 5 Dec 2026, Claude: `docs/AGENT-OPERATIONS.md` + this file; CI now also runs on the deploy branch.
 - 4 Dec 2026, Claude: Shahi Dastarkhwan home redesign, 4 Dec master photos, origins aligned (seeds + live Firestore), green glass bottle add-on (OFF), 7-floor blueprint, security patch updates, admin grant and access-audit scripts.
