@@ -1238,6 +1238,46 @@ export const QUESTION_TEMPLATES: Record<string, Record<LanguageMode, string>> = 
   },
 };
 
+/**
+ * Keeps the model's own warm, natural wording but drops every sentence that carries a commercial or
+ * factual claim the catalogue must own: money amounts, percentages, "free", delivery timing, stock
+ * counts, certifications, medical claims, codes and links. Whole sentences are removed (never patched
+ * with disclaimers), so what remains reads naturally. Prices always come from the catalogue lines.
+ * Returns '' when nothing safe is left, so callers fall back to an approved opening.
+ */
+export function sanitizeConversationalProse(text: unknown, maxLength = 600): string {
+  if (typeof text !== 'string') return '';
+  const cleaned = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return '';
+  const unsafe: RegExp[] = [
+    /(?:rs\.?|pkr|rupees?|rupay|rupaye|روپے|روپئے|روپیہ|روبية|ر\.?\s?س|\$|usd|aed|sar)\s*[\d۰-۹٠-٩]/i,
+    /[\d۰-۹٠-٩][\d,.۰-۹٠-٩]*\s*(?:\/-|rs\b|pkr|rupees?|rupay|rupaye|روپے|روپئے|روبية|k\b)/i,
+    /[\d۰-۹٠-٩]\s*%|%\s*[\d۰-۹٠-٩]|\bpercent\b|فیصد|بالمئة/i,
+    /\b(?:free|muft|discount|sale|offer|coupon|promo|voucher|code)\b|مفت|رعایت|ڈسکاؤنٹ|مجاني|خصم/i,
+    /\b(?:tomorrow|today|tonight|same[\s-]?day|next[\s-]?day|guarantee[ds]?|without\s+fail|within\s+\d+|in\s+\d+\s+(?:hours?|days?)|\d+\s*(?:hours?|hrs?|days?|ghante|din))\b|\b(?:kal|aaj|fauran|pakka)\b|کل|آج|فوری|گارنٹی|غدا|اليوم|مضمون/i,
+    /\b(?:in\s+stock|stock|available\s+now|left|inventory)\b|اسٹاک|متوفر/i,
+    /\b(?:certified|certification|halal|organic|fda|iso|approved\s+by|cures?|curing|treat(?:s|ment)?|heal(?:s|ing)?|medicin\w*|diabet\w*|cancer|immunity|guaranteed)\b|حلال|علاج|شفا|سند/i,
+    /https?:\/\/|www\.|\.com\b|\.pk\b|wa\.me|@\w/i,
+    /\b(?:minimum|moq|kg|gram|grams|\d+\s*g\b|ml|litre|liter|pieces?|pcs)\b/i,
+    // Origins are not confirmed for most products (ORIGINS-1201), so no place-of-origin claims.
+    /\b(?:madinah?|medina|makkah|mecca|saudi|iran(?:ian)?|kerman|afghan\w*|kandahar|herat|kashmir\w*|hunza|skardu|gilgit|swat|baloch\w*|california|chile\w*|spain|spanish|turk\w*|mediterranean|kerala|sri\s*lanka|ethiopia\w*|egypt\w*|canad\w*|himalaya\w*|imported|origin|sourced|grown|harvested)\b|مدینہ|مدينة|ایران|إيران|سعودی|افغان|کشمیر|ہنزہ/i,
+  ];
+  // Abbreviation dots (Rs., No., e.g.) must not split a sentence and hide its price from the checks.
+  const unsplittable = cleaned.replace(/\b(rs|no|mr|mrs|dr|st|e\.g|i\.e|approx)\./gi, '$1').replace(/(\d)\.(\d)/g, '$1,$2');
+  const sentences = unsplittable.match(/[^.!?؟۔\n]+[.!?؟۔]*/g) || [unsplittable];
+  const kept: string[] = [];
+  let length = 0;
+  for (const raw of sentences) {
+    const sentence = raw.trim();
+    if (!sentence || unsafe.some(pattern => pattern.test(sentence))) continue;
+    if (length + sentence.length > maxLength) break;
+    kept.push(sentence);
+    length += sentence.length + 1;
+  }
+  const result = kept.join(' ').trim();
+  return result.replace(/[^\p{L}]/gu, '').length >= 12 ? result : '';
+}
+
 export interface RenderCommercialAnswerOptions {
   answer: {
     action?: 'answer' | 'human';
@@ -1368,7 +1408,10 @@ export function renderDeterministicCommercialAnswer(options: RenderCommercialAns
       selectedOpeningIntent = 'greeting_general';
     }
 
+    // The model's own wording, with every claim-bearing sentence removed; approved template only as fallback.
+    const naturalOpening = sanitizeConversationalProse(answer.conversationalOpening);
     const openingText =
+      naturalOpening ||
       OPENING_TEMPLATES[selectedOpeningIntent]?.[langMode] ||
       OPENING_TEMPLATES[selectedOpeningIntent]?.en;
     if (openingText) {
@@ -1377,14 +1420,19 @@ export function renderDeterministicCommercialAnswer(options: RenderCommercialAns
   } else {
     // When structured fields are absent (legacy response envelope):
     // Use application-owned localized greeting_general opening and safe follow-up guidance.
-    // Raw answer.reply and answer.text are never displayed through regex sanitization.
-    const defaultOpening =
-      OPENING_TEMPLATES.greeting_general[langMode] || OPENING_TEMPLATES.greeting_general.en;
-    sections.push(defaultOpening);
+    // Model prose is shown only after sanitizeConversationalProse() removes every claim-bearing sentence.
+    const naturalReply = sanitizeConversationalProse(answer.conversationalOpening || answer.reply || answer.text);
+    if (naturalReply) {
+      sections.push(naturalReply);
+    } else {
+      const defaultOpening =
+        OPENING_TEMPLATES.greeting_general[langMode] || OPENING_TEMPLATES.greeting_general.en;
+      sections.push(defaultOpening);
 
-    const safeFollowup =
-      SAFE_FOLLOWUP_GUIDANCE[langMode] || SAFE_FOLLOWUP_GUIDANCE.en;
-    sections.push(safeFollowup);
+      const safeFollowup =
+        SAFE_FOLLOWUP_GUIDANCE[langMode] || SAFE_FOLLOWUP_GUIDANCE.en;
+      sections.push(safeFollowup);
+    }
   }
 
   // 3. Verified Commercial Product Facts
