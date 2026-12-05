@@ -2,6 +2,12 @@
 
 Newest first. Shape and rules: `.agents/skills/allbarka-lessons-learned/SKILL.md`.
 
+### 2026-12-04 · ssr · React 19 `renderToString` splits mixed JSX text + expression with `<!-- -->`
+- What happened: `tests/catalog-categories.test.tsx` failed `/Rs\. 400/` because `<bdi>Rs. {price}</bdi>` rendered `Rs. <!-- -->400` in SSR HTML.
+- Root cause: React 19 emits hydration comment boundaries between adjacent static text and dynamic expressions.
+- Do: render formatted currency strings as a single expression (``{`Rs. ${price.toLocaleString()}`}``) when SSR tests match exact formatted prices.
+- Check: `node --import tsx --test tests/catalog-categories.test.tsx`.
+
 ### 2026-11-22 · a11y · Short Urdu pills can fail 44×44 touch-target checks without min-w
 - What happened: `tests/premium-browsing-browser.test.tsx` failed `44px targets 360x640/ur/light` after adding allergen filter pills.
 - Root cause: pill buttons had `min-h-[44px] px-3.5` but no `min-w-[44px]`, so the two-letter Urdu label `"تل"` (sesame) rendered narrower than 44px.

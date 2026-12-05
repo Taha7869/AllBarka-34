@@ -17,6 +17,9 @@ import { filterCatalogSelection } from '../src/lib/catalogFilterDraft';
 import { readBundleFormat } from '../src/lib/merchandisingPresentation';
 import { selectionMatches, selectionResultsPath } from '../src/lib/selectionGuide';
 import CategoryPLP from '../src/components/CategoryPLP';
+import { QuickAddPicker } from '../src/components/ProductCard';
+import { initialCardPortion } from '../src/lib/merchandisingPresentation';
+import { sortAndDedupePortions } from '../src/lib/productSelection';
 import BubbleMenu from '../src/components/BubbleMenu';
 import MobileMenu from '../src/components/MobileMenu';
 import CategoryCarousel, { PANTRY_CATEGORIES } from '../src/components/CategoryCarousel';
@@ -167,8 +170,26 @@ test('fixed bundles show their contents and price without a portion selector', (
 
 test('pumpkin shop card initially selects available 250g without changing disputed 100g', () => {
   const html = render(<CategoryPLP initialCategory="seeds-snacks" />, 'en', '/shop/seeds-snacks?search=pumpkin');
-  assert.match(html, /<option value="250g" selected="">250g<\/option>/);
-  assert.match(html, /<option value="100g">100g<\/option>/);
-  assert.equal(PRODUCTS.find(item => item.id === 'pumpkin_seeds')!.prices['100g'], 500);
+  const pumpkin = PRODUCTS.find(item => item.id === 'pumpkin_seeds')!;
+  const weights = sortAndDedupePortions(Object.keys(pumpkin.prices).filter(w => Number.isFinite(pumpkin.prices[w]) && pumpkin.prices[w] > 0));
+  const initialWeight = initialCardPortion(pumpkin, weights);
+  assert.equal(initialWeight, '250g');
+  const pickerHtml = render(
+    <QuickAddPicker
+      product={pumpkin}
+      weights={weights}
+      initialWeight={initialWeight}
+      isWholesale={false}
+      isOpen
+      anchorEl={null}
+      onClose={() => {}}
+      renderInline
+    />,
+    'en',
+    '/shop/seeds-snacks?search=pumpkin',
+  );
+  assert.match(pickerHtml, /data-shop-size-chip="250g" aria-pressed="true"/);
+  assert.match(pickerHtml, /data-shop-size-chip="100g" aria-pressed="false"/);
+  assert.equal(pumpkin.prices['100g'], 500);
   assert.match(html, /Rs\. 400/);
 });

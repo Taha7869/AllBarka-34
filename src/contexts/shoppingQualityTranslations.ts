@@ -261,6 +261,20 @@ const rows: [string, string, string, string][] = [
   ['trust.dispatchDaysDesc', 'Same day before the daily cutoff', 'روزانہ کٹ آف سے پہلے اسی دن', 'في اليوم نفسه قبل موعد الإغلاق اليومي'],
   ['pdp.moreSizes', 'More sizes', 'مزید سائز', 'أحجام أخرى'],
   ['pdp.orderWhatsApp', 'Order on WhatsApp', 'واٹس ایپ پر آرڈر کریں', 'اطلب عبر واتساب'],
+  // 4 Dec 2026: AG-1 shop page, product cards and quick-add sheet/popover.
+  ['shop.fromPrefix', 'From', 'شروع از', 'من'],
+  ['shop.quickAdd', 'Quick add', 'فوری شامل کریں', 'إضافة سريعة'],
+  ['shop.chooseSize', 'Select size', 'سائز منتخب کریں', 'اختر الحجم'],
+  ['shop.closeQuickAdd', 'Close size options', 'سائز کے اختیارات بند کریں', 'إغلاق خيارات الحجم'],
+  ['shop.unitPer100g', 'per 100g', 'فی 100 گرام', 'لكل 100 جم'],
+  ['shop.unitPerKg', 'per kg', 'فی کلو', 'لكل كجم'],
+  ['shop.unitPer100ml', 'per 100ml', 'فی 100 ملی لیٹر', 'لكل 100 مل'],
+  ['shop.unitPerL', 'per L', 'فی لیٹر', 'لكل لتر'],
+  ['shop.unitPerG', 'per g', 'فی گرام', 'لكل جم'],
+  ['shop.showProducts', 'Show {count} products', '{count} مصنوعات دیکھیں', 'عرض {count} منتج'],
+  ['shop.emptyNextStep', 'Clear your active filters or explore our full pantry below.', 'فعال فلٹرز ہٹائیں یا ہماری مکمل کلیکشن دیکھیں۔', 'امسح الفلاتر النشطة أو تصفح مجموعتنا الكاملة أدناه.'],
+  ['shop.browseAll', 'Browse all pantry', 'تمام اشیاء دیکھیں', 'تصفح جميع المنتجات'],
+  ['shop.options', 'Options', 'اختیارات', 'خيارات'],
 ];
 
 export const shoppingQualityTranslations = Object.fromEntries(

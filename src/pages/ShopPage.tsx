@@ -114,15 +114,17 @@ export default function ShopPage() {
           : resolvedCategory
   ) || getSectionCover('all');
 
+  const isListingRoute = !isCelebrationRoute && !isGiftingDestination && !isDealsRoute && !isOccasionsRoute && !isWholesaleRoute;
+
   return (
-    <div className="w-full bg-[var(--color-base,#F6F1EA)] pt-6 pb-20">
+    <div className={`w-full bg-[var(--color-base,#F6F1EA)] ${isListingRoute ? 'shop-page-shell pt-3 sm:pt-5 pb-16' : 'pt-6 pb-20'}`}>
       <SEO
         title={seoTitle}
         description={categoryDescription}
         canonicalPath={location.pathname}
         image={seoCover?.src}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <div className={`max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 ${isListingRoute ? 'space-y-3' : 'space-y-4'}`}>
         {isCelebrationRoute ? (
           <CelebrationBoxesDestination onQuickView={onQuickView} />
         ) : isGiftingDestination ? (
