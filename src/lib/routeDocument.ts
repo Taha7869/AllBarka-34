@@ -140,6 +140,9 @@ export function routeMetadata(pathname: string, origin: string, products: Produc
   if (/^\/reveal\/[^/]+$/.test(route)) {
     return basic(route, 'Gift Reveal', 'Open your personal gift message from AllBarka.');
   }
+  if (route === '/preview/award' || route.startsWith('/preview/award/')) {
+    return { ...basic(route, 'Preview', 'Private preview of the next AllBarka storefront.'), noindex: true };
+  }
   return { ...basic(route, 'Page Not Found', 'This page could not be found. Explore the AllBarka collection or contact us for help.'), status: 404, noindex: true };
 }
 

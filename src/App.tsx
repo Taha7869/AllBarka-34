@@ -26,6 +26,9 @@ const OrderTrackingPage = React.lazy(() => import('./pages/OrderTrackingPage'));
 const OfflinePage = React.lazy(() => import('./pages/OfflinePage'));
 const PremiumHomePreviewPage = React.lazy(() => import('./pages/PremiumHomePreviewPage'));
 const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
+// Award redesign (owner-approved 6 Dec 2026): hidden noindex preview until the owner switches it live.
+const AwardLayout = React.lazy(() => Promise.all([import('./award/AwardLayout'), import('./award/award.css')]).then(([module]) => module));
+const AwardHome = React.lazy(() => import('./award/pages/AwardHome'));
 const OccasionsIndexRoute = React.lazy(() => import('./pages/CelebrationsPages').then(m => ({ default: m.OccasionsIndexRoute })));
 const OccasionRoute = React.lazy(() => import('./pages/CelebrationsPages').then(m => ({ default: m.OccasionRoute })));
 const PackagingHubPage = React.lazy(() => import('./pages/CelebrationsPages').then(m => ({ default: m.PackagingHubPage })));
@@ -96,6 +99,9 @@ export default function App() {
               <Route path="track" element={<OrderTrackingPage />} />
               <Route path="offline" element={<OfflinePage />} />
               <Route path="preview/premium-home" element={<PremiumHomePreviewPage />} />
+              <Route path="preview/award" element={<AwardLayout />}>
+                <Route index element={<AwardHome />} />
+              </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

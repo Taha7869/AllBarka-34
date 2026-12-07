@@ -4,6 +4,7 @@ import { Outlet, useNavigationType, useLocation, useNavigate } from 'react-route
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
+import { isAwardPath } from '../award/paths';
 import { useConsent } from '../contexts/ConsentContext';
 import { CartItem, Product } from '../types';
 
@@ -80,6 +81,8 @@ export default function RootLayout() {
   const hasMountedRef = useRef(false);
   useEffect(() => { hasMountedRef.current = true; }, []);
   const isAdminRoute = location.pathname.startsWith('/admin/');
+  // Award preview pages bring their own header, dock and footer; overlays (cart, auth, hamper builder) stay shared.
+  const isAwardRoute = isAwardPath(location.pathname);
   const { currentUser, patronProfile, logout, ensureAuthReady } = useAuth();
   const { language, setLanguage, isRtl, t } = useLanguage();
 
@@ -351,6 +354,7 @@ export default function RootLayout() {
   const standaloneTabBarVisible =
     (isStandalone || isTabletOrPhone) &&
     !isAdminRoute &&
+    !isAwardRoute &&
     !location.pathname.startsWith('/staff') &&
     location.pathname !== '/checkout' &&
     location.pathname !== '/cart' &&
@@ -363,6 +367,7 @@ export default function RootLayout() {
     (totalItemsCount > 0 && location.pathname !== '/checkout' && location.pathname !== '/cart');
   const hideFloatingConcierge =
     isAdminRoute ||
+    isAwardRoute ||
     // Barkat has its own tab in the bar; the floating launcher would only duplicate it.
     (standaloneTabBarVisible && !aiConciergeOpen) ||
     // On phones the product page bottom belongs to the buy bar (with its WhatsApp button); no floating launcher over the price.
@@ -398,10 +403,10 @@ export default function RootLayout() {
         {t('nav.skipToContent', 'Skip to main content')}
       </a>
       <ToastManager />
-      {!isAdminRoute && <GradualBlur preset="header" strength={1.5} opacity={0.9} />}
+      {!isAdminRoute && !isAwardRoute && <GradualBlur preset="header" strength={1.5} opacity={0.9} />}
       
       {/* Lahore Same-Day Express Timer Bar (32px on mobile; collapses cleanly on scroll down) */}
-      {!isAdminRoute && (
+      {!isAdminRoute && !isAwardRoute && (
         <LahoreExpressTimer
           hiddenOnScroll={dispatchHiddenOnScroll}
           onOpenSchedule={() => { setPolicyModalTab('shipping'); setPolicyModalOpen(true); }}
@@ -409,6 +414,7 @@ export default function RootLayout() {
       )}
 
       {/* Header Navigation (56px compact on mobile with Search, Cart & Menu; ThemeToggle inside MobileMenu) */}
+      {!isAwardRoute && (
       <header 
         id="main-navigation-header"
         data-scrolled={isScrolled ? 'true' : 'false'}
@@ -564,6 +570,7 @@ export default function RootLayout() {
           </div>
         </div>
       </header>
+      )}
 
       <React.Suspense fallback={null}>
         {(headerSearchOpen || loadedOverlays.search) && (
@@ -588,7 +595,7 @@ export default function RootLayout() {
       <main id="main-content" tabIndex={-1} className="flex-1 w-full relative z-10 flex flex-col items-center focus:outline-none">
         <OfflineStatusBar />
         {/* Shared Breadcrumb Navigation for all subpages (hidden on homepage) */}
-        {!isAdminRoute && <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {!isAdminRoute && !isAwardRoute && <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumbs />
         </div>}
         
@@ -618,12 +625,12 @@ export default function RootLayout() {
 
       </main>
 
-      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && !isAwardRoute && <Footer />}
       {standaloneTabBarVisible && <div aria-hidden="true" className="h-[calc(4.5rem+env(safe-area-inset-bottom))] w-full shrink-0" />}
-      <BackToTop hide={isAdminRoute || isAnyModalOrDrawerOpen} hasCartBar={hasBottomObstruction} />
+      <BackToTop hide={isAdminRoute || isAwardRoute || isAnyModalOrDrawerOpen} hasCartBar={hasBottomObstruction} />
       
       <StickyCartBottomBar 
-        hide={isAdminRoute || isAnyModalOrDrawerOpen || pdpBuyBarVisible || standaloneTabBarVisible}
+        hide={isAdminRoute || isAwardRoute || isAnyModalOrDrawerOpen || pdpBuyBarVisible || standaloneTabBarVisible}
       />
       <StandaloneTabBar
         visible={standaloneTabBarVisible}
@@ -637,7 +644,7 @@ export default function RootLayout() {
         }}
       />
       <PullToRefresh disabled={isAdminRoute || isAnyModalOrDrawerOpen || location.pathname === '/checkout'} />
-      <CookieNotice hidden={isAdminRoute || isAnyModalOrDrawerOpen || location.pathname === '/checkout' || pdpBuyBarVisible || totalItemsCount > 0} hasTabBar={standaloneTabBarVisible} />
+      <CookieNotice hidden={isAdminRoute || isAnyModalOrDrawerOpen || location.pathname === '/checkout' || pdpBuyBarVisible || totalItemsCount > 0} hasTabBar={standaloneTabBarVisible || (isAwardRoute && isTabletOrPhone)} />
       <PwaInstallBanner hidden={isAdminRoute || isAnyModalOrDrawerOpen || location.pathname === '/checkout' || pdpBuyBarVisible || consentUiActive || standaloneTabBarVisible} />
       
       {/* Drawer & Modals (Lazy-loaded on first use to keep initial JS lean) */}
