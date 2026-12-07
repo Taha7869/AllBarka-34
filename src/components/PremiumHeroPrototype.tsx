@@ -298,9 +298,18 @@ export default function PremiumHeroPrototype({
     }
     if (!entered || lidPlayedRef.current) return;
     lidPlayedRef.current = true;
-    const tl = playHeroLid(art, film, lidLineRef.current);
+    let cancelled = false;
+    let tl: Awaited<ReturnType<typeof playHeroLid>> | null = null;
+    playHeroLid(art, film, lidLineRef.current)
+      .then((timeline) => {
+        if (cancelled) timeline.progress(1).kill();
+        else tl = timeline;
+      })
+      // If GSAP cannot load, show the plate at rest rather than leaving it half covered.
+      .catch(() => resetHeroLid(art, film, lidLineRef.current));
     return () => {
-      tl.progress(1).kill();
+      cancelled = true;
+      tl?.progress(1).kill();
     };
   }, [entered, reducedMotion]);
 

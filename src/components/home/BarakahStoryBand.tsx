@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import MehrabFrame from './MehrabFrame';
 import { BRANDED_IMAGERY, brandedAlt } from '../../config/brandedImagery';
 import { Link } from 'react-router-dom';
@@ -91,7 +90,8 @@ export default function BarakahStoryBand() {
     }
     const paths = Array.from(ink.querySelectorAll<SVGPathElement>('path'));
     const count = Math.max(1, paths.length);
-    const clamp = gsap.utils.clamp(0, 1);
+    // Plain style writes (no GSAP) keep this section's code off the home page's first load.
+    const clamp = (value: number) => Math.min(1, Math.max(0, value));
     let frame = 0;
     let done = false;
     setScrubbing(true);
@@ -103,7 +103,9 @@ export default function BarakahStoryBand() {
       const fill = clamp((progress - 0.72) / 0.28);
       paths.forEach((path, index) => {
         const local = clamp((progress - (index / count) * 0.32) / 0.62);
-        gsap.set(path, { strokeDashoffset: 1 - local, fillOpacity: fill, strokeOpacity: 1 - fill * 0.7 });
+        path.style.strokeDashoffset = String(1 - local);
+        path.style.fillOpacity = String(fill);
+        path.style.strokeOpacity = String(1 - fill * 0.7);
       });
       if (progress >= 1 && !done) {
         done = true;
