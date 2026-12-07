@@ -12,6 +12,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { AllBarkaCrestVector } from './AllBarkaLogo';
 import PhotoTapHint from './home/PhotoTapHint';
 import type { MerchandisingSettings } from '../types';
+import { srcSetFor } from '../lib/responsiveImage';
 
 interface CuratedTile {
   id: string;
@@ -695,6 +696,8 @@ export default function SignatureCollectionsSection({
                     >
                       <img
                         src={tile.image}
+                        srcSet={srcSetFor(tile.image)}
+                        sizes={srcSetFor(tile.image) ? '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 420px' : undefined}
                         alt={tile.alt}
                         width={800}
                         height={800}
@@ -706,6 +709,7 @@ export default function SignatureCollectionsSection({
                         onLoad={(event) => event.currentTarget.classList.add('is-loaded')}
                         onError={(event) => {
                           if (!event.currentTarget.src.endsWith('/images/product-placeholder.svg')) {
+                            event.currentTarget.removeAttribute('srcset');
                             event.currentTarget.src = '/images/product-placeholder.svg';
                           }
                         }}

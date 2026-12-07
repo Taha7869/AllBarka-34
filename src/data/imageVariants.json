@@ -1,0 +1,706 @@
+{
+"/images/branded-20261203/products/akhroot-walnuts.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/aloo-bukhara.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/badam-almonds.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/channe-roasted.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/chilgoza-pine-nuts.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/dates-ajwa.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/desi-ghee-jar.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/kaju-cashews.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/kishmish-raisins.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/oil-black-seed.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/oil-olive.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/oil-sweet-almond.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/pista-roasted.webp": [
+480,
+1024
+],
+"/images/branded-20261203/products/saffron-jar.webp": [
+480,
+1024
+],
+"/images/branded-20261204/essentials/desi-gur-jaggery.webp": [
+480,
+1024
+],
+"/images/branded-20261204/essentials/honey-beri-sidr.webp": [
+480,
+1024
+],
+"/images/branded-20261204/essentials/honey-phulai.webp": [
+480,
+1024
+],
+"/images/branded-20261204/essentials/honey-wild-forest.webp": [
+480,
+1024
+],
+"/images/branded-20261204/murabba/murabba-amla.webp": [
+480,
+1024
+],
+"/images/branded-20261204/murabba/murabba-bael.webp": [
+480,
+1024
+],
+"/images/branded-20261204/murabba/murabba-behi.webp": [
+480,
+1024
+],
+"/images/branded-20261204/murabba/murabba-gulkand.webp": [
+480,
+1024
+],
+"/images/branded-20261204/oils/oil-coriander-seed.webp": [
+480,
+1024
+],
+"/images/branded-20261204/oils/oil-neem.webp": [
+480,
+1024
+],
+"/images/branded-20261204/oils/oil-peanut.webp": [
+480,
+1024
+],
+"/images/branded-20261204/oils/oil-soybean.webp": [
+480,
+1024
+],
+"/images/branded-20261204/products/dates-mazafati.webp": [
+480,
+1024
+],
+"/images/branded-20261204/products/dates-medjool.webp": [
+480,
+1024
+],
+"/images/branded-20261204/products/dried-figs-pure.webp": [
+480,
+1024
+],
+"/images/branded-20261204/products/elaichi-cardamom.webp": [
+480,
+1024
+],
+"/images/branded-20261204/products/khubani-apricots.webp": [
+480,
+1024
+],
+"/images/branded-20261204/products/kishmish-green.webp": [
+480,
+1024
+],
+"/images/branded-20261204/products/seeds-chia.webp": [
+480,
+1024
+],
+"/images/branded-20261204/products/seeds-pumpkin-raw.webp": [
+480,
+1024
+],
+"/images/drafts-premium-20261122/01-hero-gift-box-dates.webp": [
+480,
+1440
+],
+"/images/drafts-premium-20261122/02-saffron-jar-closeup.webp": [
+480,
+1200
+],
+"/images/drafts-premium-20261122/03-honey-bottle.webp": [
+480,
+1200
+],
+"/images/drafts-premium-20261122/04-dry-fruit-hamper-top.webp": [
+480,
+1200
+],
+"/images/drafts-premium-20261122/05-kalmi-dates-macro.webp": [
+480,
+1200
+],
+"/images/drafts-premium-20261122/06-eid-gift-box-card-ribbon.webp": [
+480,
+1200
+],
+"/images/generated/akhroot-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/almond-cashew-duo-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/almonds-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/alubukhara-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/badam-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/cashews-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/category-dry-fruits-tile-v1.webp": [
+480,
+960
+],
+"/images/generated/category-essentials-tile-v1.webp": [
+480,
+640
+],
+"/images/generated/category-gifts-tile-v1.webp": [
+480,
+960
+],
+"/images/generated/category-herbs-spices-tile-v1.webp": [
+480,
+640
+],
+"/images/generated/category-oils-tile-v1.webp": [
+480,
+640
+],
+"/images/generated/chanay-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/chia-seeds-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/chia_seeds-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/dark-dates-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/deal-1-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/deal-2-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/dried-apricots-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/dried-plums-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/gift-box-1.webp": [
+480,
+640
+],
+"/images/generated/gift-box-2.webp": [
+480,
+640
+],
+"/images/generated/gift-box-3.webp": [
+480,
+640
+],
+"/images/generated/gift-box-4.webp": [
+480,
+640
+],
+"/images/generated/green-raisins-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/hamper-emerald-coffer-v1.webp": [
+480,
+1000
+],
+"/images/generated/hamper-gold-tin-v1.webp": [
+480,
+1000
+],
+"/images/generated/hamper-sheesham-chest-v1.webp": [
+480,
+1000
+],
+"/images/generated/hero-dry-fruits-mobile-v1.webp": [
+480,
+1080
+],
+"/images/generated/hero-dry-fruits-wide-v1.webp": [
+480,
+1920
+],
+"/images/generated/kaju-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/khajoor-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/khubani-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/kishmish-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/lahori-nimko-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/nimko-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/oil-almond-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-apricot-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-blackseed-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-castor-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-coconut-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-flaxseed-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-hairblend-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-hairgrowth-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-mustard-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-olive-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-onionseed-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-sesame-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/oil-walnut-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/org-ghee-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/org-honey-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/org-panjeeri-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/org-saffron-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/org-shakkar-catalog-v1.webp": [
+480,
+1000
+],
+"/images/generated/pista-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/pistachios-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/pumpkin-seeds-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/pumpkin_seeds-secondary-v1.webp": [
+480,
+1254
+],
+"/images/generated/roasted-chanay-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/signature-film-desktop-v2.webp": [
+480,
+792
+],
+"/images/generated/signature-film-mobile-v2.webp": [
+480,
+720
+],
+"/images/generated/walnut-halves-catalog-v1.webp": [
+480,
+960
+],
+"/images/generated/walnut-pistachio-duo-catalog-v1.webp": [
+480,
+960
+],
+"/images/products/afghan-figs-1.webp": [
+480,
+1200
+],
+"/images/products/afghan-figs-2.webp": [
+480,
+1200
+],
+"/images/products/ajwa-dates-1.webp": [
+480,
+1200
+],
+"/images/products/ajwain-1.webp": [
+480,
+1024
+],
+"/images/products/akhrot-inshell-1.webp": [
+480,
+1200
+],
+"/images/products/aseel-dates-1.webp": [
+480,
+1200
+],
+"/images/products/basil-seeds-1.webp": [
+480,
+1200
+],
+"/images/products/bid-box-acrylic-royal-1.webp": [
+480,
+1024
+],
+"/images/products/bid-box-birth-announcement-1.webp": [
+480,
+1024
+],
+"/images/products/bid-box-card-nikkah-1.webp": [
+480,
+1024
+],
+"/images/products/bid-box-jute-pouch-1.webp": [
+480,
+1024
+],
+"/images/products/bid-box-luxury-tin-1.webp": [
+480,
+1024
+],
+"/images/products/bid-box-pyramid-favor-1.webp": [
+480,
+1024
+],
+"/images/products/bid-box-sweet-nikkah-1.webp": [
+480,
+1024
+],
+"/images/products/bid-box-umrah-tabarruk-1.webp": [
+480,
+1024
+],
+"/images/products/black-cardamom-1.webp": [
+480,
+1024
+],
+"/images/products/black-peppercorns-1.webp": [
+480,
+1024
+],
+"/images/products/black-raisins-1.webp": [
+480,
+1200
+],
+"/images/products/black-sesame-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-brain-fuel-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-daily-grind-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-gold-hamper-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-immunity-shield-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-mystery-box-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-platinum-hamper-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-ramadan-ready-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-royal-feast-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-silver-hamper-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-sunrise-seeds-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-tasting-flight-1.webp": [
+480,
+1200
+],
+"/images/products/bundle-winter-warrior-1.webp": [
+480,
+1200
+],
+"/images/products/ceylon-cinnamon-1.webp": [
+480,
+1024
+],
+"/images/products/chaat-masala-1.webp": [
+480,
+1200
+],
+"/images/products/chanay-1.webp": [
+480,
+1200
+],
+"/images/products/char-maghaz-mix-1.webp": [
+480,
+1200
+],
+"/images/products/chohara-1.webp": [
+480,
+1200
+],
+"/images/products/corporate-gifting-1.webp": [
+480,
+1200
+],
+"/images/products/cumin-seeds-1.webp": [
+480,
+1024
+],
+"/images/products/dried-cranberries-1.webp": [
+480,
+1200
+],
+"/images/products/dried-ginger-1.webp": [
+480,
+1200
+],
+"/images/products/dried-jujube-1.webp": [
+480,
+1200
+],
+"/images/products/dried-kiwi-1.webp": [
+480,
+1200
+],
+"/images/products/dried-mint-1.webp": [
+480,
+1200
+],
+"/images/products/dried-mulberry-1.webp": [
+480,
+1200
+],
+"/images/products/dried-rose-petals-1.webp": [
+480,
+1200
+],
+"/images/products/edible-gond-1.webp": [
+480,
+1200
+],
+"/images/products/fennel-seeds-1.webp": [
+480,
+1024
+],
+"/images/products/flax-seeds-1.webp": [
+480,
+1200
+],
+"/images/products/fox-nuts-1.webp": [
+480,
+1200
+],
+"/images/products/garam-masala-1.webp": [
+480,
+1200
+],
+"/images/products/garma-seeds-1.webp": [
+480,
+1200
+],
+"/images/products/golden-raisins-1.webp": [
+480,
+1200
+],
+"/images/products/gond-katira-1.webp": [
+480,
+1200
+],
+"/images/products/green-cardamom-1.webp": [
+480,
+1024
+],
+"/images/products/kashmiri-walnut-1.webp": [
+480,
+1200
+],
+"/images/products/kasuri-methi-1.webp": [
+480,
+1200
+],
+"/images/products/masala-almonds-1.webp": [
+480,
+1200
+],
+"/images/products/medjool-dates-1.webp": [
+480,
+1200
+],
+"/images/products/melon-seeds-1.webp": [
+480,
+1200
+],
+"/images/products/munghphali-1.webp": [
+480,
+1200
+],
+"/images/products/nutmeg-mace-1.webp": [
+480,
+1024
+],
+"/images/products/oil-chilgoza-1.webp": [
+480,
+1200
+],
+"/images/products/oil-pumpkin-1.webp": [
+480,
+1200
+],
+"/images/products/pine-nuts-1.webp": [
+480,
+1200
+],
+"/images/products/pine-nuts-shell-1.webp": [
+480,
+1200
+],
+"/images/products/pista-giri-1.webp": [
+480,
+1200
+],
+"/images/products/poppy-seeds-1.webp": [
+480,
+1200
+],
+"/images/products/pumpkin_seeds-1.webp": [
+480,
+1200
+],
+"/images/products/roasted-cashews-1.webp": [
+480,
+1200
+],
+"/images/products/star-anise-1.webp": [
+480,
+1024
+],
+"/images/products/sunflower-seeds-1.webp": [
+480,
+1200
+],
+"/images/products/watermelon-seeds-1.webp": [
+480,
+1200
+],
+"/images/products/white-sesame-1.webp": [
+480,
+1200
+],
+"/images/products/whole-cloves-1.webp": [
+480,
+1024
+]
+}

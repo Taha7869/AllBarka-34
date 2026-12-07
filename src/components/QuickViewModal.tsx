@@ -129,7 +129,7 @@ export default function QuickViewModal({ isOpen, onClose, product, onAddToCart }
 
         <div className="relative min-w-0 border-b border-[var(--color-border)] bg-[var(--color-base)] p-4 pt-16 md:border-b-0 md:border-r md:p-5 md:pt-8">
           <div className="mx-auto w-full max-w-[260px] md:sticky md:top-8 md:max-w-none">
-            <ProductImageGallery key={product.id} product={product} linkToDetails={false} />
+            <ProductImageGallery key={product.id} product={product} linkToDetails={false} sizes="(max-width: 768px) 92vw, 520px" />
             <p
               data-shop-origin=""
               className="mt-4 text-center text-xs font-medium text-[var(--color-accent-text)]"

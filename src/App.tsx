@@ -63,10 +63,39 @@ function PoliciesPageRoute() {
 
 import LuxuryPreloader from './components/LuxuryPreloader';
 
+/**
+ * After the first page has fully loaded and the phone is idle, quietly fetch the code for the two pages a
+ * shopper opens next (shop, product), so they open instantly. Skipped on Data Saver and 2G connections.
+ */
+function NextRoutePrefetch() {
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '')) return;
+    let cancelled = false;
+    let timer = 0;
+    const run = () => {
+      if (cancelled) return;
+      void import('./pages/ShopPage').catch(() => {});
+      void import('./pages/ProductDetailPage').catch(() => {});
+    };
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+        if (idle) idle(run, { timeout: 4000 }); else run();
+      }, 2500);
+    };
+    if (document.readyState === 'complete') schedule(); else window.addEventListener('load', schedule, { once: true });
+    return () => { cancelled = true; window.clearTimeout(timer); window.removeEventListener('load', schedule); };
+  }, []);
+  return null;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <LuxuryPreloader />
+      <NextRoutePrefetch />
       <BrowserRouter>
         <React.Suspense fallback={<PageLoadingFallback />}>
           <Routes>
