@@ -23,6 +23,7 @@
 
 ## Last changes (newest first)
 
+- 8 Dec 2026, Claude: award phase 3 on preview: pantry `/preview/award/shop` (search, category chips, every live product as a plate) and product page `/preview/award/product/:id` (weight, quantity, add to bag; allergens and storage facts; packaging/quotes keep the live product page). Full suite 1067/1067.
 - 8 Dec 2026, Claude: award redesign phases 1-2 on the hidden noindex `/preview/award` (Dastarkhwan home: bowls gather round the barkat seal on scroll, chapter tables, plate sheet with add-to-bag, atelier teaser, house standard, published-only reviews). Lenis added (owner OK). Live home unchanged. Notes: `docs/design/AWARD-REDESIGN.md`.
 - 5 Dec 2026, Claude: home voice button fixed — stop square + live level bars while recording, the mic never goes dead or restarts by itself, outside tap / Escape / ✕ close it (not while recording), 8 s permission hint, Try again after an error. Full suite 1061/1061.
 - 5 Dec 2026, Claude: AI concierge shows the model's own (guarded) words instead of fixed templates; AG-1 shop cards reviewed and merged.

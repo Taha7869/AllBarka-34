@@ -13,6 +13,8 @@ interface AwardCopy {
   concierge: { eyebrow: string };
   sheet: { weight: string; quantity: string; add: string; added: string; details: string; options: string; quote: string; from: string; close: string; delivery: string; less: string; more: string; unavailable: string };
   footer: { shop: string; help: string; house: string; all: string; nuts: string; gifts: string; faq: string; shipping: string; track: string; contact: string; story: string; journal: string; occasions: string; whatsapp: string; rights: string; tagline: string };
+  shop: { eyebrow: string; title: string; sub: string; search: string; all: string; results: string; empty: string; filters: string; details: string };
+  product: { back: string; about: string; storage: string; allergens: string; packaging: string; contents: string; pairs: string; ask: string; liveOptions: string };
 }
 
 export const AWARD_COPY: Record<LanguageCode, AwardCopy> = {
@@ -52,6 +54,8 @@ export const AWARD_COPY: Record<LanguageCode, AwardCopy> = {
     concierge: { eyebrow: 'Ask Barkat' },
     sheet: { weight: 'Weight', quantity: 'Quantity', add: 'Add to bag', added: 'Added to bag', details: 'Full details', options: 'See options', quote: 'Ask for a price', from: 'from', close: 'Close', delivery: 'Delivery across Pakistan, shipping shown at checkout.', less: 'One less', more: 'One more', unavailable: 'Currently unavailable' },
     footer: { shop: 'Shop', help: 'Help', house: 'House', all: 'All products', nuts: 'Dry fruits', gifts: 'Gift boxes', faq: 'FAQ', shipping: 'Shipping', track: 'Track an order', contact: 'Contact', story: 'Our story', journal: 'Journal', occasions: 'Occasions', whatsapp: 'Chat on WhatsApp', rights: 'All rights reserved.', tagline: 'Barakah, to your table.' },
+    shop: { eyebrow: 'The pantry', title: 'Everything on the table', sub: 'Every product with its weight and current price. Tap a plate to add it.', search: 'Search dates, nuts, honey', all: 'All', results: 'products', empty: 'Nothing matches yet. Try another word or ask Barkat.', filters: 'All filters', details: 'Details' },
+    product: { back: 'Back to the pantry', about: 'About this', storage: 'Storage', allergens: 'Allergens', packaging: 'Packaging', contents: 'In the box', pairs: 'Pairs well with', ask: 'Ask Barkat about this', liveOptions: 'Choose options' },
   },
   ur: {
     nav: { shop: 'شاپ', atelier: 'گفٹ باکس', occasions: 'مواقع', story: 'ہماری کہانی', bag: 'بیگ', menu: 'مینو', close: 'بند کریں', preview: 'پریویو', liveSite: 'موجودہ سائٹ', home: 'ہوم', language: 'زبان' },
@@ -89,6 +93,8 @@ export const AWARD_COPY: Record<LanguageCode, AwardCopy> = {
     concierge: { eyebrow: 'برکت سے پوچھیں' },
     sheet: { weight: 'وزن', quantity: 'تعداد', add: 'بیگ میں ڈالیں', added: 'بیگ میں شامل ہو گیا', details: 'مکمل تفصیل', options: 'آپشنز دیکھیں', quote: 'قیمت پوچھیں', from: 'سے شروع', close: 'بند کریں', delivery: 'پورے پاکستان میں ڈیلیوری، شپنگ چیک آؤٹ پر نظر آئے گی۔', less: 'ایک کم', more: 'ایک زیادہ', unavailable: 'فی الحال دستیاب نہیں' },
     footer: { shop: 'شاپ', help: 'مدد', house: 'ہاؤس', all: 'تمام مصنوعات', nuts: 'خشک میوہ جات', gifts: 'گفٹ باکس', faq: 'عام سوالات', shipping: 'ترسیل', track: 'آرڈر ٹریک کریں', contact: 'رابطہ', story: 'ہماری کہانی', journal: 'جرنل', occasions: 'مواقع', whatsapp: 'واٹس ایپ پر بات کریں', rights: 'جملہ حقوق محفوظ ہیں۔', tagline: 'برکت، آپ کے دسترخوان تک۔' },
+    shop: { eyebrow: 'پینٹری', title: 'دسترخوان کی ہر چیز', sub: 'ہر چیز اپنے وزن اور موجودہ قیمت کے ساتھ۔ بیگ میں ڈالنے کے لیے پلیٹ پر ٹیپ کریں۔', search: 'کھجور، میوے، شہد تلاش کریں', all: 'سب', results: 'مصنوعات', empty: 'ابھی کچھ نہیں ملا۔ کوئی اور لفظ آزمائیں یا برکت سے پوچھیں۔', filters: 'تمام فلٹرز', details: 'تفصیل' },
+    product: { back: 'پینٹری پر واپس', about: 'تفصیل', storage: 'محفوظ رکھنے کا طریقہ', allergens: 'الرجی', packaging: 'پیکنگ', contents: 'باکس میں کیا ہے', pairs: 'ساتھ میں اچھا لگے', ask: 'اس کے بارے میں برکت سے پوچھیں', liveOptions: 'آپشنز چنیں' },
   },
   ar: {
     nav: { shop: 'المتجر', atelier: 'صندوق الهدية', occasions: 'المناسبات', story: 'قصتنا', bag: 'الحقيبة', menu: 'القائمة', close: 'إغلاق', preview: 'معاينة', liveSite: 'الموقع الحالي', home: 'الرئيسية', language: 'اللغة' },
@@ -126,6 +132,8 @@ export const AWARD_COPY: Record<LanguageCode, AwardCopy> = {
     concierge: { eyebrow: 'اسأل بركة' },
     sheet: { weight: 'الوزن', quantity: 'الكمية', add: 'أضف إلى الحقيبة', added: 'أُضيف إلى الحقيبة', details: 'التفاصيل الكاملة', options: 'عرض الخيارات', quote: 'اطلب السعر', from: 'ابتداءً من', close: 'إغلاق', delivery: 'توصيل في أنحاء باكستان، ويظهر الشحن عند الدفع.', less: 'أقل بواحد', more: 'أكثر بواحد', unavailable: 'غير متوفر حاليًا' },
     footer: { shop: 'المتجر', help: 'المساعدة', house: 'الدار', all: 'كل المنتجات', nuts: 'المكسرات', gifts: 'صناديق الهدايا', faq: 'الأسئلة الشائعة', shipping: 'الشحن', track: 'تتبع طلبًا', contact: 'تواصل معنا', story: 'قصتنا', journal: 'المدونة', occasions: 'المناسبات', whatsapp: 'تحدث عبر واتساب', rights: 'جميع الحقوق محفوظة.', tagline: 'البركة، إلى مائدتك.' },
+    shop: { eyebrow: 'المخزن', title: 'كل ما على المائدة', sub: 'كل منتج بوزنه وسعره الحالي. اضغط على الطبق لإضافته.', search: 'ابحث عن تمر أو مكسرات أو عسل', all: 'الكل', results: 'منتجات', empty: 'لا نتائج بعد. جرّب كلمة أخرى أو اسأل بركة.', filters: 'كل الفلاتر', details: 'التفاصيل' },
+    product: { back: 'العودة إلى المخزن', about: 'عن المنتج', storage: 'الحفظ', allergens: 'مسببات الحساسية', packaging: 'التعبئة', contents: 'في الصندوق', pairs: 'يُقدَّم جيدًا مع', ask: 'اسأل بركة عن هذا المنتج', liveOptions: 'اختر الخيارات' },
   },
 };
 

@@ -4,6 +4,8 @@ import type { ChapterId } from './awardCopy';
 import { sortAndDedupePortions } from '../lib/productSelection';
 import { initialCardPortion } from '../lib/merchandisingPresentation';
 import { isPackagingProduct } from '../lib/packagingMoq';
+import { getProductImage } from '../data/products';
+import { getLocalized } from '../utils/localize';
 
 /** Cut-outs made from the owner-approved pack shots by scripts/award/make-plates.py (no people, no hands). */
 export const plateImage = (id: string) => `/images/award/plates/${id}.webp`;
@@ -44,7 +46,19 @@ export const CHAPTERS: Array<{ id: ChapterId; tone: 'emerald' | 'cream'; plates:
 ];
 
 export function plateLabel(id: string, language: LanguageCode, product?: Product): string {
-  return PLATE_LABELS[id]?.[language] || PLATE_LABELS[id]?.en || product?.name_en || id;
+  return PLATE_LABELS[id]?.[language] || (product ? getLocalized(product, 'name', language) : '') || PLATE_LABELS[id]?.en || id;
+}
+
+/** Products that have a cut-out in public/images/award/plates (scripts/award/make-plates.py). */
+export const CUTOUT_IDS: ReadonlySet<string> = new Set([
+  'afghan-figs', 'ajwa-dates', 'akhroot', 'alubukhara', 'badam', 'bid-box-acrylic-royal', 'bid-box-card-nikkah', 'bid-box-luxury-tin',
+  'bundle-gold-hamper', 'bundle-platinum-hamper', 'bundle-ramadan-ready', 'bundle-royal-feast', 'bundle-silver-hamper', 'chanay', 'chia_seeds',
+  'golden-raisins', 'green-cardamom', 'kaju', 'khubani', 'kishmish', 'medjool-dates', 'org-ghee', 'org-honey', 'org-saffron', 'pine-nuts', 'pista', 'pumpkin_seeds',
+]);
+
+export function productVisual(product: Pick<Product, 'id' | 'image' | 'imageName'> | undefined, id = product?.id || ''): { src: string; cutout: boolean } {
+  if (CUTOUT_IDS.has(id)) return { src: plateImage(id), cutout: true };
+  return { src: product ? getProductImage(product) : '/images/product-placeholder.svg', cutout: false };
 }
 
 export interface PlateOffer {

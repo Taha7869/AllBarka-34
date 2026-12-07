@@ -16,6 +16,8 @@ import { PRODUCTS } from '../src/data/products';
 import { routeMetadata } from '../src/lib/routeDocument';
 import AwardLayout from '../src/award/AwardLayout';
 import AwardHome from '../src/award/pages/AwardHome';
+import AwardShop from '../src/award/pages/AwardShop';
+import AwardProduct from '../src/award/pages/AwardProduct';
 import { AWARD_COPY } from '../src/award/awardCopy';
 import { CHAPTERS, HERO_PLATES, PLATE_LABELS, plateImage, plateOffer } from '../src/award/plates';
 import { AWARD_BASE, ap, isAwardPath } from '../src/award/paths';
@@ -31,7 +33,7 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-function renderAward(lang: (typeof LANGS)[number]) {
+function renderAward(lang: (typeof LANGS)[number], url: string = AWARD_BASE) {
   return renderToStaticMarkup(
     <ThemeProvider>
       <LanguageProvider initialLanguage={lang}>
@@ -40,10 +42,13 @@ function renderAward(lang: (typeof LANGS)[number]) {
             <ProductMediaProvider>
               <CartProvider>
                 <StorefrontContentProvider>
-                  <MemoryRouter initialEntries={[AWARD_BASE]}>
+                  <MemoryRouter initialEntries={[url]}>
                     <Routes>
                       <Route path={AWARD_BASE} element={<AwardLayout />}>
                         <Route index element={<AwardHome />} />
+                        <Route path="shop" element={<AwardShop />} />
+                        <Route path="shop/:category" element={<AwardShop />} />
+                        <Route path="product/:id" element={<AwardProduct />} />
                       </Route>
                     </Routes>
                   </MemoryRouter>
@@ -121,4 +126,31 @@ test('award home renders the table, chapters and atelier in every language, and 
     // Published-only reviews: with no approved reviews the section is absent.
     assert.doesNotMatch(html, /class="ab-reviews"/);
   }
+});
+
+test('pantry and product pages sell from the live catalogue and keep complex products on the full product page', () => {
+  const shop = renderAward('en', `${AWARD_BASE}/shop`);
+  assert.match(shop, /data-testid="award-shop"/);
+  assert.ok(shop.includes('Medjool Dates') && shop.includes('Rs. 2,200'));
+  const allCount = (shop.match(/class="ab-card"/g) || []).length;
+  assert.equal(allCount, PRODUCTS.filter(p => p.active !== false).length, 'every active product is on the pantry');
+  const nuts = renderAward('en', `${AWARD_BASE}/shop/dry-fruits`);
+  const nutsCount = (nuts.match(/class="ab-card"/g) || []).length;
+  assert.ok(nutsCount > 0 && nutsCount < allCount, 'category chip narrows the pantry');
+
+  const pdp = renderAward('en', `${AWARD_BASE}/product/medjool-dates`);
+  assert.match(pdp, /data-testid="award-product"/);
+  assert.ok(pdp.includes('Medjool Dates'));
+  for (const label of Object.keys(PRODUCTS.find(p => p.id === 'medjool-dates')!.prices)) assert.ok(pdp.includes(`>${label}<`), `portion ${label}`);
+  assert.ok(pdp.includes('Add to bag · Rs. 2,200'));
+
+  const box = renderAward('en', `${AWARD_BASE}/product/bid-box-luxury-tin`);
+  assert.ok(box.includes('href="/product/bid-box-luxury-tin"'), 'packaging keeps the full live product page for MOQ and options');
+
+  const withAllergen = PRODUCTS.find(p => p.active !== false && (p as { allergenWarning_en?: string }).allergenWarning_en);
+  if (withAllergen) {
+    const html = renderAward('en', `${AWARD_BASE}/product/${withAllergen.id}`);
+    assert.ok(html.includes('data-kind="allergens"'), 'allergen warnings are always shown');
+  }
+  assert.match(renderAward('ur', `${AWARD_BASE}/product/not-a-product`), /data-testid="award-product-missing"/);
 });

@@ -29,6 +29,8 @@ const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
 // Award redesign (owner-approved 6 Dec 2026): hidden noindex preview until the owner switches it live.
 const AwardLayout = React.lazy(() => Promise.all([import('./award/AwardLayout'), import('./award/award.css')]).then(([module]) => module));
 const AwardHome = React.lazy(() => import('./award/pages/AwardHome'));
+const AwardShop = React.lazy(() => import('./award/pages/AwardShop'));
+const AwardProduct = React.lazy(() => import('./award/pages/AwardProduct'));
 const OccasionsIndexRoute = React.lazy(() => import('./pages/CelebrationsPages').then(m => ({ default: m.OccasionsIndexRoute })));
 const OccasionRoute = React.lazy(() => import('./pages/CelebrationsPages').then(m => ({ default: m.OccasionRoute })));
 const PackagingHubPage = React.lazy(() => import('./pages/CelebrationsPages').then(m => ({ default: m.PackagingHubPage })));
@@ -101,6 +103,9 @@ export default function App() {
               <Route path="preview/premium-home" element={<PremiumHomePreviewPage />} />
               <Route path="preview/award" element={<AwardLayout />}>
                 <Route index element={<AwardHome />} />
+                <Route path="shop" element={<AwardShop />} />
+                <Route path="shop/:category" element={<AwardShop />} />
+                <Route path="product/:id" element={<AwardProduct />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>

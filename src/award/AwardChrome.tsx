@@ -27,8 +27,9 @@ function LanguageSwitch() {
 }
 
 interface ChromeProps { onOpenAtelier: () => void; onOpenBag: () => void }
+interface HeaderProps extends ChromeProps { tone?: 'light' | 'dark' }
 
-export function AwardHeader({ onOpenAtelier, onOpenBag }: ChromeProps) {
+export function AwardHeader({ onOpenAtelier, onOpenBag, tone = 'light' }: HeaderProps) {
   const { language } = useLanguage();
   const copy = awardCopy(language).nav;
   const { totalItemsCount } = useCart();
@@ -66,7 +67,7 @@ export function AwardHeader({ onOpenAtelier, onOpenBag }: ChromeProps) {
 
   const close = () => setMenuOpen(false);
   const links = [
-    { key: 'shop', node: <Link to="/shop" onClick={close}>{copy.shop}</Link> },
+    { key: 'shop', node: <Link to={ap('/shop')} onClick={close}>{copy.shop}</Link> },
     { key: 'atelier', node: <button type="button" onClick={() => { close(); onOpenAtelier(); }}>{copy.atelier}</button> },
     { key: 'occasions', node: <Link to="/occasions" onClick={close}>{copy.occasions}</Link> },
     { key: 'story', node: <Link to="/story" onClick={close}>{copy.story}</Link> },
@@ -74,7 +75,7 @@ export function AwardHeader({ onOpenAtelier, onOpenBag }: ChromeProps) {
 
   return (
     <>
-      <header className="ab-header" data-hidden={hidden && !menuOpen ? 'true' : 'false'} data-solid={solid ? 'true' : 'false'}>
+      <header className="ab-header" data-tone={tone} data-hidden={hidden && !menuOpen ? 'true' : 'false'} data-solid={solid ? 'true' : 'false'}>
         <Link to={ap('/')} className="ab-brand" aria-label="AllBarka">
           <span className="ab-brand__word">AllBarka</span>
           <span className="ab-badge">{copy.preview}</span>
@@ -119,7 +120,7 @@ export function AwardDock({ onOpenAtelier, onOpenBag }: ChromeProps) {
   return (
     <nav className="ab-dock" aria-label={copy.menu}>
       <Link to={ap('/')} aria-current={pathname === ap('/') ? 'page' : undefined}><Home size={20} strokeWidth={1.5} aria-hidden="true" />{copy.home}</Link>
-      <Link to="/shop"><Store size={20} strokeWidth={1.5} aria-hidden="true" />{copy.shop}</Link>
+      <Link to={ap('/shop')} aria-current={pathname.startsWith(ap('/shop')) ? 'page' : undefined}><Store size={20} strokeWidth={1.5} aria-hidden="true" />{copy.shop}</Link>
       <button type="button" onClick={onOpenAtelier}><Gift size={20} strokeWidth={1.5} aria-hidden="true" />{copy.atelier}</button>
       <button type="button" onClick={onOpenBag} aria-label={`${copy.bag} (${totalItemsCount})`}>
         <ShoppingBag size={20} strokeWidth={1.5} aria-hidden="true" />{copy.bag}
@@ -143,8 +144,8 @@ export function AwardFooter({ onOpenAtelier }: Pick<ChromeProps, 'onOpenAtelier'
         <div>
           <h2>{copy.shop}</h2>
           <ul>
-            <li><Link to="/shop">{copy.all}</Link></li>
-            <li><Link to="/shop/dry-fruits">{copy.nuts}</Link></li>
+            <li><Link to={ap('/shop')}>{copy.all}</Link></li>
+            <li><Link to={ap('/shop/dry-fruits')}>{copy.nuts}</Link></li>
             <li><Link to="/gifting">{copy.gifts}</Link></li>
             <li><button type="button" onClick={onOpenAtelier}>{awardCopy(language).nav.atelier}</button></li>
           </ul>

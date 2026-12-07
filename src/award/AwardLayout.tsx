@@ -1,11 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Outlet, useOutletContext } from 'react-router-dom';
+import { Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import type { Product } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { AwardDock, AwardFooter, AwardHeader } from './AwardChrome';
 import PlateSheet from './PlateSheet';
 import { useSmoothScroll } from './useSmoothScroll';
+import { ap } from './paths';
 // Styles: ./award.css is loaded with this route's chunk from App.tsx (keeps this module importable in node tests).
 
 /** What RootLayout already gives every page (cart, overlays); award pages reuse it untouched. */
@@ -30,6 +31,9 @@ export default function AwardLayout() {
   const { language, isRtl } = useLanguage();
   const reduced = usePrefersReducedMotion();
   const [plateId, setPlateId] = useState<string | null>(null);
+  const { pathname } = useLocation();
+  // Cream pages (the pantry) need a dark header until it turns solid emerald on scroll.
+  const headerTone = pathname.startsWith(ap('/shop')) ? 'dark' : 'light';
   useSmoothScroll(!reduced);
 
   const openAtelier = useCallback(() => store?.setHamperModalOpen?.(true), [store]);
@@ -39,7 +43,7 @@ export default function AwardLayout() {
 
   return (
     <div className="ab-root" data-lang={language} dir={isRtl ? 'rtl' : 'ltr'} lang={language} data-testid="award-root">
-      <AwardHeader onOpenAtelier={openAtelier} onOpenBag={openBag} />
+      <AwardHeader onOpenAtelier={openAtelier} onOpenBag={openBag} tone={headerTone} />
       <div id="award-main">
         <Outlet context={context} />
       </div>
