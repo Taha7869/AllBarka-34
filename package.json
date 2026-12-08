@@ -35,7 +35,8 @@
     "export:wa-products": "tsx scripts/export-wa-products.ts",
     "i18n:build": "node --import tsx scripts/i18n/build-locales.ts",
     "seed:build": "node --import tsx scripts/catalog/build-lean-seed.ts",
-    "generate": "node --import tsx scripts/i18n/build-locales.ts && node --import tsx scripts/catalog/build-lean-seed.ts"
+    "generate": "node --import tsx scripts/i18n/build-locales.ts && node --import tsx scripts/catalog/build-lean-seed.ts",
+    "check:budget": "node scripts/ci/check-bundle-budget.mjs"
   },
   "dependencies": {
     "@google/genai": "1.52.0",

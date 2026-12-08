@@ -1,0 +1,7 @@
+{
+  "_note": "Gzip KB budgets for what a phone downloads before the home can paint (speed step 1, 8 Dec 2026). Raise a number only on purpose, in the same commit as the change that needs it, and say why.",
+  "entryJsKb": 195,
+  "entryCssKb": 80,
+  "firstPaintJsKb": 290,
+  "forbiddenPreloads": ["products-", "ur-", "ar-", "vendor-firebase", "gsap", "motion", "SignatureCollectionsSection", "GiftingAtelierSection"]
+}

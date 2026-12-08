@@ -39,8 +39,14 @@ jobs:
         run: npm run typecheck
       - name: Hooks lint
         run: npm run lint:hooks
+      - name: Production dependencies have no high or critical advisories
+        run: npm audit --omit=dev --audit-level=high
       - name: Production build and release privacy audit
         run: npm run build
+      - name: Build left no tracked file changed (generated locales and lean seed are committed)
+        run: git diff --exit-code -- . ':(exclude)docs/evidence'
+      - name: First-paint bundle budget
+        run: node scripts/ci/check-bundle-budget.mjs
       - name: Complete offline regression gate
         env:
           ALLBARKA_CAPTURE_EVIDENCE: 'true'

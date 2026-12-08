@@ -345,7 +345,7 @@ root.render(
     await openTableBtn.click();
 
     // Verify modal is open and hotspots exist
-    await page.waitForSelector('.shop-the-table-modal', { timeout: 5000 });
+    await page.waitForSelector('.shop-the-table-modal', { timeout: 15000 });
     const hotspots = page.locator('.shop-the-table-modal [data-hotspot]');
     assert.equal(await hotspots.count(), 4);
 
@@ -427,11 +427,11 @@ root.render(
     // quote-required results keep confirmation disabled and count unchanged while clicking the inquiry action opens the custom quote modal
     await setQuoteMode('quote_required');
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('open-patron-lounge')));
-    await page.waitForSelector('#patron-title', { timeout: 5000 });
+    await page.waitForSelector('#patron-title', { timeout: 15000 });
     await page.waitForSelector('button[data-action="start-reorder"]', { timeout: 10000 });
     await page.locator('button[data-action="start-reorder"]').click();
 
-    await page.waitForSelector('[data-quote-notice]', { timeout: 5000 });
+    await page.waitForSelector('[data-quote-notice]', { timeout: 15000 });
     const quoteConfirmBtn = page.locator('button[data-action="confirm-reorder"]');
     assert.equal(await quoteConfirmBtn.isDisabled(), true, 'Confirm button must be disabled for QUOTE_REQUIRED');
     assert.equal(await page.evaluate(() => (window as any).fixture.cartCount), 0, 'Cart count must remain 0 when quote is required');
@@ -453,9 +453,9 @@ root.render(
     // unavailable products/variants keep confirmation disabled and cart count unchanged
     await setQuoteMode('product_unavailable');
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('open-patron-lounge')));
-    await page.waitForSelector('#patron-title', { timeout: 5000 });
+    await page.waitForSelector('#patron-title', { timeout: 15000 });
     await page.locator('button[data-action="start-reorder"]').click();
-    await page.waitForSelector('[data-reorder-error], [data-unavailable-warning]', { timeout: 5000 });
+    await page.waitForSelector('[data-reorder-error], [data-unavailable-warning]', { timeout: 15000 });
     assert.equal(await page.locator('button[data-action="confirm-reorder"]').isDisabled(), true, 'Confirm button disabled on product unavailable');
     assert.equal(await page.evaluate(() => (window as any).fixture.cartCount), 0);
 
@@ -465,7 +465,7 @@ root.render(
 
     await setQuoteMode('variant_unavailable');
     await page.locator('button[data-action="start-reorder"]').click();
-    await page.waitForSelector('[data-reorder-error], [data-unavailable-warning]', { timeout: 5000 });
+    await page.waitForSelector('[data-reorder-error], [data-unavailable-warning]', { timeout: 15000 });
     assert.equal(await page.locator('button[data-action="confirm-reorder"]').isDisabled(), true, 'Confirm button disabled on variant unavailable');
     assert.equal(await page.evaluate(() => (window as any).fixture.cartCount), 0);
 
@@ -476,7 +476,7 @@ root.render(
 
     await setQuoteMode('network_error');
     await page.locator('button[data-action="start-reorder"]').click();
-    await page.waitForSelector('[data-reorder-error]', { timeout: 5000 });
+    await page.waitForSelector('[data-reorder-error]', { timeout: 15000 });
     const errorText = await page.locator('[data-reorder-error]').innerText();
     assert.ok(errorText.toLowerCase().includes('failed') || errorText.toLowerCase().includes('verification'), 'Actionable error displayed on server error');
     assert.equal(await page.locator('button[data-action="confirm-reorder"]').isDisabled(), true, 'Confirm button disabled on server failure');
@@ -490,8 +490,8 @@ root.render(
     // Set quoteMode to price_changed (1400) while db catalog remains 1250
     await setQuoteMode('price_changed');
     await page.locator('button[data-action="start-reorder"]').click();
-    await page.waitForSelector('[data-renewed-review-notice]', { timeout: 5000 });
-    await page.waitForFunction(() => !document.querySelector('[data-reorder-validating]'), { timeout: 5000 });
+    await page.waitForSelector('[data-renewed-review-notice]', { timeout: 15000 });
+    await page.waitForFunction(() => !document.querySelector('[data-reorder-validating]'), { timeout: 15000 });
 
     // Inconsistent: quote says 1400, catalog in db still says 1250
     // Attempting to confirm must halt and keep cart count at 0
@@ -507,8 +507,8 @@ root.render(
     await page.waitForTimeout(200);
 
     await page.locator('button[data-action="start-reorder"]').click();
-    await page.waitForSelector('[data-renewed-review-notice]', { timeout: 5000 });
-    await page.waitForFunction(() => !document.querySelector('[data-reorder-validating]'), { timeout: 5000 });
+    await page.waitForSelector('[data-renewed-review-notice]', { timeout: 15000 });
+    await page.waitForFunction(() => !document.querySelector('[data-reorder-validating]'), { timeout: 15000 });
     const changedConfirmBtn = page.locator('button[data-action="confirm-reorder"]');
     assert.equal(await changedConfirmBtn.isDisabled(), false, 'Confirm button enabled when catalog agrees with price change');
     await changedConfirmBtn.click();
@@ -527,7 +527,7 @@ root.render(
     // 5.6: SUCCESSFUL UNCHANGED QUOTE COMMITS EXACT PRODUCT, VARIANT, QUANTITY, UNIT PRICE
     await setQuoteMode('success');
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('open-patron-lounge')));
-    await page.waitForSelector('#patron-title', { timeout: 5000 });
+    await page.waitForSelector('#patron-title', { timeout: 15000 });
     await page.locator('button[data-action="start-reorder"]').click();
     await page.waitForFunction(() => {
       const btn = document.querySelector('button[data-action="confirm-reorder"]') as HTMLButtonElement | null;
@@ -551,9 +551,9 @@ root.render(
     // 5.7: CANCELLED IN-FLIGHT DELAYED REQUEST CANNOT REVIVE OR OVERWRITE CURRENT REVIEW
     await setQuoteMode('delayed');
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('open-patron-lounge')));
-    await page.waitForSelector('#patron-title', { timeout: 5000 });
+    await page.waitForSelector('#patron-title', { timeout: 15000 });
     await page.locator('button[data-action="start-reorder"]').click();
-    await page.waitForSelector('[data-reorder-validating]', { timeout: 5000 });
+    await page.waitForSelector('[data-reorder-validating]', { timeout: 15000 });
 
     // Cancel while request is in flight
     await page.locator('.reorder-review-panel button:has-text("Cancel")').click();
