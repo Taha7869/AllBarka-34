@@ -440,7 +440,9 @@ root.render(
     const inquiryBtn = page.locator('button[data-action="open-personalized-inquiry"]');
     assert.equal(await inquiryBtn.isVisible(), true, 'Inquiry button must be visible in quote notice');
     await inquiryBtn.click();
-    await page.waitForTimeout(400);
+    // The custom quote modal is a lazy chunk; wait for it instead of a fixed pause (flaky under CI load).
+    await page.waitForSelector('#custom-quote-modal-title', { state: 'visible', timeout: 15000 });
+    await page.waitForSelector('#patron-title', { state: 'hidden', timeout: 15000 });
 
     // Verify Custom Quote Modal is visible and Patron Lounge is closed
     assert.equal(await page.locator('#custom-quote-modal-title').isVisible(), true, 'Custom quote modal must open');
@@ -496,7 +498,7 @@ root.render(
     // Inconsistent: quote says 1400, catalog in db still says 1250
     // Attempting to confirm must halt and keep cart count at 0
     await page.locator('button[data-action="confirm-reorder"]').click();
-    await page.waitForTimeout(300);
+    await page.waitForSelector('[data-reorder-error]', { state: 'visible', timeout: 15000 });
     assert.equal(await page.evaluate(() => (window as any).fixture.cartCount), 0, 'Cart count must remain 0 when catalog is stale');
     assert.equal(await page.locator('[data-reorder-error]').isVisible(), true, 'Stale catalog error must be displayed');
 
