@@ -27,6 +27,7 @@ Live design stays; award preview `/preview/award` is paused. Steps: 1 mobile spe
 
 ## Last changes (newest first)
 
+- 8 Dec 2026, Claude: launch-readiness blueprint and roadmap written (https://claude.ai/artifact/Ks7rokqvMDWwiZbREyMT6i); owner's loading-page rule saved as `.agents/rules/50-loading-and-speed.md`. No code changed.
 - 8 Dec 2026, Claude: roadmap step 2 (CI/deploy guardrails): npm audit (high+) gate, no-drift check after build, first-paint bundle budget (`scripts/ci/check-bundle-budget.mjs`), new `live-deploy` CI job (live commit + smoke checks, read-only), flaky batch-e waits raised. Owner: turn on Railway "Wait for CI".
 - 8 Dec 2026, Claude: speed steps 1c-1e: UR/AR dictionaries are lazy chunks (`src/i18n/`, `npm run generate`), lean catalogue seed in the main bundle with the full seed in the background (`#catalog-seed`), below-fold home sections lazy after first paint (`#home-sections`). Same-machine Lighthouse mobile (local, gzip, median of 3): score 45 -> ~50, FCP 3.8 -> 3.5 s, LCP 5.6 -> 4.4 s, main JS 238 -> 185 KB gzip, first-view weight 1,104 -> 411 KiB, CLS 0.03. After editing `src/data/products.ts` or any `*Translations.ts`, run `npm run generate` (the build does it too). Full suite 1077/0/1 skip.
 - 8 Dec 2026, Claude: session handoff written: `docs/handoffs/20261208-claude-session-handoff.md` (decisions, roadmap, speed numbers, how to resume, start prompt for the next chat). Speed tooling: `scripts/perf/`. Copy in the owner's Obsidian vault.
