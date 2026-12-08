@@ -22,7 +22,8 @@ import './styles/shop.css';
 import { ProductMediaProvider } from './contexts/ProductMediaContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { LanguageProvider } from './contexts/LanguageContext';
+import { LanguageProvider, readSavedLanguage } from './contexts/LanguageContext';
+import { ensureLocale, getLocale } from './i18n/locales';
 import { ConsentProvider } from './contexts/ConsentContext';
 import { CurrencyProvider } from './contexts/CurrencyContext';
 import { CartProvider } from './contexts/CartContext';
@@ -53,20 +54,28 @@ if (typeof window !== 'undefined') {
   }
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ThemeProvider>
-      <LanguageProvider>
-        <ConsentProvider>
-          <CurrencyProvider>
-            <AuthProvider>
-              <CatalogProvider><MerchandisingProvider><ProductMediaProvider><CartProvider>
-                <StorefrontContentProvider><App /></StorefrontContentProvider>
-              </CartProvider></ProductMediaProvider></MerchandisingProvider></CatalogProvider>
-            </AuthProvider>
-          </CurrencyProvider>
-        </ConsentProvider>
-      </LanguageProvider>
-    </ThemeProvider>
-  </StrictMode>,
-);
+function renderApp() {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ThemeProvider>
+        <LanguageProvider>
+          <ConsentProvider>
+            <CurrencyProvider>
+              <AuthProvider>
+                <CatalogProvider><MerchandisingProvider><ProductMediaProvider><CartProvider>
+                  <StorefrontContentProvider><App /></StorefrontContentProvider>
+                </CartProvider></ProductMediaProvider></MerchandisingProvider></CatalogProvider>
+              </AuthProvider>
+            </CurrencyProvider>
+          </ConsentProvider>
+        </LanguageProvider>
+      </ThemeProvider>
+    </StrictMode>,
+  );
+}
+
+// English renders at once. A visitor who chose Urdu or Arabic gets that dictionary (a separate chunk)
+// before the first render, so the page never flashes English; if it fails, English renders.
+const savedLanguage = readSavedLanguage();
+if (getLocale(savedLanguage)) renderApp();
+else ensureLocale(savedLanguage).then(renderApp, renderApp);

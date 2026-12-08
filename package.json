@@ -32,7 +32,8 @@
     "test:admin": "tsx --test tests/admin-client.test.ts tests/admin-catalog.test.ts tests/admin-presentation.test.ts tests/admin-operations.test.ts",
     "test:experience": "tsx --test tests/selection-guide.test.ts tests/product-photo-viewer.test.tsx tests/catalog-filter-draft.test.ts tests/email-auth.test.ts tests/google-auth.test.ts",
     "test:refinements": "tsx --test tests/visual-refinements.test.tsx tests/circular-carousel.test.tsx tests/pantry-motion.test.tsx tests/product-media.test.ts tests/product-media-render.test.tsx tests/store-updates.test.ts",
-    "export:wa-products": "tsx scripts/export-wa-products.ts"
+    "export:wa-products": "tsx scripts/export-wa-products.ts",
+    "i18n:build": "node --import tsx scripts/i18n/build-locales.ts"
   },
   "dependencies": {
     "@google/genai": "1.52.0",
@@ -88,6 +89,12 @@
   "overrides": {
     "@firebase/firestore": {
       "@grpc/grpc-js": "1.14.6"
+    }
+  },
+  "imports": {
+    "#i18n-extra": {
+      "browser": "./src/i18n/extraLocales.lazy.ts",
+      "default": "./src/i18n/extraLocales.eager.ts"
     }
   }
 }
