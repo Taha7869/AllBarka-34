@@ -2,7 +2,7 @@ import { useCatalogProducts, useCatalogAddons } from '../contexts/CatalogContext
 import { trackDemand } from '../lib/demandTracking';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { CartItem, Product } from '../types';
-import { PRODUCTS, getProductImage } from '../data/products';
+import { getProductImage } from '../data/productPhotoMap';
 import { useToast } from '../components/ToastManager';
 
 import { STORE_CONFIG } from '../config/store';

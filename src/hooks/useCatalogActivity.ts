@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS } from '#catalog-seed';
 import { catalogIds, recordView, COMPARE_KEY, RECENT_KEY } from '../lib/catalogActivity';
 import { trackDemand } from '../lib/demandTracking';
 const listeners = new Set<() => void>();

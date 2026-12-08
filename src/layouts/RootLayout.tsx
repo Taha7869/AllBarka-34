@@ -62,7 +62,7 @@ import { Menu, X, ShoppingBag, User, Gift, Languages, ChevronDown, Search, Spark
 import { AllBarkaHeaderLogo } from '../components/AllBarkaLogo';
 import MobileHeaderBrand from '../components/MobileHeaderBrand';
 import Breadcrumbs from '../components/Breadcrumbs';
-import { PRODUCTS, getProductImage } from '../data/products';
+import { getProductImage } from '../data/productPhotoMap';
 import { acquireScrollLock } from '../utils/scrollLock';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { RouteLoadingSkeleton } from '../components/StorefrontSkeletons';

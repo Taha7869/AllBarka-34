@@ -8,7 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useCart } from '../contexts/CartContext';
 import { useConsent } from '../contexts/ConsentContext';
 import { useCatalogProducts } from '../contexts/CatalogContext';
-import { getProductImage } from '../data/products';
+import { getProductImage } from '../data/productPhotoMap';
 import { FREE_SHIPPING_THRESHOLD } from '../lib/pricing';
 import { GIFT_GAME } from '../config/giftGame';
 import { giftBoxCandidates, pickGiftBoxDeals, type GiftBoxPick } from '../lib/giftBox';

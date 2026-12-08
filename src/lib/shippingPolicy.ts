@@ -1,5 +1,5 @@
 import { STORE_CONFIG } from '../config/store';
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS } from '#catalog-seed';
 import type { Product, ShippingMethodId } from '../types';
 import { ValidationError } from './validationError';
 import { CUSTOM_HAMPER_PRODUCT_ID, resolveHamper, type HamperConfiguration } from './hamperCatalog';

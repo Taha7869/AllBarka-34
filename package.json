@@ -33,7 +33,8 @@
     "test:experience": "tsx --test tests/selection-guide.test.ts tests/product-photo-viewer.test.tsx tests/catalog-filter-draft.test.ts tests/email-auth.test.ts tests/google-auth.test.ts",
     "test:refinements": "tsx --test tests/visual-refinements.test.tsx tests/circular-carousel.test.tsx tests/pantry-motion.test.tsx tests/product-media.test.ts tests/product-media-render.test.tsx tests/store-updates.test.ts",
     "export:wa-products": "tsx scripts/export-wa-products.ts",
-    "i18n:build": "node --import tsx scripts/i18n/build-locales.ts"
+    "i18n:build": "node --import tsx scripts/i18n/build-locales.ts",
+    "seed:build": "node --import tsx scripts/catalog/build-lean-seed.ts"
   },
   "dependencies": {
     "@google/genai": "1.52.0",
@@ -95,6 +96,10 @@
     "#i18n-extra": {
       "browser": "./src/i18n/extraLocales.lazy.ts",
       "default": "./src/i18n/extraLocales.eager.ts"
+    },
+    "#catalog-seed": {
+      "browser": "./src/data/catalogSeed.browser.ts",
+      "default": "./src/data/catalogSeed.node.ts"
     }
   }
 }

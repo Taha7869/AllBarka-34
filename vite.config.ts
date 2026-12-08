@@ -37,7 +37,8 @@ export default defineConfig(() => {
                 id.includes('\\scheduler\\')
               ) return 'react-vendor';
             }
-            if (id.includes('src/data/products')) return 'catalog-products';
+            // src/data/products.ts (full seed) is not named here on purpose: a manual chunk would pull
+            // productPhotoMap.ts with it and force a preload. Vite splits it as a shared async chunk.
             if (id.includes('src/data/catalogIntake')) return 'catalog-intake';
           },
         },

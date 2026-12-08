@@ -1,5 +1,8 @@
 import type { Product } from '../types';
-import { BRANDED_PRODUCT_PHOTOS, getProductImage, NEW_PRODUCT_IDS } from './products';
+import { BRANDED_PRODUCT_PHOTOS, getProductImage } from './productPhotoMap';
+import { NEW_PRODUCT_IDS } from '#catalog-seed';
+
+export { BRANDED_PRODUCT_PHOTOS, getProductImage };
 
 const singleCoverIds = new Set(NEW_PRODUCT_IDS);
 

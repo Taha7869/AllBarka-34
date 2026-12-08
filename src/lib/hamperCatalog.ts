@@ -1,4 +1,4 @@
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS } from '#catalog-seed';
 import type { Product } from '../types';
 import { resolveAuthoritativeKgRate, normalizeNetFillingGrams, isValidNetFillingGrams } from './filledGiftPricing';
 

@@ -1,5 +1,5 @@
 import type { Product, ProductPassport, ClaimsVerification, MediaFocalPoint, CropMode, RoastLevel, ClaimVerificationStatus, CertificationType } from '../types';
-import { BID_BOX_PRODUCTS } from '../data/products';
+import { BID_BOX_PRODUCTS } from '#catalog-seed';
 import { resolveProductVariant } from './productVariants';
 import { prepareCommercePrices, validateProductCommerce, validateProductAttributes } from './productCommerce';
 import { validateProductMediaUrl } from './productMedia';

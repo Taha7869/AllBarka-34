@@ -1,5 +1,5 @@
 import type { Product } from '../types';
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS } from '#catalog-seed';
 import { ValidationError } from './validationError';
 
 export type AddonPricingMode = 'fixed' | 'per_item';

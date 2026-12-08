@@ -1,6 +1,6 @@
 import manifest from '../data/product-media.json';
 import { getProductImages, isSingleImageCatalogProduct } from '../data/productImages';
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS } from '#catalog-seed';
 import type { Product } from '../types';
 
 export const MAX_PRODUCT_IMAGES = 12;
