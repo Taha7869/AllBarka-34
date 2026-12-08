@@ -7,7 +7,7 @@
     "test": "npm run build && node scripts/run-all-tests.mjs",
     "test:coupons": "node --import tsx --test --test-isolation=none tests/promo-engine.test.ts tests/promo-checkout.test.ts tests/promo-mirror.test.ts",
     "dev": "node scripts/dev.mjs",
-    "build": "node scripts/write-build-info.mjs && vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=build/server.cjs && node scripts/audit-release.mjs",
+    "build": "node scripts/write-build-info.mjs && npm run generate --silent && vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=build/server.cjs && node scripts/audit-release.mjs",
     "audit:release": "node scripts/audit-release.mjs",
     "build:frontend": "vite build --outDir dist-client",
     "preview": "vite preview",
@@ -34,7 +34,8 @@
     "test:refinements": "tsx --test tests/visual-refinements.test.tsx tests/circular-carousel.test.tsx tests/pantry-motion.test.tsx tests/product-media.test.ts tests/product-media-render.test.tsx tests/store-updates.test.ts",
     "export:wa-products": "tsx scripts/export-wa-products.ts",
     "i18n:build": "node --import tsx scripts/i18n/build-locales.ts",
-    "seed:build": "node --import tsx scripts/catalog/build-lean-seed.ts"
+    "seed:build": "node --import tsx scripts/catalog/build-lean-seed.ts",
+    "generate": "node --import tsx scripts/i18n/build-locales.ts && node --import tsx scripts/catalog/build-lean-seed.ts"
   },
   "dependencies": {
     "@google/genai": "1.52.0",
@@ -100,6 +101,10 @@
     "#catalog-seed": {
       "browser": "./src/data/catalogSeed.browser.ts",
       "default": "./src/data/catalogSeed.node.ts"
+    },
+    "#home-sections": {
+      "browser": "./src/components/home/homeSections.browser.tsx",
+      "default": "./src/components/home/homeSections.node.tsx"
     }
   }
 }

@@ -1,6 +1,8 @@
 // ⚠️ EDIT PRICES HERE — owner updates prices manually
 // All fixed prices, custom rates, portions and shipping billing weights live in this file.
 // New selections intentionally use a branded placeholder until approved photography is supplied.
+// After editing this file run `npm run generate` (npm run build does it too) so the lean browser seed
+// (src/data/generated/catalog-seed-lean.json) and the tests stay in step.
 import type { Product, CustomerReview } from '../types.ts';
 import { additionOrigin } from './catalogOrigins';
 import { withProductCare } from './catalogCare';

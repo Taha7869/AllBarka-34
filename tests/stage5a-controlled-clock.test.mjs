@@ -568,6 +568,12 @@ describe('Stage 5A BoutiqueSelections Controlled-Clock Lifecycle & Timing', () =
       let settledNavs = -1; let navs = 0;
       page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) navs += 1; });
       while (settledNavs !== navs) { settledNavs = navs; await page.waitForTimeout(1200); }
+      // House Selections is a lazy chunk on the live home (speed step 1e). React reveals a resolved
+      // Suspense boundary on a timer, so move the paused clock in small steps until it appears.
+      for (let step = 0; step < 40 && (await page.locator('#boutique-selections[data-manual-tabs="true"]').count()) === 0; step += 1) {
+        await page.clock.runFor(250);
+        await page.waitForTimeout(150);
+      }
       await page.waitForSelector('#boutique-selections[data-manual-tabs="true"]');
 
       const tabs = await page.evaluate(() =>

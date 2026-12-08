@@ -8,15 +8,18 @@ import { useLanguage, type LanguageCode } from '../contexts/LanguageContext';
 import { useRevealOnce } from '../lib/motion';
 import { AllBarkaCrestVector } from '../components/AllBarkaLogo';
 import StorefrontBanner from '../components/StorefrontBanner';
-import GiftLuckWidget from '../components/GiftLuckWidget';
 import PromiseMarquee from '../components/home/PromiseMarquee';
 import PremiumHeroPrototype from '../components/PremiumHeroPrototype';
 import HomeConciergeSection from '../components/HomeConciergeSection';
-import SignatureCollectionsSection from '../components/SignatureCollectionsSection';
-import HouseSelectionsSection from '../components/HouseSelectionsSection';
-import BarakahStoryBand from '../components/home/BarakahStoryBand';
-import GiftingAtelierSection from '../components/GiftingAtelierSection';
-import PatronVoicesSection from '../components/PatronVoicesSection';
+// Below-the-fold sections: lazy chunks in the browser, real components in Node (SSR tests).
+import {
+  BarakahStoryBand,
+  GiftLuckWidget,
+  GiftingAtelierSection,
+  HouseSelectionsSection,
+  PatronVoicesSection,
+  SignatureCollectionsSection,
+} from '#home-sections';
 
 interface OutletContextType {
   setCartOpen: (open: boolean) => void;
