@@ -1,4 +1,4 @@
-// Deploy guardrail, run by .github/workflows/deploy-verify.yml after CI finishes on the deploy branch.
+// Deploy guardrail, run by the live-deploy job in .github/workflows/offline-verification.yml after the gate.
 //   node scripts/ci/verify-live-deploy.mjs <commit-sha> <ci-conclusion> [base-url]
 // CI passed: wait (up to WAIT_MINUTES) until allbarka.com reports this commit in /api/health, then
 //   smoke-test the pages and APIs a customer needs. Fails if the deploy never lands or a check fails.

@@ -61,3 +61,21 @@ jobs:
             docs/evidence/premium-gifting/after-*.jpg
             docs/evidence/premium-gifting/layouts.json
             docs/evidence/premium-v1-revision/after-*.jpg
+
+  # Deploy guardrail (a job here, not a workflow_run file: those only fire from the default branch).
+  # After the gate on a deploy-branch push, confirm allbarka.com serves this commit and smoke-check it
+  # (read-only GETs). If the gate failed but the commit went live anyway, fail loudly.
+  live-deploy:
+    needs: offline
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/claude/celebrations-foundation-20261112' && needs.offline.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the live deploy
+        run: node scripts/ci/verify-live-deploy.mjs "${{ github.sha }}" "${{ needs.offline.result }}"

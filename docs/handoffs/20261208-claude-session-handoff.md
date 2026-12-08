@@ -92,7 +92,7 @@ New ways the repo works:
 - Three package.json `imports` switch browser vs Node: `#i18n-extra` (UR/AR lazy), `#catalog-seed` (lean seed in the browser, full seed in Node), `#home-sections` (lazy below-fold home sections in the browser, real components in Node so SSR tests keep their markup).
 - After editing `src/data/products.ts` or any `src/contexts/*Translations.ts`: `npm run generate` (the build runs it). Tests `i18n-locales` and `catalog-seed-lean` fail when the committed generated files are stale; CI also fails if the build changes a tracked file.
 - `npm run check:budget` after a build: first-paint bundle budget (`scripts/ci/bundle-budget.json`). Raise a number only on purpose, with a reason.
-- `.github/workflows/deploy-verify.yml` runs after CI on the deploy branch: waits for allbarka.com to report the commit in `/api/health`, then read-only smoke checks.
+- the `live-deploy` job in `.github/workflows/offline-verification.yml` runs after CI on the deploy branch: waits for allbarka.com to report the commit in `/api/health`, then read-only smoke checks.
 - Lighthouse in the cloud workspace scores lower than on the earlier machine (slower CPU); compare before/after on the same machine, median of 3.
 
 Next (owner chooses order): finish step 1 (first paint now waits on the 75 KB CSS and Google Fonts: split route CSS, self-host fonts with preload), or step 3 server management (uptime/alerts, error tracking, backups — say the cost first). Owner click still open: Railway "Wait for CI".

@@ -7,7 +7,7 @@
 - **Site:** https://allbarka.com (Railway service `allbarka-fullstack`, region asia-southeast1, 1 replica, healthcheck `/api/health`).
 - **Deploy branch:** `claude/celebrations-foundation-20261112`. Every push deploys. Only Claude merges into it.
 - **Data:** Firebase project `allbarka-live` (Firestore `(default)`, Auth). 3 website admins, 0 staff order-readers (5 Dec 2026).
-- **CI:** `.github/workflows/offline-verification.yml` (typecheck, hooks lint, npm audit high+, build + privacy audit, no-drift check for generated files, first-paint bundle budget, full offline suite). Runs on the deploy branch and on PRs. After it, `.github/workflows/deploy-verify.yml` confirms allbarka.com serves that commit and smoke-checks key pages/APIs (fails loudly if a CI-failed commit went live). Railway "Wait for CI": **to be switched on by the owner**.
+- **CI:** `.github/workflows/offline-verification.yml` (typecheck, hooks lint, npm audit high+, build + privacy audit, no-drift check for generated files, first-paint bundle budget, full offline suite). Runs on the deploy branch and on PRs. After it, the `live-deploy` job in `.github/workflows/offline-verification.yml` confirms allbarka.com serves that commit and smoke-checks key pages/APIs (fails loudly if a CI-failed commit went live). Railway "Wait for CI": **to be switched on by the owner**.
 
 ## Roadmap (owner, 8 Dec 2026)
 
@@ -27,7 +27,7 @@ Live design stays; award preview `/preview/award` is paused. Steps: 1 mobile spe
 
 ## Last changes (newest first)
 
-- 8 Dec 2026, Claude: roadmap step 2 (CI/deploy guardrails): npm audit (high+) gate, no-drift check after build, first-paint bundle budget (`scripts/ci/check-bundle-budget.mjs`), new `deploy-verify` workflow (live commit + smoke checks, read-only), flaky batch-e waits raised. Owner: turn on Railway "Wait for CI".
+- 8 Dec 2026, Claude: roadmap step 2 (CI/deploy guardrails): npm audit (high+) gate, no-drift check after build, first-paint bundle budget (`scripts/ci/check-bundle-budget.mjs`), new `live-deploy` CI job (live commit + smoke checks, read-only), flaky batch-e waits raised. Owner: turn on Railway "Wait for CI".
 - 8 Dec 2026, Claude: speed steps 1c-1e: UR/AR dictionaries are lazy chunks (`src/i18n/`, `npm run generate`), lean catalogue seed in the main bundle with the full seed in the background (`#catalog-seed`), below-fold home sections lazy after first paint (`#home-sections`). Same-machine Lighthouse mobile (local, gzip, median of 3): score 45 -> ~50, FCP 3.8 -> 3.5 s, LCP 5.6 -> 4.4 s, main JS 238 -> 185 KB gzip, first-view weight 1,104 -> 411 KiB, CLS 0.03. After editing `src/data/products.ts` or any `*Translations.ts`, run `npm run generate` (the build does it too). Full suite 1077/0/1 skip.
 - 8 Dec 2026, Claude: session handoff written: `docs/handoffs/20261208-claude-session-handoff.md` (decisions, roadmap, speed numbers, how to resume, start prompt for the next chat). Speed tooling: `scripts/perf/`. Copy in the owner's Obsidian vault.
 - 8 Dec 2026, Claude: speed step 1b: GSAP no longer on the home's first load (hero lid arms with plain styles and loads GSAP when it plays; the story band draws without GSAP). Lighthouse mobile (local, gzip): FCP 4.0 -> 3.7 s, LCP 6.0 -> 5.5 s, score ~57. Next: split the main bundle (translations, catalogue seed, below-fold sections).
