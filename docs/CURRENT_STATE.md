@@ -9,6 +9,10 @@
 - **Data:** Firebase project `allbarka-live` (Firestore `(default)`, Auth). 3 website admins, 0 staff order-readers (5 Dec 2026).
 - **CI:** `.github/workflows/offline-verification.yml` (typecheck, hooks lint, build + privacy audit, full offline suite). Runs on the deploy branch and on PRs. Railway "Wait for CI": **to be switched on by the owner**.
 
+## Roadmap (owner, 8 Dec 2026)
+
+Live design stays; award preview `/preview/award` is paused. Steps: 1 mobile speed (in progress), 2 CI/deploy guardrails, 3 server management, 4 security guardrails, 5 RAG for Barkat AI, 6 live-site gaps + launch. Details: `docs/handoffs/20261208-claude-session-handoff.md`.
+
 ## Open branches
 
 | Branch | Agent | What | State |
@@ -19,10 +23,11 @@
 
 - Security checklist in `docs/AGENT-OPERATIONS.md` §5 (2FA, Storage rules, service-account keys, staged Railway voice variables, Wait for CI).
 - Product truth: G5 dispatch cutoff, G10 Ajwa text, G11 "Organic"/"Cold-Pressed" names, and origin words in product **names** ("Iranian" pistachios, "Chilean" walnuts, "California/Mountain" almonds …) (`docs/SYSTEM-BLUEPRINT.md`).
-- Railway: deploy the 2 staged voice variables; switch on "Wait for CI".
+- Railway: switch on "Wait for CI" (the 2 voice variables are deployed and working since 5 Dec).
 
 ## Last changes (newest first)
 
+- 8 Dec 2026, Claude: session handoff written: `docs/handoffs/20261208-claude-session-handoff.md` (decisions, roadmap, speed numbers, how to resume, start prompt for the next chat). Speed tooling: `scripts/perf/`. Copy in the owner's Obsidian vault.
 - 8 Dec 2026, Claude: speed step 1b: GSAP no longer on the home's first load (hero lid arms with plain styles and loads GSAP when it plays; the story band draws without GSAP). Lighthouse mobile (local, gzip): FCP 4.0 -> 3.7 s, LCP 6.0 -> 5.5 s, score ~57. Next: split the main bundle (translations, catalogue seed, below-fold sections).
 - 8 Dec 2026, Claude: owner decision: live design stays; award preview paused. Speed step 1a: 480 px copies of 176 catalogue/home photos with srcset (cards, quick view, collections), shop + product code prefetched after the home loads (not on Data Saver/2G). Lighthouse mobile (local, gzip): image weight 1.38 MB -> 1.15 MB, LCP 6.7 s -> 6.0 s; score still ~55 because first paint waits for JS (next: split JS, lazy-load below-fold sections, defer gsap).
 - 8 Dec 2026, Claude: award phase 3 on preview: pantry `/preview/award/shop` (search, category chips, every live product as a plate) and product page `/preview/award/product/:id` (weight, quantity, add to bag; allergens and storage facts; packaging/quotes keep the live product page). Full suite 1067/1067.
