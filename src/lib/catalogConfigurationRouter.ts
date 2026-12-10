@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import type { Firestore } from 'firebase-admin/firestore';
 import { randomUUID } from 'node:crypto';
 import { DEFAULT_CATALOG_CONFIGURATION, validateCatalogConfiguration } from './catalogConfiguration';
+import { cachedPublicRead, clearPublicReadCache, PUBLIC_SETTINGS_CACHE_MS } from './publicReadCache';
 import { ValidationError } from './validationError';
 
 export async function readCatalogConfiguration(db: Firestore | null) {
@@ -17,7 +18,8 @@ export function createCatalogConfigurationRouter(options: { getDb: () => Firesto
   };
   router.get('/api/catalog/taxonomy', async (_request, response) => {
     try {
-      const configuration = await readCatalogConfiguration(options.getDb());
+      const db = options.getDb();
+      const configuration = await cachedPublicRead(db, 'catalogConfiguration', PUBLIC_SETTINGS_CACHE_MS, () => readCatalogConfiguration(db));
       response.setHeader('Cache-Control', 'public, max-age=30');
       return response.json({ taxonomy: configuration.taxonomy.filter(entry => entry.visible), hiddenTaxonomy: configuration.taxonomy.filter(entry=>!entry.visible).map(({id,type})=>({id,type})), revision: configuration.revision });
     } catch (error) { response.setHeader('Cache-Control', 'no-store'); return fail(error, response); }
@@ -33,6 +35,7 @@ export function createCatalogConfigurationRouter(options: { getDb: () => Firesto
       const db = options.getDb();
       if (!db) throw new ValidationError('CATALOG_STORE_UNAVAILABLE', 'CATALOG_STORE_UNAVAILABLE');
       const requested = validateCatalogConfiguration(request.body?.configuration);
+      clearPublicReadCache('catalogConfiguration');
       const expectedRevision = request.body?.expectedRevision;
       if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision !== requested.revision) throw new ValidationError('CONFIGURATION_CONFLICT', 'CONFIGURATION_CONFLICT');
       const actorUid = (request as typeof request & { user?: { uid?: string } }).user?.uid;

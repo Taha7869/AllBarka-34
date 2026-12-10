@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { firstOrderPromoContext } from '../server/promoEligibility';
-import { loadAuthoritativeCatalog } from './catalogStore';
+import { loadCatalogForItems } from './catalogStore';
 import { validateAndPriceOrder, ValidationError } from './orderValidation';
 import { applyPatronReward, validateRewardInstanceId } from './rewardPolicy';
 import { calculateBulkTotals, scaleItemsForRecipients, validateRecipientList } from './bulkGifting';
@@ -10,7 +10,7 @@ import { loadAuthoritativeAddons } from './addonsRouter';
 export async function quoteOrderForCustomer(db: Firestore | null, payload: any, user?: { uid?: string; wholesaleEligible?: boolean }) {
   const { items, city, shippingMethodId, discountCode, rewardId, giftWrapping, isWholesale, isMultiRecipient, recipients, selectedAddons } = payload || {};
   const promoContext = await firstOrderPromoContext(db, user?.uid || null, discountCode);
-  const catalog = await loadAuthoritativeCatalog(db, { fresh: true });
+  const catalog = await loadCatalogForItems(db, items);
   const addonsDoc = Array.isArray(selectedAddons) && selectedAddons.length > 0 ? await loadAuthoritativeAddons(db) : null;
   const bulkRecipients = isMultiRecipient ? validateRecipientList(recipients) : null;
   if (bulkRecipients && rewardId) throw new ValidationError('Patron rewards apply to single-address orders only.', 'REWARD_NOT_FOR_MULTI_ADDRESS');

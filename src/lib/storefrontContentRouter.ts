@@ -1,4 +1,5 @@
 import { Router, type RequestHandler } from 'express';
+import { cachedPublicRead, clearPublicReadCache, PUBLIC_SETTINGS_CACHE_MS } from './publicReadCache';
 import type { Firestore } from 'firebase-admin/firestore';
 import { randomUUID } from 'node:crypto';
 import {
@@ -89,7 +90,7 @@ export function createStorefrontContentRouter(options: {
     try {
       const db = options.getDb();
       const [value, publishedReviews] = await Promise.all([
-        readStorefrontContent(db),
+        cachedPublicRead(db, 'storefrontContent', PUBLIC_SETTINGS_CACHE_MS, () => readStorefrontContent(db)),
         readPublishedReviews(db),
       ]);
       return res.json({
@@ -152,6 +153,7 @@ export function createStorefrontContentRouter(options: {
 
         const requested = action === 'draft' ? validateStorefrontContent(req.body.content) : null;
 
+        clearPublicReadCache('storefrontContent');
         const result = await db.runTransaction(async transaction => {
           const reference = db.collection('storefrontContent').doc('main');
           const snapshot = await transaction.get(reference);

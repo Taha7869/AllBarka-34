@@ -1,3 +1,4 @@
+import { cachedPublicRead, PUBLIC_SETTINGS_CACHE_MS } from './publicReadCache';
 import { Router, type RequestHandler, type Response } from 'express';
 import type { Firestore } from 'firebase-admin/firestore';
 import { CatalogError, isProductPubliclyVisible, stripPrivateProductFields } from './catalogSchema';
@@ -68,7 +69,8 @@ export function createCatalogRouter(options: { getDb: () => Firestore | null; re
   router.get('/api/merchandising', async (_request, response) => {
     try {
       response.setHeader('Cache-Control', 'no-cache, must-revalidate');
-      const settings = await getPublicMerchandising(options.getDb());
+      const db = options.getDb();
+      const settings = await cachedPublicRead(db, 'merchandising', PUBLIC_SETTINGS_CACHE_MS, () => getPublicMerchandising(db));
       return response.json({ settings });
     } catch (error) {
       response.setHeader('Cache-Control', 'no-store');

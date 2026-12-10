@@ -1,4 +1,5 @@
 import { sanitizeFirestoreData } from './firestoreData';
+import { cachedPublicRead, clearPublicReadCache, PUBLIC_MEDIA_CACHE_MS } from './publicReadCache';
 import { Router, type RequestHandler } from 'express';
 import type { Firestore } from 'firebase-admin/firestore';
 import { randomUUID } from 'node:crypto';
@@ -46,6 +47,7 @@ export async function updateProductMedia(input: {
   if (!input.db) throw new ProductMediaError('MEDIA_STORE_UNAVAILABLE', 503);
   const db = input.db;
   const reference = db.collection(MEDIA_COLLECTION).doc(productId);
+  clearPublicReadCache('productMedia');
   const audit = db.collection(AUDIT_COLLECTION).doc(randomUUID());
   const updatedAt = new Date(input.now ?? Date.now()).toISOString();
   return db.runTransaction(async transaction => {
@@ -74,7 +76,8 @@ export function createProductMediaRouter(options: { getDb: () => Firestore | nul
   };
   router.get('/api/product-media', async (_request, response) => {
     try {
-      const result = await getPublicProductMedia(options.getDb());
+      const db = options.getDb();
+      const result = await cachedPublicRead(db, 'productMedia', PUBLIC_MEDIA_CACHE_MS, () => getPublicProductMedia(db));
       response.setHeader('Cache-Control', 'public, max-age=30');
       return response.json(result);
     } catch (error) { response.setHeader('Cache-Control', 'no-store'); return fail(error, response); }

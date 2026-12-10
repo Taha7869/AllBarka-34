@@ -24,6 +24,7 @@ import {
   type CatalogPricing
 } from './catalogSchema';
 import { resolveCartIdentity } from './cartInput';
+import { clearPublicReadCache } from './publicReadCache';
 import { CUSTOM_HAMPER_PRODUCT_ID, HAMPER_SELECTION_IDS, type HamperBox } from './hamperCatalog';
 import { readFilledRecipes, readRecipeIngredients } from './filledGiftPricing';
 import { HAMPER_BOX_SEEDS, validateHamperBoxPricing, boxFromPricing, type HamperBoxRecord } from './hamperBoxSchema';
@@ -31,10 +32,16 @@ import { applyReferenceImportPricing, type ReferencePricingResult } from './pric
 
 /**
  * Firestore Spark allows 50k reads a day and one catalogue load reads every product (~260 docs).
- * Public display uses a 5-minute cache (admin writes in this process invalidate it at once).
- * Quotes and inquiries still read fresh prices every time.
+ * Public display: the cached catalogue is trusted for CATALOG_CACHE_MS; after that ONE read of
+ * `catalogMeta/state` decides whether anything changed (admin writes bump its version), and only a
+ * changed version (or CATALOG_MAX_AGE_MS, for edits made outside this server) reloads every product.
+ * Quotes, coupon checks and orders read fresh prices for the cart's own products only
+ * (loadCatalogForItems / loadCatalogForTransaction), never the whole catalogue.
  */
 export const CATALOG_CACHE_MS = 5 * 60_000;
+export const CATALOG_MAX_AGE_MS = 3 * 60 * 60_000;
+export const CATALOG_META_COLLECTION = 'catalogMeta';
+export const CATALOG_META_DOC = 'state';
 export const CATALOG_COLLECTION = 'products';
 export const MERCHANDISING_COLLECTION = 'merchandising';
 const seeds = new Map(PRODUCTS.map(product => [product.id, product]));
@@ -48,8 +55,25 @@ function storedPublicationStatus(data: Record<string, any>, productId: string) {
 }
 const fingerprint = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export interface CatalogSnapshot { products: Product[]; hamperBoxes: HamperBox[]; version: string; invalidProductIds: string[]; checkedAt: string }
-let cache: { db: Firestore; snapshot: CatalogSnapshot; at: number } | null = null;
+let cache: { db: Firestore; snapshot: CatalogSnapshot; at: number; loadedAt: number; metaVersion: string | null } | null = null;
 export function invalidateCatalogCache() { cache = null; }
+
+/** One-document read: the version admin writes bump. Null when the doc is missing or unreadable. */
+async function readCatalogMetaVersion(db: Firestore): Promise<string | null> {
+  const snapshot = await db.collection(CATALOG_META_COLLECTION).doc(CATALOG_META_DOC).get();
+  if (!snapshot?.exists) return null;
+  const version = (snapshot.data() as any)?.version;
+  return typeof version === 'string' && version ? version : null;
+}
+
+/** Call after any catalogue write: clears this process's cache and tells other instances (1 write). */
+export async function markCatalogChanged(db: Firestore | null): Promise<void> {
+  invalidateCatalogCache();
+  if (!db) return;
+  try {
+    await db.collection(CATALOG_META_COLLECTION).doc(CATALOG_META_DOC).set({ version: randomUUID(), updatedAt: new Date().toISOString() }, { merge: true });
+  } catch { /* the 3-hour max age still refreshes other instances */ }
+}
 
 export function storedCatalogRecord(productId: string, value: unknown): CatalogRecord {
   const seed = seeds.get(productId);
@@ -263,8 +287,8 @@ function snapshotFromDocuments(snapshots: DocumentSnapshot[], now: number): Cata
   };
 }
 
-/** Runs before transaction writes so a simultaneous price edit retries final order pricing. */
-export async function loadCatalogForTransaction(db: Firestore, transaction: Transaction, items?: unknown[]): Promise<CatalogSnapshot> {
+/** Document references for exactly the products (and gift boxes) a cart needs; all of them without items. */
+function catalogReferencesForItems(db: Firestore, items?: unknown[]) {
   const ids = new Set<string>();
   const boxIds = new Set<string>();
   if (items) {
@@ -286,19 +310,77 @@ export async function loadCatalogForTransaction(db: Firestore, transaction: Tran
     for (const id of seeds.keys()) ids.add(id);
     for (const box of HAMPER_BOX_SEEDS) boxIds.add(box.id);
   }
-  const references = [...[...ids].map(id => db.collection(CATALOG_COLLECTION).doc(id)), ...[...boxIds].map(id => db.collection('hamperBoxes').doc(id))];
+  return [...[...ids].map(id => db.collection(CATALOG_COLLECTION).doc(id)), ...[...boxIds].map(id => db.collection('hamperBoxes').doc(id))];
+}
+
+/** Filled gift boxes price from their ingredient products: ids those recipes name that were not read yet. */
+function missingRecipeIngredientReferences(db: Firestore, snapshots: DocumentSnapshot[]) {
+  const have = new Set(snapshots.map(snapshot => snapshot.id));
+  const wanted = new Set<string>();
+  const add = (entry: unknown) => {
+    const id = entry && typeof entry === 'object' ? String((entry as any).productId || '').trim() : '';
+    if (/^[a-z0-9_-]{2,80}$/.test(id) && !have.has(id)) wanted.add(id);
+  };
+  for (const snapshot of snapshots) {
+    if (!snapshot?.exists) continue;
+    const data: any = snapshot.data() || {};
+    const seed: any = seeds.get(snapshot.id) || {};
+    for (const source of [data, seed]) {
+      if (Array.isArray(source.recipeIngredients)) source.recipeIngredients.forEach(add);
+      if (source.filledRecipes && typeof source.filledRecipes === 'object') {
+        for (const recipe of Object.values(source.filledRecipes)) if (Array.isArray(recipe)) recipe.forEach(add);
+      }
+    }
+  }
+  return [...wanted].map(id => db.collection(CATALOG_COLLECTION).doc(id));
+}
+
+async function readWithIngredients(db: Firestore, references: any[], read: (refs: any[]) => Promise<DocumentSnapshot[]>) {
+  const snapshots = await read(references);
+  const extra = missingRecipeIngredientReferences(db, snapshots);
+  return extra.length ? [...snapshots, ...(await read(extra))] : snapshots;
+}
+
+/** Runs before transaction writes so a simultaneous price edit retries final order pricing. */
+export async function loadCatalogForTransaction(db: Firestore, transaction: Transaction, items?: unknown[]): Promise<CatalogSnapshot> {
+  const references = catalogReferencesForItems(db, items);
   if (!references.length) return snapshotFromDocuments([], Date.now());
-  const snapshots = typeof (transaction as any).getAll === 'function'
-    ? await (transaction as any).getAll(...references)
-    : await Promise.all(references.map((ref: any) => transaction.get(ref)));
+  const snapshots = await readWithIngredients(db, references, refs => typeof (transaction as any).getAll === 'function'
+    ? (transaction as any).getAll(...refs)
+    : Promise.all(refs.map((ref: any) => transaction.get(ref))));
   return snapshotFromDocuments(snapshots, Date.now());
 }
 
-/** Fresh is mandatory for quotes and new orders; cache is for public display only. */
+/**
+ * Fresh prices for a quote or coupon check: reads only the cart's own products and gift boxes (the
+ * same set the final order transaction reads), so the quote matches the order and a checkout costs a
+ * handful of reads instead of the whole catalogue.
+ */
+export async function loadCatalogForItems(db: Firestore | null, items: unknown): Promise<CatalogSnapshot> {
+  if (!db) throw new CatalogError('CATALOG_STORE_UNAVAILABLE', 503);
+  const references = catalogReferencesForItems(db, Array.isArray(items) ? items : []);
+  if (!references.length) return snapshotFromDocuments([], Date.now());
+  try {
+    const snapshots = await readWithIngredients(db, references, refs => typeof (db as any).getAll === 'function'
+      ? (db as any).getAll(...refs)
+      : Promise.all(refs.map((ref: any) => ref.get())));
+    return snapshotFromDocuments(snapshots, Date.now());
+  } catch {
+    throw new CatalogError('CATALOG_STORE_UNAVAILABLE', 503);
+  }
+}
+
+/** Fresh is mandatory for admin health checks and inquiries; cache is for public display only. */
 export async function loadAuthoritativeCatalog(db: Firestore | null, options: { fresh?: boolean; now?: number } = {}): Promise<CatalogSnapshot> {
   if (!db) throw new CatalogError('CATALOG_STORE_UNAVAILABLE', 503);
   const now = options.now ?? Date.now();
   if (!options.fresh && cache?.db === db && now - cache.at < CATALOG_CACHE_MS) return cache.snapshot;
+  let metaVersion: string | null = null;
+  try { metaVersion = await readCatalogMetaVersion(db); } catch { metaVersion = cache?.metaVersion ?? null; }
+  if (!options.fresh && cache?.db === db && now - cache.loadedAt < CATALOG_MAX_AGE_MS && metaVersion === cache.metaVersion) {
+    cache.at = now; // nothing changed: trust the cache for another CATALOG_CACHE_MS (1 read instead of ~260)
+    return cache.snapshot;
+  }
 
   let snapshots: DocumentSnapshot[];
   try {
@@ -338,7 +420,7 @@ export async function loadAuthoritativeCatalog(db: Firestore | null, options: { 
     throw new CatalogError('CATALOG_STORE_UNAVAILABLE', 503);
   }
   const snapshot = snapshotFromDocuments(snapshots, now);
-  cache = { db, snapshot, at: now };
+  cache = { db, snapshot, at: now, loadedAt: now, metaVersion };
   return snapshot;
 }
 
@@ -369,7 +451,7 @@ export async function updateHamperBoxPricing(input: { db: Firestore | null; boxI
     transaction.set(db.collection('catalogAudits').doc(randomUUID()), { productId: input.boxId, action: 'HAMPER_BOX_UPDATED', previous: current.pricing, pricing, actorUid: input.actorUid, updatedAt });
     return { pricing, version: fingerprint(pricing), updatedAt };
   });
-  invalidateCatalogCache(); return result;
+  await markCatalogChanged(input.db); return result;
 }
 
 export async function getAdminCatalogRecord(db: Firestore | null, productId: string): Promise<CatalogRecord> {
@@ -472,7 +554,7 @@ export async function updateCatalogPricing(input: { db: Firestore | null; produc
     });
     return { pricing, version: fingerprint(pricing), updatedAt };
   });
-  invalidateCatalogCache();
+  await markCatalogChanged(input.db);
   return result;
 }
 
@@ -601,7 +683,7 @@ export async function createAdminProduct(input: { db: Firestore | null; body: un
     };
   });
 
-  invalidateCatalogCache();
+  await markCatalogChanged(input.db);
   return result;
 }
 
@@ -809,7 +891,7 @@ export async function updateAdminProduct(input: { db: Firestore | null; productI
     };
   });
 
-  invalidateCatalogCache();
+  await markCatalogChanged(input.db);
   return result;
 }
 
@@ -881,7 +963,7 @@ export async function duplicateAdminProduct(input: { db: Firestore | null; produ
     };
   });
 
-  invalidateCatalogCache();
+  await markCatalogChanged(input.db);
   return result;
 }
 
@@ -939,7 +1021,7 @@ export async function publishAdminProduct(input: { db: Firestore | null; product
     };
   });
 
-  invalidateCatalogCache();
+  await markCatalogChanged(input.db);
   return result;
 }
 
@@ -995,7 +1077,7 @@ export async function archiveAdminProduct(input: { db: Firestore | null; product
     };
   });
 
-  invalidateCatalogCache();
+  await markCatalogChanged(input.db);
   return result;
 }
 
@@ -1189,7 +1271,7 @@ export async function importReferenceProduct(input: {
     };
   });
 
-  invalidateCatalogCache();
+  await markCatalogChanged(input.db);
   return result;
 }
 
@@ -1217,6 +1299,7 @@ export async function getAdminMerchandising(db: Firestore | null, preview = true
 }
 
 export async function updateAdminMerchandising(input: { db: Firestore | null; body: unknown; actorUid: string }): Promise<MerchandisingSettings> {
+  clearPublicReadCache('merchandising');
   if (!input.db) throw new CatalogError('CATALOG_STORE_UNAVAILABLE', 503);
   if (!input.actorUid) throw new CatalogError('FORBIDDEN_ADMIN', 403);
   const db = input.db;
@@ -1294,6 +1377,7 @@ export async function publishAdminMerchandising(input: {
   expectedLiveRevision?: number;
   body?: unknown;
 }): Promise<PublishMerchandisingResult> {
+  clearPublicReadCache('merchandising');
   if (!input.db) throw new CatalogError('CATALOG_STORE_UNAVAILABLE', 503);
   if (!input.actorUid) throw new CatalogError('FORBIDDEN_ADMIN', 403);
   const db = input.db;

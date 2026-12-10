@@ -7,6 +7,7 @@ import {
   type AddonsCatalogDocument,
   type AddonDefinition,
 } from './addonsCatalog';
+import { cachedPublicRead, clearPublicReadCache, PUBLIC_SETTINGS_CACHE_MS } from './publicReadCache';
 import { ValidationError } from './validationError';
 import { sanitizeFirestoreData } from './firestoreData';
 
@@ -45,7 +46,8 @@ export function createAddonsRouter(options: { getDb: () => Firestore | null; req
   // Public storefront endpoint: returns active & starter add-ons catalog for cart/checkout matching
   router.get('/api/catalog/addons', async (_req, res) => {
     try {
-      const doc = await loadAuthoritativeAddons(options.getDb());
+      const db = options.getDb();
+      const doc = await cachedPublicRead(db, 'addons', PUBLIC_SETTINGS_CACHE_MS, () => loadAuthoritativeAddons(db));
       res.setHeader('Cache-Control', 'no-store');
       return res.json({
         ok: true,
@@ -77,6 +79,7 @@ export function createAddonsRouter(options: { getDb: () => Firestore | null; req
       if (!db) throw new ValidationError('CATALOG_STORE_UNAVAILABLE', 'CATALOG_STORE_UNAVAILABLE');
 
       const requested = validateAddonsCatalog(req.body?.catalog ?? req.body);
+      clearPublicReadCache('addons');
       const expectedRevision = req.body?.expectedRevision ?? requested.revision;
       if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
         throw new ValidationError('CONFIGURATION_CONFLICT', 'CONFIGURATION_CONFLICT');

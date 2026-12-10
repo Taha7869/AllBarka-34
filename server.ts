@@ -56,7 +56,7 @@ import { authenticatePatronCredentials } from './src/lib/serverAuthentication';
 import { createProductMediaRouter } from './src/lib/productMediaRouter';
 import { createCatalogRouter } from './src/lib/catalogRouter';
 import { readCatalogConfiguration, createCatalogConfigurationRouter } from './src/lib/catalogConfigurationRouter';
-import { loadAuthoritativeCatalog, mergeAuthoritativeCatalog } from './src/lib/catalogStore';
+import { loadAuthoritativeCatalog, loadCatalogForItems, mergeAuthoritativeCatalog } from './src/lib/catalogStore';
 import { buildWaProductRows, serializeWaProductsCsv } from './src/lib/waProductsExport';
 import { CatalogError, unavailableProduct } from './src/lib/catalogSchema';
 import { redeemPatronReward } from './src/lib/loyaltyRedemption';
@@ -768,7 +768,7 @@ app.post('/api/coupons/preview', couponLimiter, authenticateOptionalUser, async 
     if (!promo) throw new ValidationError('Promo code is required.', 'PROMO_REQUIRED');
     const user = (req as any).user;
     const promoContext = await firstOrderPromoContext(db, user?.uid || null, promo.code);
-    const catalog = await loadAuthoritativeCatalog(db, { fresh: true });
+    const catalog = await loadCatalogForItems(db, items);
     const validated = validateAndPriceOrder({ items, city, shippingMethodId, discountCode: promo.code,
       giftWrapping: Boolean(giftWrapping), isWholesale: Boolean(isWholesale && user?.wholesaleEligible), promoContext,
       products: catalog.products, hamperBoxes: catalog.hamperBoxes });
