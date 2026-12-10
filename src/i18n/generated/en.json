@@ -442,6 +442,7 @@
  "concierge.message": "Your message",
  "concierge.offline": "Temporarily unavailable",
  "concierge.open": "Open AllBarka concierge",
+ "concierge.privacyNote": "AI assistant. Please do not type card, CNIC or passport numbers here; for orders use WhatsApp.",
  "concierge.rateLimited": "Our assistant is busy for a moment. Please try again in a minute, or message us on WhatsApp.",
  "concierge.recommendedProducts": "Curated Selections",
  "concierge.reset": "Welcome back to AllBarka. How can I help with your selection today?",

@@ -1,5 +1,6 @@
 export const conciergeTranslations = {
   en: {
+    'concierge.privacyNote': 'AI assistant. Please do not type card, CNIC or passport numbers here; for orders use WhatsApp.',
     'concierge.aiNotice': 'AI can make mistakes. For personal health advice, speak to a qualified clinician.',
     'concierge.unavailable': 'The AI concierge is unavailable right now. Your message has not been sent to the support team. Retry or contact us on WhatsApp.',
     'concierge.timeout': 'The answer took too long. Please retry or contact our team on WhatsApp.',
@@ -37,6 +38,7 @@ export const conciergeTranslations = {
     'homeConcierge.aiNotice': 'AI assistant · Barkat replies from the AllBarka catalogue. Confirm bespoke orders with our Lahore team.',
   },
   ur: {
+    'concierge.privacyNote': 'اے آئی اسسٹنٹ۔ کارڈ، شناختی کارڈ یا پاسپورٹ نمبر یہاں نہ لکھیں؛ آرڈر کے لیے واٹس ایپ کریں۔',
     'concierge.aiNotice': 'اے آئی سے غلطی ہو سکتی ہے۔ ذاتی صحت کے مشورے کے لیے مستند معالج سے رابطہ کریں۔',
     'concierge.unavailable': 'اے آئی معاون فی الحال دستیاب نہیں۔ آپ کا پیغام سپورٹ ٹیم کو نہیں بھیجا گیا۔ دوبارہ کوشش کریں یا واٹس ایپ پر رابطہ کریں۔',
     'concierge.timeout': 'جواب آنے میں زیادہ وقت لگا۔ دوبارہ کوشش کریں یا واٹس ایپ پر ہماری ٹیم سے رابطہ کریں۔',
@@ -74,6 +76,7 @@ export const conciergeTranslations = {
     'homeConcierge.aiNotice': 'اے آئی معاون · برکت البرکہ کیٹلاگ کے مطابق جواب دیتا ہے۔ خاص آرڈرز کی تصدیق ہماری لاہور ٹیم سے کریں۔',
   },
   ar: {
+    'concierge.privacyNote': 'مساعد ذكاء اصطناعي. لا تكتب هنا أرقام البطاقات أو الهوية أو جواز السفر؛ للطلبات استخدم واتساب.',
     'concierge.aiNotice': 'قد يخطئ الذكاء الاصطناعي. للاستشارة الصحية الشخصية، تواصل مع طبيب مؤهل.',
     'concierge.unavailable': 'مساعد الذكاء الاصطناعي غير متاح حالياً. لم تُرسل رسالتك إلى فريق الدعم. أعد المحاولة أو تواصل عبر واتساب.',
     'concierge.timeout': 'استغرق الرد وقتاً طويلاً. أعد المحاولة أو تواصل مع فريقنا عبر واتساب.',

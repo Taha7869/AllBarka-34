@@ -20,8 +20,9 @@ async function post(options: Partial<AiChatRouterOptions>) {
 
 test('a guest message is given back when the AI provider is busy or gives no answer, but not when it answers', async () => {
   for (const [askConsultant, status, refunded] of [
-    [async () => { throw new Error('AI_RATE_LIMITED'); }, 429, 1],
-    [async () => null, 503, 1],
+    // Busy or empty provider: the customer gets the W3 WhatsApp answer (200), and the guest message is given back.
+    [async () => { throw new Error('AI_RATE_LIMITED'); }, 200, 1],
+    [async () => null, 200, 1],
     [async () => ({ action: 'answer', reply: 'Walaikum salam' }), 200, 0],
   ] as const) {
     let releases = 0;

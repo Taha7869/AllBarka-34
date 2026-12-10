@@ -442,6 +442,7 @@
  "concierge.message": "رسالتك",
  "concierge.offline": "غير متاح مؤقتاً",
  "concierge.open": "افتح مساعد البركة",
+ "concierge.privacyNote": "مساعد ذكاء اصطناعي. لا تكتب هنا أرقام البطاقات أو الهوية أو جواز السفر؛ للطلبات استخدم واتساب.",
  "concierge.rateLimited": "مساعدنا مشغول للحظة. حاول مرة أخرى بعد دقيقة أو راسلنا على واتساب.",
  "concierge.recommendedProducts": "تشكيلة مختارة",
  "concierge.reset": "أهلاً بعودتك إلى البركة. كيف أساعدك في اختيارك اليوم؟",
