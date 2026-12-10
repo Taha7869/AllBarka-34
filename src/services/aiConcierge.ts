@@ -14,6 +14,19 @@ export interface ConciergeChatResult {
   inquiryPrefill?: ValidatedInquiryPrefill | null;
 }
 
+/** Anonymous id for one chat session (this browser tab), so the server can cap a session at 15 messages. */
+function chatSessionId(): string | undefined {
+  try {
+    const key = 'allbarka_chat_session';
+    let id = sessionStorage.getItem(key);
+    if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+      id = (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '');
+      sessionStorage.setItem(key, id);
+    }
+    return id;
+  } catch { return undefined; }
+}
+
 export async function chatWithConcierge(
   messages: ChatMessage[], language: LanguageCode, onChunk: (text: string) => void,
   authToken?: string, signal?: AbortSignal,
@@ -33,7 +46,7 @@ export async function chatWithConcierge(
       const response = await fetch(apiUrl('/api/concierge/chat'), {
         method: 'POST', signal: controller.signal,
         headers: { 'Content-Type': 'application/json', ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) },
-        body: JSON.stringify({ userText: lastMessage?.content || '', language,
+        body: JSON.stringify({ userText: lastMessage?.content || '', language, sessionId: chatSessionId(),
           messages: messages.slice(0, -1).filter(m => m.role === 'user' || m.role === 'assistant').slice(-4)
             .map(m => ({ role: m.role, text: m.content.slice(0, 1000) })) }),
       });

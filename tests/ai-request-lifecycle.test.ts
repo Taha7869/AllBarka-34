@@ -33,8 +33,12 @@ test('AI deadline prevents a provider call after slow catalog resolution', async
     askConsultant: async () => { providerCalls++; return { reply: 'Hello' }; } });
   try {
     const response = await f.send();
-    assert.equal(response.status, 503);
-    assert.equal((await response.json()).code, 'AI_TIMEOUT');
+    // D72: a timeout is never a blank error; the customer gets the W3 WhatsApp answer.
+    assert.equal(response.status, 200);
+    const timedOut = await response.json();
+    assert.equal(timedOut.tier, 'W3');
+    assert.equal(timedOut.reason, 'timeout');
+    assert.equal(timedOut.action, 'human');
     release([]); await new Promise(resolve => setImmediate(resolve));
     assert.equal(providerCalls, 0, 'Expired request must not start a billable provider request');
     assert.equal(f.events.length, 1);
@@ -50,8 +54,8 @@ test('AI deadline cancels an in-flight consultant and diagnostics contain no cus
   } });
   try {
     const response = await f.send();
-    assert.equal(response.status, 503);
-    await response.json();
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).tier, 'W3');
     assert.equal(receivedSignal?.aborted, true);
     assert.equal(f.events.length, 1);
     assert.equal(f.events[0].requestId, response.headers.get('x-allbarka-request-id'));

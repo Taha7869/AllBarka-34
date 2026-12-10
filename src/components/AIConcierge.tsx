@@ -606,7 +606,7 @@ export default function AIConcierge({
             <form onSubmit={(e) => handleSendMessage(e)} className="p-3 bg-[var(--color-surface,#FFFFFF)] border-t border-[var(--color-gold,#B8935F)]/20 flex gap-2 shrink-0">
               <input
                 type="text"
-                maxLength={1000}
+                maxLength={500}
                 autoComplete="off"
                 enterKeyHint="send"
                 aria-label={t('concierge.message')}
@@ -627,6 +627,7 @@ export default function AIConcierge({
                 <Send size={16} />
               </button>
             </form>
+            <p className="px-3 pb-2 bg-[var(--color-surface,#FFFFFF)] text-[11px] leading-snug text-[var(--color-ink-muted,#5A5A5A)]" dir="auto">{t('concierge.privacyNote')}</p>
           </motion.div>
         )}
       </AnimatePresence>

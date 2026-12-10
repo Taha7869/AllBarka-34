@@ -946,7 +946,7 @@ test('Stage 7.6: Dynamic admin price update is reflected through the real catalo
   }
 });
 
-test('Stage 7.6 (b): Provider timeout returns HTTP 503 AI_TIMEOUT', async () => {
+test('Stage 7.6 (b): Provider timeout returns the W3 WhatsApp answer, never a blank error', async () => {
   const harness = await createProductionTestHarness({
     timeoutMs: 100, // Short timeout for test
     askConsultant: async () => {
@@ -962,9 +962,11 @@ test('Stage 7.6 (b): Provider timeout returns HTTP 503 AI_TIMEOUT', async () => 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: 'Hello' }),
     });
-    assert.equal(res.status, 503);
+    assert.equal(res.status, 200);
     const body = await res.json();
-    assert.equal(body.code, 'AI_TIMEOUT');
+    assert.equal(body.tier, 'W3');
+    assert.equal(body.reason, 'timeout');
+    assert.equal(body.action, 'human');
   } finally {
     harness.close();
   }

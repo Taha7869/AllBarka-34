@@ -6,6 +6,12 @@ import type { Product } from '../types';
 import { PRODUCTS } from '../data/products';
 import { loadAuthoritativeCatalog, mergeAuthoritativeCatalog } from './catalogStore';
 import { askN8nConsultant, getN8nAiConfig } from '../services/n8nAIConsultant';
+import {
+  AI_INPUT_MAX_CHARS, AI_IP_DAILY_MAX, askOpenRouter, brownoutReply, faqReply, getLadderSettings, giveBackDaily, ipBucket,
+  maskSensitiveText, matchFaq, spamReason, takeDaily, takeSessionMessage, type LadderFaq,
+} from './aiLadder';
+import { cachedPublicRead, PUBLIC_SETTINGS_CACHE_MS } from './publicReadCache';
+import { readStorefrontContent } from './storefrontContentRouter';
 import { reserveGuestAiMessage, releaseGuestAiMessage, GuestTrialLimitError } from './aiGuestTrial';
 import {
   buildBuddySystemInstruction,
@@ -40,6 +46,11 @@ export interface AiChatRouterOptions {
   onReply?: () => void;
   timeoutMs?: number;
   recordDiagnostic?: (event: AiChatDiagnostic) => void;
+  /** Published FAQs for the W0 tier (defaults to the live storefront content). */
+  getFaqs?: () => LadderFaq[] | Promise<LadderFaq[]>;
+  /** W2 overflow provider (defaults to OpenRouter when OPENROUTER_API_KEY and OPENROUTER_MODEL are set). */
+  askOverflow?: (params: { message: string; history?: unknown; system: string; signal?: AbortSignal }) => Promise<any>;
+  ladderEnv?: NodeJS.ProcessEnv;
 }
 
 export function createAiChatRouter(options: AiChatRouterOptions) {
@@ -93,16 +104,40 @@ export function createAiChatRouter(options: AiChatRouterOptions) {
     }
 
     const consultant = options.askConsultant ?? askN8nConsultant;
-    if (!options.askConsultant && !getN8nAiConfig()) {
-      return res.status(503).json({ error: 'AI_UNAVAILABLE', code: 'AI_UNAVAILABLE', available: false });
+    const ladder = getLadderSettings(options.ladderEnv);
+    const overflow = options.askOverflow
+      ?? (ladder.openRouter ? (params: any) => askOpenRouter(params, ladder.openRouter!) : null);
+    const w1Configured = Boolean(options.askConsultant || getN8nAiConfig());
+
+    // W0: an owner-approved FAQ answer costs no AI call and no guest-trial message.
+    let faqs: LadderFaq[] = [];
+    try {
+      if (options.getFaqs) faqs = await options.getFaqs();
+      else {
+        const db = options.getDb();
+        const content = await cachedPublicRead(db, 'storefrontContent', PUBLIC_SETTINGS_CACHE_MS, () => readStorefrontContent(db));
+        faqs = ((content as any)?.live?.faqs || []).filter((faq: any) => faq?.visible);
+      }
+    } catch { faqs = []; }
+    const faq = matchFaq(userText, faqs, language);
+    if (faq) {
+      options.onReply?.();
+      return res.json(faqReply(language, faq));
     }
+
+    // Guards before any paid or quota-limited call; each falls back to W3, never a blank error.
+    const clientIpForLimits = req.ip || req.socket?.remoteAddress || '';
+    const blocked = !ladder.aiEnabled ? 'disabled'
+      : (!w1Configured && !overflow) ? 'unconfigured'
+      : spamReason(userText, messages)
+        || (!takeSessionMessage(req.body?.sessionId) ? 'session_limit' : null)
+        || (!takeDaily(ipBucket(clientIpForLimits), AI_IP_DAILY_MAX) ? 'ip_daily_limit' : null);
+    if (blocked) return res.json(brownoutReply(language, blocked));
 
     const deadline = setTimeout(() => {
       outcome = 'timeout';
       controller.abort();
-      if (!res.headersSent) {
-        res.status(503).json({ error: 'AI_UNAVAILABLE', code: 'AI_TIMEOUT', available: false });
-      }
+      if (!res.headersSent) res.json(brownoutReply(language, 'timeout'));
     }, timeoutMs);
 
     let guestReserved = false;
@@ -193,20 +228,35 @@ export function createAiChatRouter(options: AiChatRouterOptions) {
         query: [userText, ...(Array.isArray(messages) ? messages.slice(-2).map((m: any) => String(m?.text ?? m?.content ?? '')) : [])].join(' '),
       });
 
-      const sanitizedMessage = sanitizeBuddyPrompt(userText);
+      // D73: CNIC, phone, email and passport-like ids never reach a model; input capped at 500 characters.
+      const sanitizedMessage = maskSensitiveText(sanitizeBuddyPrompt(userText).slice(0, AI_INPUT_MAX_CHARS));
+      const maskedHistory = Array.isArray(messages)
+        ? messages.slice(-6).map((entry: any) => ({ role: entry?.role, text: maskSensitiveText(String(entry?.text ?? entry?.content ?? '')) }))
+        : [];
       const providerStarted = Date.now();
-      const answer = await consultant({
-        message: sanitizedMessage,
-        history: messages,
-        system: systemInstruction,
-        signal: controller.signal,
-      });
+      const request = { message: sanitizedMessage, history: maskedHistory, system: systemInstruction, signal: controller.signal };
+      let answer: any = null;
+      let tier: 'W1' | 'W2' = 'W1';
+      // W1: Groq via n8n, inside its daily budget (free plan: 100 a day per model from 14 Dec 2026).
+      if (w1Configured && takeDaily('w1', ladder.w1DailyBudget)) {
+        try { answer = await consultant(request); } catch (error) {
+          if (controller.signal.aborted) throw error;
+        }
+      }
+      // W2: OpenRouter overflow on a 429, an empty answer, an error or a used-up W1 budget.
+      if (!answer && !controller.signal.aborted && overflow && takeDaily('w2', ladder.openRouter?.dailyBudget ?? 50)) {
+        tier = 'W2';
+        try { answer = await overflow(request); } catch (error) {
+          if (controller.signal.aborted) throw error;
+        }
+      }
       providerMs = Date.now() - providerStarted;
 
       if (res.headersSent || controller.signal.aborted) return;
       if (!answer) {
         await releaseGuest();
-        return res.status(503).json({ error: 'AI_UNAVAILABLE', code: 'AI_UNAVAILABLE', available: false });
+        giveBackDaily(ipBucket(clientIpForLimits));
+        return res.json(brownoutReply(language, 'providers_unavailable'));
       }
 
       // Deterministic validation of recommendations & prefill using public catalog
@@ -234,6 +284,7 @@ export function createAiChatRouter(options: AiChatRouterOptions) {
       options.onReply?.();
       return res.json({
         ...answer,
+        tier,
         reply: deterministicReply,
         text: deterministicReply,
         recommendations,
@@ -249,15 +300,7 @@ export function createAiChatRouter(options: AiChatRouterOptions) {
     } catch (error) {
       if (res.headersSent || controller.signal.aborted) return;
       await releaseGuest();
-      const code =
-        error instanceof Error && error.message === 'AI_RATE_LIMITED'
-          ? 'AI_RATE_LIMITED'
-          : error instanceof Error && error.message === 'AI_TIMEOUT'
-          ? 'AI_TIMEOUT'
-          : 'AI_UNAVAILABLE';
-      return res
-        .status(code === 'AI_RATE_LIMITED' ? 429 : 503)
-        .json({ error: code === 'AI_RATE_LIMITED' ? code : 'AI_UNAVAILABLE', code, available: false });
+      return res.json(brownoutReply(language, 'error'));
     } finally {
       clearTimeout(deadline);
       req.removeListener('aborted', cancel);
